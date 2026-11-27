@@ -1234,6 +1234,68 @@
         }
         .github-cell--pad { background: var(--cell-0); }
 
+        /* ---------- reading a day ----------
+
+           GitHub's own graph answers "how many, when" on hover, and so does this
+           one: one small label for the whole field, moved to whichever day is
+           under the pointer or the keyboard. It lives on the section rather than
+           in the field because the field scrolls and clips. */
+        .github--inline { position: relative; }
+
+        .github-grid:focus { outline: none; }
+        .github-grid:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+            border-radius: 3px;
+        }
+
+        .github-cell[data-date] { cursor: default; }
+        .github-cell.is-current {
+            outline: 1px solid var(--ink-bright);
+            outline-offset: 0;
+        }
+
+        .github__total {
+            margin: .55em 0 0;
+            font-size: .8125rem;
+            line-height: 1.4;
+            letter-spacing: 0;
+            color: var(--ink-quiet);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .github[data-state="loading"] .github__total { visibility: hidden; }
+
+        .github__tip {
+            position: absolute;
+            z-index: 5;
+            left: 0;
+            top: 0;
+            padding: 4px 8px 5px;
+            border-radius: 6px;
+            background: var(--ink-bright);
+            color: var(--page);
+            font-size: .75rem;
+            line-height: 1.3;
+            white-space: nowrap;
+            pointer-events: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .github__tip[hidden] { display: none; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         /* Signed off at the foot of the column, the way fey.com closes. */
         .signature {
             display: block;
@@ -1367,9 +1429,18 @@
 
                 <div class="github__panel" id="githubPanel" data-gh-panel>
                     <div class="github__panel-inner">
-                        <div class="github__graph" data-gh-graph aria-hidden="true"></div>
+                        <div class="github__graph" data-gh-graph></div>
                     </div>
                 </div>
+
+                <!-- The count GitHub writes under its own graph, in the grey of a
+                     caption. The figure is filled in from the data; the words carry
+                     both readings like every other line on the page. -->
+                <p class="github__total" data-gh-total-line><span class="github__figure" data-gh-total>&#8203;</span>
+                    <span data-de="Beiträge im letzten Jahr">contributions in the last year</span></p>
+
+                <div class="github__tip" data-gh-tip role="presentation" aria-hidden="true" hidden></div>
+                <p class="sr-only" data-gh-live aria-live="polite"></p>
             </section>
 
             <p data-de="Ich habe einige Projekte gestartet: iOS- und macOS-Apps, Web-Apps, eine Desktop-App und ein paar kleinere Tools. Meist in TypeScript und Swift, dazu Rust und Python, wo es passt.">I’ve
@@ -1395,219 +1466,186 @@
         (() => {
             /* ---------- the field ----------
 
-               The live page's data path, unchanged because it is already right:
-               the full-year endpoints rather than ?y=last, which is cache-stale,
-               with the trailing 365 days sliced in JS. Levels come from quantiles
-               of this account's own non-zero days, so the ramp describes the year
-               it is drawing rather than a fixed scale most of the squares would
-               sit at the bottom of. */
+               The year comes from contributions.json next to this page, which a
+               daily workflow writes from GitHub's own calendar — private work
+               included, so the figure is the one on the profile. Nothing here
+               holds a token and nothing here asks a third party.
+
+               Weeks run Monday to Sunday, top to bottom. Levels come from
+               quantiles of this account's own non-zero days, so the ramp
+               describes the year it is drawing rather than a fixed scale most of
+               the squares would sit at the bottom of. */
             (() => {
-                const number = new Intl.NumberFormat("en-US");
+                const root = document.getElementById("github");
+                const graph = root.querySelector("[data-gh-graph]");
+                const totalEl = root.querySelector("[data-gh-total]");
+                const tip = root.querySelector("[data-gh-tip]");
+                const live = root.querySelector("[data-gh-live]");
 
-                const localISO = (date) => {
-                    const y = date.getFullYear();
-                    const m = String(date.getMonth() + 1).padStart(2, "0");
-                    const d = String(date.getDate()).padStart(2, "0");
-                    return `${y}-${m}-${d}`;
+                const de = () => document.documentElement.lang === "de";
+                const fmtNumber = (n) => new Intl.NumberFormat(de() ? "de-DE" : "en-US").format(n);
+                const fmtDate = (iso) => new Intl.DateTimeFormat(de() ? "de-DE" : "en-US", {
+                    weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+                }).format(new Date(`${iso}T00:00:00Z`));
+                const describe = (cell) => {
+                    const n = Number(cell.dataset.count);
+                    const what = de()
+                        ? (n === 0 ? "Keine Beiträge" : n === 1 ? "1 Beitrag" : `${fmtNumber(n)} Beiträge`)
+                        : (n === 0 ? "No contributions" : n === 1 ? "1 contribution" : `${fmtNumber(n)} contributions`);
+                    return `${what}, ${fmtDate(cell.dataset.date)}`;
                 };
 
-                /* ---------- one year, drawn once ----------
+                let grid = null;
+                let cells = [];
+                let current = -1;
+                let total = 0;
 
-                   The field was on the page in two places while the floating bar
-                   stood at the foot of the window, which is why the drawing is a
-                   mount taken over a container rather than over the document:
-                   two mounts of one year of data, requested once and handed to
-                   whichever containers are there.
+                const drawGrid = (days) => {
+                    grid = document.createElement("div");
+                    grid.className = "github-grid";
+                    cells = [];
 
-                   The bar is gone and there is one container again. The shape
-                   stays — it costs nothing, everything in it reads off the mount
-                   rather than off the document, and it is what a second field
-                   would be built out of. */
-                const mount = (root, { failed } = {}) => {
-                    const graph = root.querySelector("[data-gh-graph]");
-                    const panel = root.querySelector("[data-gh-panel]");
-                    const pill = root.querySelector("[data-gh-pill]");
-                    const spark = root.querySelector("[data-gh-spark]");
-                    const label = root.querySelector("[data-gh-label]");
-                    const total = root.querySelector("[data-gh-total]");
-
-                    const drawGrid = (days) => {
-                        const grid = document.createElement("div");
-                        grid.className = "github-grid";
-
-                        if (days) {
-                            const counts = days
-                                .map((day) => Number(day.count) || 0)
-                                .filter((count) => count > 0)
-                                .sort((a, b) => a - b);
-                            const quantile = (at) => counts[Math.floor((counts.length - 1) * at)] || 1;
-                            const cuts = [quantile(0.3), quantile(0.6), quantile(0.85)];
-                            const levelFor = (count) => {
-                                if (!count) return 0;
-                                if (count <= cuts[0]) return 1;
-                                if (count <= cuts[1]) return 2;
-                                if (count <= cuts[2]) return 3;
-                                return 4;
-                            };
-
-                            /* 53 columns of 7 is 371 cells and a year is 365, so the
-                               weekday offset at the front and whatever is left at the
-                               back are padded until the rectangle closes. */
-                            const lead = new Date(`${days[0].date}T00:00:00`).getDay();
-                            const pad = () => {
-                                const cell = document.createElement("span");
-                                cell.className = "github-cell github-cell--pad";
-                                grid.appendChild(cell);
-                            };
-
-                            for (let i = 0; i < lead; i += 1) pad();
-
-                            days.forEach((day) => {
-                                const cell = document.createElement("span");
-                                cell.className = "github-cell";
-                                cell.dataset.level = levelFor(Number(day.count) || 0);
-                                grid.appendChild(cell);
-                            });
-
-                            for (let i = lead + days.length; i < 371; i += 1) pad();
-                        } else {
-                            for (let i = 0; i < 371; i += 1) {
-                                const cell = document.createElement("span");
-                                cell.className = "github-cell";
-                                grid.appendChild(cell);
-                            }
-                        }
-
-                        graph.replaceChildren(grid);
-                        graph.scrollLeft = graph.scrollWidth;
+                    const counts = days
+                        .map((day) => day.count)
+                        .filter((count) => count > 0)
+                        .sort((a, b) => a - b);
+                    const quantile = (at) => counts[Math.floor((counts.length - 1) * at)] || 1;
+                    const cuts = [quantile(0.3), quantile(0.6), quantile(0.85)];
+                    const levelFor = (count) => {
+                        if (!count) return 0;
+                        if (count <= cuts[0]) return 1;
+                        if (count <= cuts[1]) return 2;
+                        if (count <= cuts[2]) return 3;
+                        return 4;
                     };
 
-                    /* The strip in the pill: the same year, at one cell a month.
-
-                       Its levels are quantiles of the twelve monthly totals, not of
-                       the 365 daily ones. Reusing the daily cuts would have given
-                       twelve cells at level 4 every time — a month is thirty days of
-                       commits, and any month at all clears a threshold set by the
-                       busiest single day. The cuts have to be drawn against the
-                       thing being drawn.
-
-                       Thirteen calendar months are touched by a 365-day window, the
-                       first and last of them partial, so the strip takes the last
-                       twelve and lets the stub at the front go. A cell that covers
-                       nine days would read as a quiet month rather than as half a
-                       month, which is a lie the shape cannot caveat. */
-                    const drawSpark = (days) => {
-                        const months = new Map();
-                        (days || []).forEach((day) => {
-                            const key = day.date.slice(0, 7);
-                            months.set(key, (months.get(key) || 0) + (Number(day.count) || 0));
-                        });
-
-                        const totals = [...months.values()].slice(-12);
-                        const ranked = totals.filter((sum) => sum > 0).sort((a, b) => a - b);
-                        const quantile = (at) => ranked[Math.floor((ranked.length - 1) * at)] || 1;
-                        const cuts = [quantile(0.3), quantile(0.6), quantile(0.85)];
-                        const levelFor = (sum) => {
-                            if (!sum) return 0;
-                            if (sum <= cuts[0]) return 1;
-                            if (sum <= cuts[1]) return 2;
-                            if (sum <= cuts[2]) return 3;
-                            return 4;
-                        };
-
-                        const source = totals.length ? totals : new Array(12).fill(0);
-                        spark.replaceChildren(...source.map((sum) => {
-                            const cell = document.createElement("span");
-                            cell.dataset.level = levelFor(sum);
-                            return cell;
-                        }));
+                    /* 53 columns of 7. Monday is row one, so the weekday of the
+                       first day sets how many pads go in front of it, and the
+                       back is padded until the rectangle closes. */
+                    const pad = () => {
+                        const cell = document.createElement("span");
+                        cell.className = "github-cell github-cell--pad";
+                        grid.appendChild(cell);
                     };
+                    const lead = (new Date(`${days[0].date}T00:00:00Z`).getUTCDay() + 6) % 7;
+                    for (let i = 0; i < lead; i += 1) pad();
 
-                    /* scrollLeft on the way open because the field is only scrolled
-                       at all on a window too narrow for 460px, and today belongs at
-                       the right edge when it is. */
-                    const setOpen = (open) => {
-                        root.toggleAttribute("data-open", open);
-                        
-                        if (open) graph.scrollLeft = graph.scrollWidth;
-                    };
+                    days.forEach((day) => {
+                        const cell = document.createElement("span");
+                        cell.className = "github-cell";
+                        cell.dataset.level = levelFor(day.count);
+                        cell.dataset.date = day.date;
+                        cell.dataset.count = day.count;
+                        cell.dataset.index = cells.length;
+                        cells.push(cell);
+                        grid.appendChild(cell);
+                    });
 
-                    setOpen(true);
+                    const columns = Math.ceil((lead + days.length) / 7);
+                    grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+                    for (let i = lead + days.length; i < columns * 7; i += 1) pad();
 
-                    drawGrid(null);
-                    
-                    return {
-                        show(days, sum) {
-                            
-                            drawGrid(days);
-                                                        root.dataset.state = "ready";
-                            
-                        },
-                        /* Failure says so rather than vanishing. A section that
-                           removes itself leaves the page looking finished and the
-                           author with no idea it ever broke — which is how this
-                           sat at half opacity without anyone being told. */
-                        fail() {
-                            root.dataset.state = "failed";
-                            root.hidden = true;
-                        },
-                    };
+                    /* One stop in the tab order for the whole year; the arrows
+                       walk it the way the eye does, a day up or down, a week
+                       left or right. */
+                    grid.tabIndex = 0;
+                    grid.setAttribute("role", "group");
+                    graph.replaceChildren(grid);
+                    graph.scrollLeft = graph.scrollWidth;
                 };
 
-                const fields = [
-                    /* The column is centred in the viewport, so this one growing
-                       moves the paragraphs above it. That is left alone rather than
-                       designed around: the height animates, so the text drifts
-                       instead of jumping, and once the column is taller than the
-                       screen the safe centring has already given up and nothing
-                       moves at all. Nothing in the margin has to be told: neither
-                       the settings nor the menu is measured against the column any
-                       more. */
-                    mount(document.getElementById("github"), {
-                        failed: "Contribution graph unavailable",
-                    }),
-                ];
+                const label = () => {
+                    totalEl.textContent = fmtNumber(total);
+                    if (grid) {
+                        grid.setAttribute("aria-label", de()
+                            ? `Beitragsgrafik, ${fmtNumber(total)} Beiträge im letzten Jahr. Mit den Pfeiltasten durch die Tage gehen.`
+                            : `Contribution graph, ${fmtNumber(total)} contributions in the last year. Use the arrow keys to read each day.`);
+                    }
+                };
+
+                const show = (cell) => {
+                    cells.forEach((c) => c.classList.remove("is-current"));
+                    if (!cell) { tip.hidden = true; current = -1; return; }
+                    current = Number(cell.dataset.index);
+                    cell.classList.add("is-current");
+                    tip.textContent = describe(cell);
+                    tip.hidden = false;
+
+                    const box = root.getBoundingClientRect();
+                    const at = cell.getBoundingClientRect();
+                    const width = tip.offsetWidth;
+                    const x = at.left - box.left + at.width / 2 - width / 2;
+                    const left = Math.max(0, Math.min(x, box.width - width));
+                    tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(at.top - box.top - tip.offsetHeight - 6)}px)`;
+                };
+
+                const hide = () => show(null);
+
+                graph.addEventListener("pointerover", (event) => {
+                    const cell = event.target.closest(".github-cell[data-date]");
+                    if (cell) show(cell); else hide();
+                });
+                graph.addEventListener("pointerleave", () => {
+                    if (!grid || document.activeElement !== grid) hide();
+                });
+
+                graph.addEventListener("keydown", (event) => {
+                    if (!cells.length || event.target !== grid) return;
+                    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7, Home: -Infinity, End: Infinity }[event.key];
+                    if (step === undefined) {
+                        if (event.key === "Escape") hide();
+                        return;
+                    }
+                    event.preventDefault();
+                    const from = current < 0 ? cells.length - 1 : current;
+                    const next = Math.max(0, Math.min(cells.length - 1, from + step));
+                    show(cells[next]);
+                    cells[next].scrollIntoView({ block: "nearest", inline: "nearest" });
+                    live.textContent = describe(cells[next]);
+                });
+                graph.addEventListener("focusin", () => {
+                    if (current < 0 && cells.length) show(cells[cells.length - 1]);
+                });
+                graph.addEventListener("focusout", hide);
+
+                /* The language switch rewrites the words; the figure and the
+                   labels read the language when they are drawn, so they follow
+                   the switch here. */
+                new MutationObserver(() => {
+                    label();
+                    if (current >= 0) show(cells[current]);
+                }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
                 const load = async () => {
                     try {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        const start = new Date(today);
-                        start.setDate(start.getDate() - 364);
-
-                        /* A request with no deadline is the one failure mode this
-                           had no answer for: a fetch that never settles leaves the
-                           section sitting at data-state="loading" for as long as
-                           the tab is open, grid at half opacity and the count on a
-                           dash, with nothing anywhere saying what happened. The
-                           catch only ever caught refusals, never silence.
-
-                           Eight seconds, then the request is aborted and treated
-                           as a failure like any other. */
+                        /* A request with no deadline leaves the section at
+                           data-state="loading" for as long as the tab is open.
+                           Eight seconds, then it is treated as a failure. */
                         const stopwatch = new AbortController();
                         const deadline = setTimeout(() => stopwatch.abort(), 8000);
+                        const response = await fetch("contributions.json", {
+                            cache: "no-cache", signal: stopwatch.signal,
+                        }).finally(() => clearTimeout(deadline));
+                        if (!response.ok) throw new Error("request failed");
 
-                        const years = [...new Set([start.getFullYear(), today.getFullYear()])];
-                        const responses = await Promise.all(years.map((year) =>
-                            fetch(`https://github-contributions-api.jogruber.de/v4/kwzrl?y=${year}`,
-                                  { signal: stopwatch.signal })
-                        )).finally(() => clearTimeout(deadline));
-
-                        if (responses.some((response) => !response.ok)) throw new Error("request failed");
-
-                        const payloads = await Promise.all(responses.map((r) => r.json()));
-                        const days = payloads
-                            .flatMap((data) => data.contributions || [])
-                            .filter((day) => day.date >= localISO(start) && day.date <= localISO(today))
+                        const data = await response.json();
+                        const days = (data.days || [])
+                            .map((day) => ({ date: String(day.date), count: Number(day.count) || 0 }))
+                            .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date))
                             .sort((a, b) => a.date.localeCompare(b.date));
-
                         if (!days.length) throw new Error("no data");
 
-                        const total = days.reduce((sum, day) => sum + (Number(day.count) || 0), 0);
-                        fields.forEach((field) => field.show(days, total));
+                        total = days.reduce((sum, day) => sum + day.count, 0);
+                        drawGrid(days);
+                        label();
+                        root.dataset.state = "ready";
                     } catch (error) {
-                        fields.forEach((field) => field.fail());
-                        console.warn("[lab-fey] contribution graph:", error);
+                        /* Failure says so in the console rather than leaving a
+                           half-drawn field on the page. */
+                        root.dataset.state = "failed";
+                        root.querySelector("[data-gh-panel]").hidden = true;
+                        root.querySelector("[data-gh-total-line]").hidden = true;
+                        console.warn("contribution graph:", error);
                     }
                 };
 
