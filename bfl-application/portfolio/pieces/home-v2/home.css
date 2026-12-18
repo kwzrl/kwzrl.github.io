@@ -66,3 +66,5 @@
 
 .home-stage { display: none !important; }
 @media (max-width: 760px) { .home-page { margin-left: 24px; } }
+.home-page .home-meta { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--ink-quiet); }
+.home-page .home-lead { margin-bottom: 20px; }
