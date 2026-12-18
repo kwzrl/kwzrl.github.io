@@ -3,9 +3,9 @@
 window.FILM={
  source:'../storytelling-timeline/timeline/index.html',
  shots:[
-  {name:'A night in the Kalahari',duration:5.8,scroll:['vh',0,.055],still:.25,optics:.12,
+  {name:'A night in the Kalahari',duration:2.6,scroll:['vh',0,.055],still:.25,optics:.12,
    from:[727,448,1.22,2,-1,-.8,51],to:[733,440,1.26,3,-.4,-.4,51]},
-  {name:'Look up',duration:5.2,scroll:['vh',.055,1.13],still:.66,optics:.08,
+  {name:'Look up',duration:3,scroll:['vh',.055,1.13],still:.66,optics:.08,
    from:[733,440,1.26,3,-.4,-.4,51],to:[720,432,1.31,5,1.2,.7,51]},
   {name:'A river of stories',duration:5.5,scroll:['vh',1.13,2.14],still:.72,optics:.72,
    from:[494,498,1.75,20,-7,-5,53],to:[468,532,2.02,29,-10,-7,54]},

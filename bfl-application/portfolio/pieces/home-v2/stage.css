@@ -1,11 +1,11 @@
-/* The cinematic layer is additive; home.css remains the approved round-1 page. */
-.home-stage, .home-stage-space { display: none; }
-.home-stage-on .home-stage { display: block; position: fixed; inset: 0; height: 100svh; overflow: hidden; isolation: isolate; z-index: 0; background: #14120e; color: #edecec; opacity: var(--stage-alpha, 1); pointer-events: none; }
-.home-stage-on .home-stage-space { display: block; height: calc(100svh - 24px); pointer-events: none; }
-.home-stage-on .home-page { z-index: 3; opacity: var(--page-alpha, 0); }
-.home-stage-on .signature-fallback { visibility: hidden; }
-.home-signature-canvas { z-index: 2; mix-blend-mode: normal; }
-.stage-field, .stage-shade, .stage-grid { position: absolute; inset: 0; pointer-events: none; }
+/* The loader is an overlay. The approved page keeps its own layout and scroll. */
+html.home-loading, .home-loading body { overflow: hidden; overscroll-behavior: none; }
+.home-stage { position: fixed; inset: 0; height: 100svh; overflow: hidden; isolation: isolate; z-index: 20; background: #14120e; color: #edecec; visibility: hidden; opacity: 0; pointer-events: none; }
+.home-loading .home-stage { visibility: visible; opacity: var(--loader-alpha, 1); pointer-events: auto; }
+.home-sequence .signature-fallback { visibility: hidden; }
+.signature-anchor { position: relative; }
+.small-signature { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.stage-field, .stage-shade, .stage-grid, .stage-signature { position: absolute; inset: 0; pointer-events: none; }
 .stage-field { overflow: hidden; background: #14120e; }
 .stage-poster, .stage-video, .stage-lens { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .stage-poster, .stage-video { transform: scale(1.06); filter: brightness(.7); }
@@ -16,46 +16,37 @@
 .stage-glow { position: absolute; inset: 0; background: linear-gradient(0deg, #ffdb9a80, transparent 17%); mix-blend-mode: color-dodge; }
 .home-stage[data-optics] .stage-glow { display: none; }
 .stage-shade { background: #000; opacity: .24; }
-.stage-grid { opacity: var(--grid-alpha, 1); }
+.stage-grid { z-index: 1; }
 .stage-grid i { display: block; position: absolute; background: rgb(255 255 255 / .1); }
-.stage-grid .vertical { left: var(--grid-x, calc(25vw - 6px)); top: 0; bottom: 0; width: 1px; }
-.stage-grid .horizontal { top: var(--grid-y, calc(50svh - 94px)); left: 0; right: 0; height: 1px; }
-.stage-copy { position: absolute; z-index: 4; left: calc(25vw + 18px); top: 50%; width: calc(50vw - 12px); max-width: 680px; transform: translateY(-50%); opacity: var(--stage-copy, 1); pointer-events: auto; }
+.stage-grid .vertical { left: var(--grid-x, 50%); top: 0; bottom: 0; width: 1px; }
+.stage-grid .horizontal { top: var(--grid-y, 50%); left: 0; right: 0; height: 1px; }
+.stage-signature { z-index: 2; }
+.stage-copy { position: absolute; z-index: 3; left: calc(25vw + 18px); top: 50%; width: calc(50vw - 12px); max-width: 680px; transform: translateY(-50%); opacity: var(--loader-copy, 1); }
 .home-stage .stage-name { margin: 0; font-size: 64px; line-height: 1; font-weight: 400; letter-spacing: -.025em; color: #edecec; text-wrap: balance; }
 .home-stage .stage-line { margin: 20px 0 0; max-width: 480px; font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: .005em; text-wrap: balance; color: #edecec; }
-.stage-cue { position: absolute; z-index: 5; left: 50%; bottom: 62px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #edecec; text-decoration: none; font-size: 13px; font-weight: 400; line-height: 20px; letter-spacing: .005em; transform: translateX(-50%); opacity: var(--stage-cue, 1); pointer-events: auto; }
-.stage-cue i { display: block; position: relative; width: 1px; height: 28px; overflow: hidden; background: #edecec24; }
-.stage-cue i::after { content: ''; position: absolute; inset: 0; background: #edececb3; transform-origin: top; animation: cue-line 2.4s cubic-bezier(.22,.6,.35,1) infinite; }
-@keyframes cue-line { 0%, 15% { transform: translateY(-100%); } 70%, 100% { transform: translateY(100%); } }
-.stage-peek { position: absolute; left: 50%; bottom: 0; width: min(540px, calc(100% - 48px)); height: 24px; border-top: 1px solid #edecec2e; background: linear-gradient(180deg, #edecec00, #edecec0a); transform: translateX(-50%); opacity: var(--stage-cue, 1); }
-.home-stage-on .tabs a { color: color-mix(in srgb, #b6b5ba calc(var(--stage-controls, 1) * 100%), var(--ink-quiet)); }
-.home-stage-on .tabs a[aria-current] { color: color-mix(in srgb, #ededed calc(var(--stage-controls, 1) * 100%), var(--ink-bright)); background: color-mix(in srgb, color-mix(in srgb, #ededed 7%, transparent) calc(var(--stage-controls, 1) * 100%), color-mix(in srgb, var(--ink-bright) 7%, transparent)); }
-.home-stage-on .prefs { z-index: 5; background: color-mix(in srgb, #161616 calc(var(--stage-controls, 1) * 100%), var(--card)); }
-.home-stage-on .pref { color: color-mix(in srgb, #b6b5ba calc(var(--stage-controls, 1) * 100%), var(--ink-quiet)); }
-.home-stage-on[data-home-phase="stage"] .tabs a, .home-stage-on[data-home-phase="transition"] .tabs a,
-.home-stage-on[data-home-phase="stage"] .pref, .home-stage-on[data-home-phase="transition"] .pref { transition: none; }
-.home-stage-on[data-home-phase="settled"] .home-stage { visibility: hidden; }
+.loader-meta { position: absolute; z-index: 4; left: 24px; right: 24px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 13px; line-height: 20px; letter-spacing: .005em; opacity: var(--loader-copy, 1); }
+.loader-status { display: flex; align-items: center; gap: 16px; color: #edececb3; }
+.loader-meter { display: block; width: 72px; height: 1px; background: #edecec24; overflow: hidden; }
+.loader-meter i { display: block; width: 100%; height: 100%; background: #edececb3; transform-origin: left; transform: scaleX(var(--loader-progress, 0)); }
+.loader-skip { appearance: none; border: 0; border-radius: 6px; background: transparent; padding: 6px 0 6px 12px; color: #edececb3; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.loader-skip:hover, .loader-skip:focus-visible { color: #edecec; }
+.loader-skip:focus-visible { outline: 1px solid #edececb3; outline-offset: 6px; }
 @media (max-width: 700px) {
  .stage-copy { left: 48px; top: 48%; width: calc(100vw - 80px); max-width: 440px; }
  .home-stage .stage-name { font-size: 48px; max-width: 320px; }
  .home-stage .stage-line { margin-top: 22px; max-width: 310px; }
  .stage-shade { opacity: .25; }
- .stage-grid .vertical { left: var(--grid-x, 24px); }
- .stage-grid .horizontal { top: var(--grid-y, calc(48svh - 107px)); }
- .stage-cue { bottom: 62px; }
+ .loader-meter { width: 48px; }
 }
 @media (max-height: 520px) and (min-width: 701px) {
  .home-stage .stage-name { font-size: 44px; }
  .stage-copy { top: 48%; width: 60vw; }
  .home-stage .stage-line { margin-top: 16px; }
- .stage-cue { bottom: 28px; flex-direction: row; }
- .stage-cue i { height: 20px; }
- .stage-peek { height: 12px; }
+ .loader-meta { bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
- .home-stage-on .home-stage, .home-stage-on .home-stage-space { display: none; }
- .home-stage-on .home-page { opacity: 1; }
- .home-stage-on .signature-fallback { visibility: visible; }
- [data-home-canvas] .signature-fallback { visibility: hidden; }
- .stage-cue i::after { animation: none; }
+ html.home-loading, .home-loading body { overflow: visible; overscroll-behavior: auto; }
+ .home-stage { display: none; }
+ .small-signature { display: none; }
+ .home-sequence .signature-fallback, [data-home-canvas] .signature-fallback { visibility: visible; }
 }

@@ -1426,12 +1426,24 @@
         /* ---------- v7 Work: projects, lab, physical ---------- */
 </style>
 
-    <link rel="stylesheet" href="../bfl-application/portfolio/pieces/home-v2/home.css?v=home5">
+    <link rel="stylesheet" href="../bfl-application/portfolio/pieces/home-v2/home.css?v=home6">
     <script>
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-stage-on');
+    (() => {
+      const root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let seen = false;
+      try { seen = sessionStorage.getItem('kwzrl:home-loader:v6') === 'seen'; } catch {}
+      const intro = window.__homeIntro = { loader: !reduced && !seen, started: performance.now() };
+      if (!reduced) root.classList.add('home-sequence');
+      if (intro.loader) {
+        root.classList.add('home-loading');
+        try { sessionStorage.setItem('kwzrl:home-loader:v6', 'seen'); } catch {}
+      }
+      intro.fail = () => { root.classList.remove('home-loading', 'home-sequence'); };
+      intro.timer = setTimeout(() => intro.fail(), 3800);
+    })();
     </script>
-    <script src="../bfl-application/portfolio/pieces/home-v2/hero.js?v=home5" defer></script>
-    <link rel="stylesheet" href="../bfl-application/portfolio/pieces/home-v2/stage.css?v=home5">
+    <script src="../bfl-application/portfolio/pieces/home-v2/hero.js?v=home6" onerror="window.__homeIntro?.fail()" defer></script>
+    <link rel="stylesheet" href="../bfl-application/portfolio/pieces/home-v2/stage.css?v=home6">
 </head>
 <body class="wide home-v2">
 <nav class="tabs" aria-label="Pages"><a href="/" aria-current="page">Home</a><a href="/work">Work</a><a href="/images">Images</a><a href="/components">Components</a><a href="/about">About</a></nav>
@@ -1509,7 +1521,7 @@
             </div>
 
 
-<section class="home-stage" aria-label="Introduction">
+<section class="home-stage" role="status" aria-live="polite" aria-label="Intro">
   <div class="stage-field" aria-hidden="true">
     <img class="stage-poster" src="data:image/jpeg;base64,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" width="480" height="270" alt="">
     <video class="stage-video" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
@@ -1518,15 +1530,16 @@
   </div>
   <div class="stage-shade" aria-hidden="true"></div>
   <div class="stage-grid" aria-hidden="true"><i class="vertical"></i><i class="horizontal"></i></div>
+  <canvas class="stage-signature" aria-hidden="true"></canvas>
   <div class="stage-copy">
     <p class="stage-name">Kilian Weinzierl</p>
     <p class="stage-line" data-de="Ich baue Filme, Werkzeuge und Interfaces in Code.">I build films, tools and interfaces in code.</p>
   </div>
-  <a class="stage-cue" href="#home-content"><span data-de="Scrollen">Scroll</span><i aria-hidden="true"></i></a>
-  <div class="stage-peek" aria-hidden="true"></div>
+  <div class="loader-meta">
+    <span class="loader-status"><span data-de="Lädt">Loading</span><span class="loader-meter" aria-hidden="true"><i></i></span></span>
+    <button class="loader-skip" type="button" data-de="Überspringen">Skip</button>
+  </div>
 </section>
-<div class="home-stage-space" aria-hidden="true"></div>
-<span id="home-content" aria-hidden="true"></span>
 <main class="home-page">
   <header class="home-header">
     <div class="signature-anchor"><svg class="signature-fallback" viewBox="120 10 775 862" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M573 89C613 55 663 13 695 13C713 11 718 20 712 43C688 113 577 225 466 331C285 505 22 756 14 842C11 865 23 870 55 868C185 862 365 751 382 688C390 664 386 643 374 623C345 574 286 518 256 460C231 419 210 371 228 348C249 316 289 286 317 287C325 286 331 286 338 288" transform="translate(108 0)" vector-effect="non-scaling-stroke"/><path d="M257 345C263 329 301 264 304 274C284 345 245 511 244 574C241 650 276 673 349 673C425 674 501 640 533 603C570 556 587 490 581 413C573 311 529 241 463 195C441 180 424 168 405 169C377 169 352 185 333 203" transform="translate(108 0)" vector-effect="non-scaling-stroke"/><path d="M758 483C763 472 789 451 810 432C769 486 731 569 741 585C750 595 772 544 763 531C761 539 760 550 775 546" transform="translate(-83 57)" vector-effect="non-scaling-stroke"/><path d="M800 534C815 508 850 483 865 490C878 496 865 510 865 521C865 503 890 454 905 455C901 483 879 511 884 526C907 535 924 509 947 501" transform="translate(-108 69)" vector-effect="non-scaling-stroke"/><path d="M987 181C991 171 995 160 1000 156C985 249 954 391 941 449C933 491 924 541 933 559C937 580 949 589 959 565" transform="translate(-108 69)" vector-effect="non-scaling-stroke"/></g></svg></div>
