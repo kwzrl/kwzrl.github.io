@@ -7,7 +7,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(any-pointer: fine)');
   const touch = matchMedia('(any-pointer: coarse) and (any-hover: none)');
-  const narrow = matchMedia('(max-width: 820px)');
+  // Use the site's whole mobile range so rotating a touch-only phone or iPad
+  // keeps the native gallery instead of starting WebGL halfway through a flick.
+  const narrow = matchMedia('(max-width: 1100px)');
   let release = null;
 
   function eligible() {
