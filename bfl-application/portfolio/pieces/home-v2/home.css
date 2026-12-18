@@ -3,7 +3,7 @@
 .home-v2::before, .home-v2::after { content: none; }
 .home-page {
     width: min(540px, calc(100% - 48px));
-    margin: 0 auto;
+    margin: 0 0 0 57px;
     padding: 120px 0 128px;
     position: relative;
     z-index: 1;
@@ -63,3 +63,6 @@
     .home-opening .home-heading, .home-opening .home-after { opacity: 1; }
     .home-company *, .home-intro a { transition: none; }
 }
+
+.home-stage { display: none !important; }
+@media (max-width: 760px) { .home-page { margin-left: 24px; } }
