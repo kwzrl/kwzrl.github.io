@@ -12,6 +12,18 @@ const phase=(t,a,b)=>ease((t-a)/(b-a));
 const all=(d,s)=>[...d.querySelectorAll(s)];
 let doc, win, loaded=false, visible=false, index=0, elapsed=0, last=0, raf=0, manual=false, loops=0;
 const source=new URL(C.source,location.href), base=new URL(C.root,location.href);
+// Both source planes use the exact same GLB. Keep one network response while
+// they initialize, then release the shared Blob after both models are parsed.
+const modelDownloads=new Map();
+window.__flomojiModelStats={downloads:0};
+window.__flomojiModelBlob=url=>{
+ if(!modelDownloads.has(url)){
+  window.__flomojiModelStats.downloads++;
+  const pending=fetch(url).then(r=>{if(!r.ok)throw Error('Missing Flomoji model '+r.status);return r.blob()}).catch(error=>{modelDownloads.delete(url);throw error});
+  modelDownloads.set(url,pending);
+ }
+ return modelDownloads.get(url);
+};
 function asset(path,from=source){
   if(!path||path.startsWith('#')||/^(data:|blob:)/.test(path))return path;
   if(/^https?:\/\//.test(path)&&new URL(path).origin!==location.origin)return '';
@@ -20,6 +32,14 @@ function asset(path,from=source){
 function rebaseCSS(css,url){return css.replace(/url\(\s*(['"]?)([^)'"\s]+)\1\s*\)/g,(_,q,path)=>`url("${asset(path,url)}")`)}
 function rebaseJS(js){return js.replace(/(["'`])\/(assets|media|fonts|_next)\//g,(_,q,dir)=>q+new URL(dir+'/',base).href)}
 const bootstrap=`(() => {
+ const originalFetch=window.fetch;
+ window.fetch=function(input,init){
+  const url=typeof input==='string'?input:input instanceof URL?input.href:input.url;
+  if(/bot_lab[^/]*\\.glb(?:[?#]|$)/.test(url)&&parent.__flomojiModelBlob){
+   return parent.__flomojiModelBlob(new URL(url,location.href).href).then(blob=>new Response(blob,{status:200,headers:{'Content-Type':'model/gltf-binary','Content-Length':String(blob.size)}}));
+  }
+  return originalFetch.call(this,input,init);
+ };
  const timers=new Map(), frames=new Map();let sequence=0,clock=0,active=true;
  const NativeAudio=window.AudioContext;window.__filmAudio=[];if(NativeAudio)window.AudioContext=class extends NativeAudio{constructor(...args){super(...args);window.__filmAudio.push(this);this.suspend().catch(()=>{})}resume(){return this.suspend()}};
  window.setTimeout=(fn,ms=0,...args)=>{const id=++sequence;timers.set(id,{fn:()=>typeof fn==='function'?fn(...args):null,at:clock+Math.max(0,+ms)});return id};
@@ -67,13 +87,17 @@ async function load(){
  frame.dataset.source=C.source;
  await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML});
  doc=frame.contentDocument;win=frame.contentWindow;
- for(let i=0;i<180;i++){win.__filmStep(40);await new Promise(r=>setTimeout(r,40));if(i>=8&&(!C.ready||doc.querySelector(C.ready)))break}
+ // A cold 10 MB model needs more than seven seconds on the portfolio's 4G
+ // profile. Keep the poster until the actual source is ready, not a short
+ // loop budget that mistakes a normal download for a broken application.
+ for(let i=0,start=performance.now();performance.now()-start<45000;i++){win.__filmStep(40);await new Promise(r=>setTimeout(r,40));if(i>=8&&(!C.ready||doc.querySelector(C.ready)))break}
  if(C.ready&&!doc.querySelector(C.ready))throw Error('Source did not become ready: '+C.ready);
  await doc.fonts.ready;
  await C.prepare?.(doc,win,{asset:p=>asset(p),all:s=>all(doc,s)});
  await Promise.all(all(doc,'img').filter(i=>i.complete).map(i=>i.decode?.().catch(()=>{})));
  planes.set('conversation',{frame,doc,win});
  if(C.dock)await loadDock();
+ modelDownloads.clear();
  loaded=true;screen.classList.add('ready');seek(index,0,manual);sync();
 }
 async function loadDock(){
@@ -88,7 +112,7 @@ async function loadDock(){
  parsed.head.prepend(policy,boot);parsed.head.append(css);
  await new Promise(resolve=>{dock.onload=resolve;dock.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML});
  const d=dock.contentDocument,w=dock.contentWindow;
- for(let i=0;i<220;i++){w.__filmStep(40);await new Promise(r=>setTimeout(r,40));if(w.__flomojiModel?.stage.children.length&&d.querySelector('.dock'))break}
+ for(let start=performance.now();performance.now()-start<45000;){w.__filmStep(40);await new Promise(r=>setTimeout(r,40));if(w.__flomojiModel?.stage.children.length&&d.querySelector('.dock'))break}
  if(!d.querySelector('.dock')||!w.__flomojiModel?.stage.children.length)throw Error('Expression lab did not render');
  await C.prepareDock(d,w);w.__filmActivity(false);planes.set('dock',{frame:dock,doc:d,win:w});
 }

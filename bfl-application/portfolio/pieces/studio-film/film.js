@@ -1,3 +1,5 @@
+// Exact source windows, retimed once during encoding; the film clock and camera keys stay unchanged.
+const previewStarts = [0, 3.5, 6.3, 9.5, 12.4, 14.5, 17.2, 19.7, 23.0, 26.6, 30.1, 33.7, 37.1, 39.6, 43.4, 46.6]
 // Each key describes the center and width of a 16:10 crop in source fractions,
 // then pitch, yaw, roll and the height of the sharp band in screen percent.
 const shots = [
@@ -20,7 +22,7 @@ const shots = [
   ['One canvas', 239.4, 3.3, 1, [.45,.499,.52,29,6,3,50], [.364,.52,.71,47,12,6,47]],
   ['Avo Studio', null, 2.8],
   ['Avo', null, 1.9]
-].map(([name, start, duration, rate, from, to]) => ({name, start, duration, rate, from, to}))
+].map(([name, start, duration, rate, from, to], i) => ({name, start: start === null ? null : previewStarts[i], duration, rate: 1, from, to}))
 
 const stage = document.querySelector('main')
 const videos = [...stage.querySelectorAll('video')]
@@ -120,7 +122,7 @@ addEventListener('message', e => {
 })
 
 async function load() {
-  const src = 'media/studio-demo.mp4'
+  const src = 'media/studio-demo-preview.mp4'
   // Simple static preview servers may ignore range requests. Share the
   // downloaded bytes in that case so both decks can seek backwards.
   const response = await fetch(src, {method: 'HEAD'})

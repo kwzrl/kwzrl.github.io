@@ -26,6 +26,30 @@ const shots=[
  {name:'Polyfere',duration:3.5,end:true}
 ];
 let doc,video,loaded=false,visible=false,index=0,elapsed=0,previous=0,raf=0,held=false;
+let videoRequested=false,videoReady,videoObjectURL;
+function prepareVideo(){
+ if(videoRequested)return videoReady;
+ videoRequested=true;video.preload='auto';
+ videoReady=(async()=>{
+  const src=new URL('media/launch-720.mp4',location.href).href;
+  // Production can decode progressively. Preview servers without byte ranges
+  // need a seekable Blob, now only the 7.6 seconds used by these two shots.
+  const head=await fetch(src,{method:'HEAD'});
+  let url=src;
+  if(head.headers.get('Accept-Ranges')!=='bytes'){
+   const response=await fetch(src);if(!response.ok)throw Error('Missing Polyfere launch video');
+   url=videoObjectURL=URL.createObjectURL(await response.blob());
+  }
+  await new Promise((resolve,reject)=>{
+   video.addEventListener('loadeddata',resolve,{once:true});
+   video.addEventListener('error',()=>reject(Error('Polyfere launch video could not load')),{once:true});
+   video.src=url;video.load();
+  });
+ })().catch(error=>{videoRequested=false;throw error});
+ return videoReady;
+}
+addEventListener('pagehide',()=>{if(videoObjectURL)URL.revokeObjectURL(videoObjectURL)},{once:true});
+const warmSteps=async count=>{for(let n=0;n<count;n++){sourceStep(16.667);if(n%12===11)await new Promise(r=>setTimeout(r,0))}};
 const fit=()=>stage.style.setProperty('--fit',Math.min(innerWidth/1440,innerHeight/900));fit();addEventListener('resize',fit);
 const running=()=>loaded&&visible&&!document.hidden&&!held;
 const sourceStep=(dt=0)=>{doc.defaultView.__sourceClock.step(dt);for(const a of doc.getAnimations()){a.pause();a.currentTime=doc.defaultView.__sourceClock.time}};
@@ -41,19 +65,16 @@ async function load(){
  document.querySelector('#brand-mark').innerHTML=doc.querySelector('.hd__logo svg').outerHTML;
  video=doc.querySelector('.lv__video');video.muted=true;
  doc.querySelector('.lv__frame').style.background=`#0f0f0f url("${video.poster}") center/cover`;
- // Byte-identical pieces of the production MP4, assembled only in memory.
- // A Blob keeps seeking reliable on static hosts without HTTP Range support.
- const manifest=await(await fetch('media/manifest.json')).json();
- const parts=await Promise.all(manifest.parts.map(async name=>(await fetch('media/'+name)).arrayBuffer()));
- video.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));video.preload='auto';video.load();
- await new Promise(resolve=>{if(video.readyState>=1)resolve();else video.addEventListener('loadedmetadata',resolve,{once:true})});
+ // The first shots need no movie. Keep the original poster and start one
+ // fast-start progressive rendition shortly before its first moving shot.
+ video.pause();video.removeAttribute('src');video.preload='none';video.load();
  doc.querySelectorAll('audio').forEach(v=>{v.pause();v.muted=true});
  // Warm the actual arm and load the globe's local geography before the film starts.
  frame.contentWindow.scrollTo(0,2200);sourceStep();
  await new Promise(r=>setTimeout(r,200));
- for(let n=0;n<180;n++)sourceStep(16.667);
+ await warmSteps(180);
  frame.contentWindow.scrollTo(0,650);sourceStep();
- for(let n=0;n<210;n++)sourceStep(16.667);
+ await warmSteps(210);
  loaded=true;cut(index);sync();window.__film.ready=true;
 }
 function act(s,t){
@@ -73,12 +94,15 @@ function act(s,t){
 }
 function media(s,t){
  const play=doc.querySelector('.lv__play');
+ if(index>=3&&index<=6&&running())prepareVideo().catch(error=>console.warn(error));
  if(s.poster){
   play.style.visibility='visible';video.style.visibility='hidden';video.pause();
  }else if(s.video){
-  play.style.visibility='hidden';video.style.visibility='visible';
-  const time=mix(...s.video,reduced.matches?.55:t);
-  if(Math.abs(video.currentTime-time)>.18)video.currentTime=time;
+  prepareVideo().catch(error=>console.warn(error));
+  play.style.visibility='hidden';video.style.visibility=video.readyState>=2?'visible':'hidden';
+  // The rendition contains the exact source window 3.0–10.6 seconds.
+  const time=mix(...s.video,reduced.matches?.55:t)-3;
+  if(video.readyState>=1&&Math.abs(video.currentTime-time)>.18)video.currentTime=time;
   if(running()&&!reduced.matches){if(video.paused)video.play().catch(()=>{})}else video.pause();
  }else video.pause();
 }

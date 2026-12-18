@@ -34,6 +34,10 @@ function instrument(js,path){
 async function load(){
  const response=await fetch(source);if(!response.ok)throw Error('Missing local timeline');
  const parsed=new DOMParser().parseFromString(await response.text(),'text/html');
+ // The night opening does not use the historical photographs or films.
+ // Preserve their real sources, but let the browser fetch nearby cards only.
+ all(parsed,'img').forEach(img=>img.loading='lazy');
+ all(parsed,'video').forEach(video=>{video.removeAttribute('autoplay');video.preload='none'});
  all(parsed,'base,meta[http-equiv="Content-Security-Policy"]').forEach(n=>n.remove());
  for(const script of all(parsed,'script')){
   const path=script.getAttribute('src');let text=script.textContent;
@@ -47,14 +51,10 @@ async function load(){
  await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML});
  doc=frame.contentDocument;win=frame.contentWindow;T=win.__timeline;if(!T)throw Error('Timeline director did not load');
  await doc.fonts.ready;
- for(const e of T.events){e.d.classList.add('on');e.g.forEach(n=>n.classList.add('on'));const img=e.d.querySelector('img');if(img)img.loading='eager'}
+ for(const e of T.events){e.d.classList.add('on');e.g.forEach(n=>n.classList.add('on'));const img=e.d.querySelector('img');if(img)img.loading='lazy'}
  for(const v of all(doc,'video')){v.controls=false;v.removeAttribute('controls');v.muted=true}
  T.layout();T.render(0,true);
  C.events=new Map(T.events.map(e=>{const pic=e.d.querySelector('img,video');const id=pic?.getAttribute('src')?.split('/').pop().split('.')[0];return[id,e]}));
- await Promise.all(['hands','lumiere','zoo','spacewar'].map(async id=>{
-  const e=C.events.get(id),img=e?.d.querySelector('img');if(img)await img.decode().catch(()=>{});
-  const v=e?.d.querySelector('video');if(v){v.preload='auto';v.muted=true;v.load();await new Promise(resolve=>{if(v.readyState>=2)return resolve();v.addEventListener('loadeddata',resolve,{once:true});v.addEventListener('error',resolve,{once:true});setTimeout(resolve,5000)})}
- }));
  for(const e of T.events)e.top=e.d.getBoundingClientRect().top+win.scrollY+T.pinned;
  loaded=true;screen.classList.add('ready');seek(index,0,manual);sync();
 }
@@ -101,6 +101,11 @@ function seek(next,progress=0,hold=true){
  if(!C.shots[next])return;
  if(!loaded){index=next;manual=hold;return}
  index=next;elapsed=clamp(progress)*C.shots[index].duration;manual=hold;
+ for(const shot of [C.shots[index],C.shots[index+1]].filter(Boolean)){
+  const event=C.events.get(shot.event||shot.video),img=event?.d.querySelector('img'),video=event?.d.querySelector('video');
+  if(img)img.loading='eager';
+  if(video&&video.preload==='none'){video.preload='auto';video.load()}
+ }
  filmTime=C.shots.slice(0,index).reduce((n,s)=>n+s.duration,0);
  if(C.shots[index].game)resetGame();
  compose(progress,true);last=performance.now();activity();
