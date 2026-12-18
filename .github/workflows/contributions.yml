@@ -1,0 +1,42 @@
+# Refreshes contributions.json once a day so the graph on the homepage stays
+# current. The page itself never sees a token: it reads the committed JSON.
+#
+# CONTRIBUTIONS_TOKEN (optional secret): a token of the account owner, so the
+# count includes private contributions exactly as the profile shows them. Without
+# it the repo's own token is used, which only sees private contributions if the
+# profile setting "Include private contributions on my profile" is on.
+name: Refresh contributions
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contributions
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the last year
+        env:
+          GH_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN || github.token }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: node .github/scripts/contributions.mjs
+      - name: Commit if changed
+        run: |
+          git diff --quiet -- contributions.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contributions.json
+          git commit -m "Refresh contributions"
+          git push
