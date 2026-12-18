@@ -1,0 +1,41 @@
+/* This stylesheet is mounted in the film iframe only. */
+html { scrollbar-width: none; scroll-behavior: auto }
+::-webkit-scrollbar { display: none }
+html:root, html body { --ground: transparent; background: transparent }
+html #page { position: relative; z-index: 2; opacity: 1; transition: none }
+#page .voice, #page .credit, #page .pill { display: none }
+
+.craft #page .pill {
+  position: absolute;
+  inset: 0 auto auto 0;
+  translate: none;
+  transform-origin: 0 0;
+  width: 1200px;
+  height: 675px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 87px;
+  gap: 14px;
+  color: white;
+  text-shadow: 0 2px 6px #00131b24;
+  background: linear-gradient(100deg, #0b0c1dbd, #0b0e205e 40%, transparent 64%);
+  border-radius: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+#page .pill span { border: none; padding: 0; color: inherit; line-height: 1.1 }
+#page .pill-n { display: none }
+#page .pill-name { font-size: 105px; font-weight: 500; letter-spacing: -.05em }
+#page .pill .pill-phase {
+  font-size: 37px;
+  line-height: 1.22;
+  letter-spacing: -.022em;
+  white-space: pre-line;
+  max-width: 485px;
+}
+.sketch #page .pill {
+  color: #24211f;
+  background: linear-gradient(100deg, #faf4e5e8, #faf4e5ad 37%, transparent 72%);
+  text-shadow: none;
+}

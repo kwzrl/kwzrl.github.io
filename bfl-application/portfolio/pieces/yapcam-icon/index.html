@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yapcam icon</title>
+<style>
+  /* The yapcam app icon from the App Icon Lab, live: the lens follows the pointer. Several versions. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(60% 70% at 50% 45%, #1c1c1f, #000 75%); }
+  body { display: grid; place-items: center; }
+  .icon { position: relative; width: 46vmin; aspect-ratio: 1; }
+  .icon img, .icon > div { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .icon img { transition: opacity .3s; }
+  /* Blue has no exported still: show only the live shader, never a broken image */
+  .icon[data-v=blue] img { visibility: hidden; }
+  .icon::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -9%; height: 10%; border-radius: 50%; background: rgba(0,0,0,.7); filter: blur(18px); z-index: -1; }
+</style>
+</head>
+<body>
+<div class="icon" id="icon"><img id="still" alt="yapcam app icon"></div>
+<script type="module">
+  // versions, in the order of the switcher under the visual
+  const V = ['gold', 'blue', 'v6', 'v2'];
+  const box = document.getElementById('icon'), still = document.getElementById('still');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let live = null, turn = 0;
+  async function show(i) {
+    const id = V[i], t = ++turn;
+    live?.destroy(); live = null; box.querySelector('div')?.remove();
+    box.dataset.v = id;
+    if (id !== 'blue') still.src = `${id}/yapcam-icon-512.png`;
+    if (!('gpu' in navigator)) return;
+    const mod = await import(`./${id}/yapcam-icon.js`);
+    if (t !== turn) return;
+    const host = document.createElement('div'); box.append(host);
+    live = mod.mount(host, { size: Math.round(box.offsetWidth), reducedMotion: reduced });
+  }
+  addEventListener('message', e => { if (typeof e.data?.iconGo === 'number') show(e.data.iconGo); });
+  show(Number(new URLSearchParams(location.search).get('v') || 0));
+</script>
+</body>
+</html>

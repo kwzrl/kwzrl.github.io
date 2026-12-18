@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; form-action 'none'">
+  <title>Yapcam — Hit record.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="camera.css">
+  <script defer src="film.js"></script>
+  <script defer src="camera.js"></script>
+</head>
+<body>
+  <main id="screen" aria-label="Yapcam product film">
+    <div class="ambient"></div>
+    <iframe id="page" title="Live Yapcam page" sandbox="allow-scripts allow-same-origin" tabindex="-1" inert></iframe>
+    <div id="lens" class="lens"><div class="vignette"></div></div>
+    <div id="caption" aria-hidden="true"></div>
+    <div id="endcard" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

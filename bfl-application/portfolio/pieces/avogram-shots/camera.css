@@ -1,0 +1,72 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000 }
+#screen {
+  position: absolute; width: 1440px; height: 900px; top: 50%; left: 50%;
+  transform: translate(-50%,-50%) scale(var(--fit,1));
+  isolation: isolate; overflow: hidden; pointer-events: none; background: #030405;
+}
+#screen .take {
+  position: absolute; inset: 0 auto auto 0; margin: 0; padding: 0;
+  height: auto; min-height: 0; width: 1200px; --w: 1200px;
+  overflow: visible; display: block; visibility: hidden; background: transparent;
+  transform-origin: 0 0;
+}
+#screen .take.live { visibility: visible }
+#screen .take > * { margin: 0 }
+#screen .take::before {
+  content: ""; position: absolute; inset: -600px -850px; z-index: -1;
+  background: radial-gradient(ellipse at 50% 50%, #101216, #060708 66%, #000);
+}
+#screen :is(.take, .take *) { animation: none; transition: none }
+#screen .take:not(.live) { content-visibility: hidden }
+#screen .vc-hero { margin-bottom: 40px }
+#screen .ve-hero-film { height: 640px }
+#screen .vc-hero h1 { width: 1080px; font-size: 41px; line-height: 1.28 }
+#screen .vc-hero h1 i { font-style: normal; display: inline-block }
+#screen .btn-w, #screen .bigcta { transform-origin: center }
+#screen .el-v { width: 828px; height: 466px; border-radius: 6px }
+#screen .el-l { inset: 28px 32px 64px }
+#screen .el-v:has(.el-cmp) .el-l { inset: 0 }
+#screen .el-cmp { width: 100%; height: 100% }
+#screen .el-o { bottom: 14px }
+#screen .ve-models { width: 1200px }
+#screen .ve-bc img { transform-origin: 44% 34% }
+#screen .sh-l { display: flex; align-items: center; gap: 24px; width: max-content }
+#screen .sh-pill { opacity: 1 }
+#screen .sh-sw a { background: transparent }
+#screen .creator { display: grid; width: 1200px; grid-template-columns: 320px 830px; gap: 50px; padding: 0 }
+#screen .ctext { --lt: 18px }
+#screen .cfilm { background-image: url(/avogram-site/media/creator-bg.webp) }
+#screen .cwin { animation: none; width: 84% }
+#screen .cwin-view { position: relative; width: 744px; aspect-ratio: 744/396 }
+#screen .cwin .cwin-view { width: 100% }
+#screen .composer {
+  position: absolute; bottom: 7px; right: 6px; width: 223px; height: 59px;
+  box-sizing: border-box; padding: 7px 8px; color: #eee; background: #292a2c;
+  box-shadow: inset 0 0 0 .6px #ffffff18; border-radius: 6px;
+  font: 400 8.6px/1.36 var(--font-inter), sans-serif; letter-spacing: -.012em;
+}
+#screen .composer .typing-caret { display: inline-block; vertical-align: middle; height: 9px; width: .65px; background: #fff }
+.composer .tools { position: absolute; bottom: 6px; left: 8px; color: #aaa; font-size: 7px }
+.composer svg { position: absolute; bottom: 4px; right: 5px; width: 15px; border-radius: 50%; background: #fafafa }
+#screen .take.end { width: 1440px; height: 900px; display: grid; place-items: center; background: black }
+#screen .end::before { display: none }
+#screen .end h1 { width: auto; font: 400 57px/1.2 var(--font-inter),sans-serif; letter-spacing: -.04em; color: #f7f8f8 }
+#screen .end .sh-logo { font-size: 132px; color: white; letter-spacing: -.04em }
+
+/* Screen-space diffusion follows the focal line of the tilted type. */
+.optics { position: absolute; inset: 0; z-index: 4; pointer-events: none }
+.optics::before, .optics::after, .falloff { content: ''; position: absolute; inset: -20px }
+.optics::before {
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(var(--axis), #000 19%, transparent calc(var(--focus) - 12%), transparent calc(var(--focus) + 12%), #000 83%);
+}
+.optics::after {
+  backdrop-filter: blur(9px);
+  mask-image: linear-gradient(var(--axis), #000, transparent calc(var(--focus) - 22%), transparent calc(var(--focus) + 22%), #000);
+}
+.falloff {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 66% 68% at 50% var(--focus), transparent 34%, #0003 66%, #000d 100%),
+    linear-gradient(var(--axis), #000d, #02030622 calc(var(--focus) - 17%), transparent var(--focus), #0001 calc(var(--focus) + 13%), #000e);
+}

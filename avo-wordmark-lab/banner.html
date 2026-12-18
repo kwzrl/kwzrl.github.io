@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avo banner studio</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #000; color: #ddd; font: 13px/1.45 ui-monospace, "SF Mono", Menlo, monospace; display: grid; grid-template-rows: auto 1fr; }
+  .top { display: flex; gap: 16px; align-items: center; padding: 11px 22px; border-bottom: 1px solid #1d1d1d; }
+  .top b { color: #fff; letter-spacing: .08em; } .top a { color: #777; text-decoration: none; } .top a:hover { color: #fff; }
+  .top .sp { flex: 1; }
+  .btn { font: inherit; border: 1px solid #444; background: transparent; color: #ddd; padding: 6px 12px; cursor: pointer; }
+  .btn:hover { border-color: #fff; color: #fff; } .btn.solid { background: #f2f2ee; color: #000; border-color: #f2f2ee; }
+  .app { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+  .stage { padding: 26px; overflow: auto; min-width: 0; }
+  .frame { position: relative; max-width: 1200px; }
+  .frame canvas { display: block; width: 100%; height: auto; background: #111; }
+  .xo { position: absolute; left: 3.2%; top: 74%; width: 15%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #000; background: #000; overflow: hidden; box-shadow: 0 0 0 1px #2a2a2a; }
+  .xo svg { display: block; width: 100%; height: 100%; }
+  .xname { margin: calc(1200px * 0 + 7.5%) 0 0 3.2%; color: #fff; font: 600 16px -apple-system, system-ui, sans-serif; max-width: 1200px; }
+  .xname span { color: #777; font-weight: 400; margin-left: 6px; }
+  .hint { color: #666; margin-top: 18px; max-width: 1200px; }
+  .panel { border-left: 1px solid #1d1d1d; overflow-y: auto; padding: 4px 18px 40px; }
+  .sec { border-bottom: 1px solid #1d1d1d; padding: 14px 0; }
+  .sec h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8a8a85; font-weight: 600; }
+  .row { margin: 0 0 11px; }
+  .row .lab { display: flex; justify-content: space-between; color: #ccc; margin-bottom: 3px; }
+  .row .lab em { font-style: normal; color: #888; }
+  .row input[type=range] { width: 100%; accent-color: #f2f2ee; margin: 0; }
+  .row small { display: block; color: #666; margin-top: 2px; }
+  .seg { display: flex; border: 1px solid #333; }
+  .seg button { flex: 1; font: inherit; background: transparent; color: #aaa; border: 0; border-right: 1px solid #333; padding: 7px 4px; cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: #f2f2ee; color: #000; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .thumbs img, .thumbs label { width: 100%; aspect-ratio: 3; object-fit: cover; cursor: pointer; opacity: .6; outline: 2px solid transparent; outline-offset: 2px; display: block; }
+  .thumbs img.on { opacity: 1; outline-color: #f2f2ee; } .thumbs img:hover { opacity: 1; }
+  .thumbs label { opacity: 1; border: 1px dashed #555; display: flex; align-items: center; justify-content: center; color: #999; font-size: 12px; }
+  .thumbs label:hover { border-color: #fff; color: #fff; }
+  .chk { display: flex; gap: 8px; align-items: center; cursor: pointer; color: #ccc; }
+  .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 1200px; margin-top: 22px; }
+  .looks div { cursor: pointer; } .looks canvas { width: 100%; display: block; outline: 1px solid #222; }
+  .looks div:hover canvas { outline-color: #888; }
+  .looks p { margin: 0 0 5px; color: #888; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="top">
+  <b>AVO · BANNER STUDIO</b><a href="avo-mark.html">← mark</a>
+  <span class="sp"></span>
+  <button class="btn" id="reset">Reset</button>
+  <button class="btn" id="png1">PNG 1500×500 ↓</button>
+  <button class="btn solid" id="png2">PNG 3000×1000 ↓</button>
+</div>
+<div class="app">
+  <div class="stage">
+    <div class="frame"><canvas id="cv" width="3000" height="1000"></canvas><div class="xo" id="xo"></div></div>
+    <div class="xname" id="xname">Avo Studio<span>@avostudio</span></div>
+    <div class="looks" id="looks"></div>
+    <p class="hint">Click a look to start from it. Drag in the banner to move the image. Double-click a slider to reset it. The avatar is only a preview, it is not in the download.</p>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+const IMGS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9"];
+const DEF = {
+  img: "b4", zoom: 1, px: 0.5, py: 0.5, flip: false,
+  side: "left", pos: 0.5, width: 0.45, edge: 0.35, maxPx: 32,
+  style: "mono", bright: 0, contrast: 1.1,
+  ascii: 0, charPx: 8, asciiSet: "dense",
+  avatar: true,
+};
+const LOOKS = [
+  { name: "Soft dissolve", style: "mono", side: "left", pos: 0.5, width: 0.45, edge: 0.35, maxPx: 32, ascii: 0 },
+  { name: "ASCII edge", style: "mono", side: "left", pos: 0.55, width: 0.45, edge: 0.3, maxPx: 16, ascii: 0.4, charPx: 8 },
+  { name: "1-bit", style: "dither", side: "left", pos: 0.5, width: 0.5, edge: 0.45, maxPx: 16, ascii: 0 },
+  { name: "Colour, rising", style: "color", side: "bottom", pos: 0.5, width: 0.7, edge: 0.5, maxPx: 32, ascii: 0 },
+];
+let P = Object.assign({}, DEF, JSON.parse(localStorage.getItem("avo-banner-studio-2") || "{}"));
+const save = () => localStorage.setItem("avo-banner-studio-2", JSON.stringify(P));
+const SETS = { dense: " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$", classic: " .:-=+*#%@", binary: " 01" };
+const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const $ = id => document.getElementById(id);
+
+/* ---------- panel ---------- */
+const UI = [
+  ["Image", [
+    { thumbs: true },
+    { k: "zoom", label: "Zoom", min: 1, max: 2.5, step: 0.01, fmt: v => v.toFixed(2) + "×" },
+    { k: "py", label: "Vertical position", min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + "%" },
+    { k: "flip", seg: [[false, "Original"], [true, "Mirrored"]] },
+  ]],
+  ["Where the pixels are", [
+    { k: "side", seg: [["left", "Left"], ["right", "Right"], ["bottom", "Bottom"], ["top", "Top"]] },
+    { k: "pos", label: "Sharp image starts at", min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + "%", hint: "Measured from the pixel side." },
+    { k: "width", label: "Transition length", min: 0.05, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + "%", hint: "Short: abrupt. Long: pixels grow slowly." },
+    { k: "edge", label: "Edge", min: 0, max: 1, step: 0.01, fmt: v => v < 0.05 ? "straight" : v < 0.4 ? "ragged" : "wild", hint: "How organically the border frays." },
+    { k: "maxPx", seg: [[8, "8"], [16, "16"], [32, "32"], [64, "64 px"]], title: "Largest pixel" },
+  ]],
+  ["Look", [
+    { k: "style", seg: [["color", "Colour"], ["mono", "Black & white"], ["dither", "1-bit"]] },
+    { k: "bright", label: "Brightness", min: -0.5, max: 0.5, step: 0.01, fmt: v => (v > 0 ? "+" : "") + Math.round(v * 100) },
+    { k: "contrast", label: "Contrast", min: 0.5, max: 2.5, step: 0.01, fmt: v => v.toFixed(2) },
+  ]],
+  ["ASCII", [
+    { k: "ascii", label: "ASCII at the outer edge", min: 0, max: 1, step: 0.01, fmt: v => v === 0 ? "off" : Math.round(v * 100) + "%", hint: "Part of the pixel area drawn as small characters." },
+    { k: "charPx", seg: [[4, "Tiny"], [8, "Small"], [16, "Large"]], title: "Character size" },
+    { k: "asciiSet", seg: [["dense", "Dense"], ["classic", ". : = # @"], ["binary", "0 1"]] },
+  ]],
+  ["Preview", [
+    { k: "avatar", seg: [[true, "With X avatar"], [false, "Banner only"]] },
+  ]],
+];
+function buildPanel() {
+  $("panel").innerHTML = UI.map(([title, rows]) => `<div class="sec"><h3>${title}</h3>${rows.map(r => {
+    if (r.thumbs) return `<div class="row"><div class="thumbs">${IMGS.map(id => `<img src="img/${id}.jpg" data-img="${id}">`).join("")}<label>+ own image<input type="file" id="up" accept="image/*" hidden></label></div></div>`;
+    if (r.seg) return `<div class="row">${r.title ? `<div class="lab">${r.title}</div>` : ""}<div class="seg" data-k="${r.k}">${r.seg.map(([v, l]) => `<button data-v='${JSON.stringify(v)}'>${l}</button>`).join("")}</div></div>`;
+    return `<div class="row"><div class="lab">${r.label}<em id="v_${r.k}"></em></div><input type="range" id="r_${r.k}" min="${r.min}" max="${r.max}" step="${r.step}">${r.hint ? `<small>${r.hint}</small>` : ""}</div>`;
+  }).join("")}</div>`).join("");
+}
+function syncPanel() {
+  UI.flatMap(([, rows]) => rows).forEach(r => {
+    if (r.thumbs) return document.querySelectorAll(".thumbs img").forEach(im => im.classList.toggle("on", im.dataset.img === P.img));
+    if (r.seg) return document.querySelectorAll(`.seg[data-k="${r.k}"] button`).forEach(b => b.classList.toggle("on", JSON.parse(b.dataset.v) === P[r.k]));
+    $("r_" + r.k).value = P[r.k]; $("v_" + r.k).textContent = r.fmt(P[r.k]);
+  });
+  $("xo").style.display = $("xname").style.display = P.avatar ? "" : "none";
+}
+function set(patch) { Object.assign(P, patch); save(); syncPanel(); schedule(); }
+
+/* ---------- source image: cover crop + brightness/contrast/grey, cached ---------- */
+const imgs = {}; const srcCache = {};
+function getImage(id) {
+  if (imgs[id]) return imgs[id];
+  const im = new Image(); im.onload = () => { schedule(); renderLooks(); }; im.src = id.startsWith("blob:") ? id : `img/${id}.jpg`;
+  return (imgs[id] = im);
+}
+function source(Q) {
+  const im = getImage(Q.img); if (!im.complete || !im.naturalWidth) return null;
+  const key = [Q.img, Q.zoom, Q.px, Q.py, Q.flip, Q.bright, Q.contrast, Q.style === "color"].join("|");
+  if (srcCache[key]) return srcCache[key];
+  const c = document.createElement("canvas"); c.width = 1500; c.height = 500; const g = c.getContext("2d");
+  const k = Math.max(1500 / im.width, 500 / im.height) * Q.zoom, w = im.width * k, h = im.height * k;
+  if (Q.flip) { g.translate(1500, 0); g.scale(-1, 1); }
+  g.drawImage(im, (1500 - w) * Q.px, (500 - h) * Q.py, w, h);
+  const id = g.getImageData(0, 0, 1500, 500), d = id.data, grey = Q.style !== "color";
+  const adj = v => Math.max(0, Math.min(255, ((v / 255 - 0.5) * Q.contrast + 0.5 + Q.bright) * 255));
+  for (let i = 0; i < d.length; i += 4) {
+    let r = adj(d[i]), gg = adj(d[i + 1]), b = adj(d[i + 2]);
+    if (grey) r = gg = b = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+    d[i] = r; d[i + 1] = gg; d[i + 2] = b;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(id, 0, 0);
+  // summed-area table per channel: exact average of any block in O(1)
+  const W = 1501, sat = [new Float64Array(W * 501), new Float64Array(W * 501), new Float64Array(W * 501)];
+  for (let y = 1; y <= 500; y++) for (let x = 1; x <= 1500; x++) {
+    const i = ((y - 1) * 1500 + x - 1) * 4, j = y * W + x;
+    for (let ch = 0; ch < 3; ch++) sat[ch][j] = d[i + ch] + sat[ch][j - 1] + sat[ch][j - W] - sat[ch][j - W - 1];
+  }
+  const avg = (x, y, s) => {
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(1500, x + s), y1 = Math.min(500, y + s), n = (x1 - x0) * (y1 - y0) || 1;
+    return sat.map(S => (S[y1 * W + x1] - S[y0 * W + x1] - S[y1 * W + x0] + S[y0 * W + x0]) / n);
+  };
+  return (srcCache[key] = { c, avg });
+}
+
+/* ---------- transition field: 0 = sharp image, 1+ = coarsest; frayed by value noise ---------- */
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x, y) => (vnoise(x, y) * 0.55 + vnoise(x * 2.1, y * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3) * 0.15);
+function fieldFor(Q) {
+  return (x, y) => {
+    const p = Q.side === "left" ? x / 1500 : Q.side === "right" ? 1 - x / 1500 : Q.side === "bottom" ? 1 - y / 500 : y / 500;
+    const n = (fbm(x / 140, y / 140) - 0.5) * Q.edge * 0.9;
+    return { t: (Q.pos - p) / Q.width + n / Q.width * 0.5, a: (Q.pos * Q.ascii - p) + n * 0.4 };
+  };
+}
+
+/* ---------- render: quadtree of power-of-two blocks, aligned, so sizes nest without seams ---------- */
+function render(cv, scale, Q = P) {
+  const g = cv.getContext("2d"), S = source(Q);
+  g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, 1500, 500);
+  if (!S) return;
+  g.drawImage(S.c, 0, 0);
+  const F = fieldFor(Q), B = Q.maxPx, sizes = []; for (let s = 2; s <= B; s *= 2) sizes.push(s);
+  const want = t => t <= 0 ? 0 : sizes[Math.min(sizes.length - 1, Math.floor(t * sizes.length))];
+  const set = SETS[Q.asciiSet], cs = Q.charPx;
+  const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const drawBlock = (x, y, s) => {
+    const c = S.avg(x, y, s);
+    if (Q.style === "dither") {
+      g.fillStyle = "#000"; g.fillRect(x, y, s, s);
+      if (lum(c) > (BAY[(y / s) & 3][(x / s) & 3] + 0.5) / 16) { g.fillStyle = "#f2f2ee"; g.fillRect(x, y, s, s); }
+    } else { g.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; g.fillRect(x, y, s, s); }
+  };
+  const drawAscii = (x, y, s) => {
+    g.fillStyle = "#000"; g.fillRect(x, y, s, s);
+    g.font = `${cs * 1.3}px Menlo, "SF Mono", monospace`;
+    for (let yy = y; yy < y + s; yy += cs) for (let xx = x; xx < x + s; xx += cs) {
+      const c = S.avg(xx, yy, cs), L = Math.pow(lum(c), 0.9), ch = set[Math.min(set.length - 1, Math.floor(L * set.length))];
+      if (ch === " ") continue;
+      g.fillStyle = Q.style === "color" ? `rgb(${Math.min(255, c[0] * 1.3 + 20) | 0},${Math.min(255, c[1] * 1.3 + 20) | 0},${Math.min(255, c[2] * 1.3 + 20) | 0})` : "#f2f2ee";
+      g.fillText(ch, xx + cs / 2, yy + cs / 2 + 0.5);
+    }
+  };
+  const node = (x, y, s) => {
+    const f = F(x + s / 2, y + s / 2);
+    if (Q.ascii > 0 && f.a > 0 && s <= Math.max(cs * 2, 16)) return drawAscii(x, y, s);
+    const w = want(f.t);
+    if (w === 0 && s <= 2) return;                 // sharp image stays
+    if (w >= s) return drawBlock(x, y, s);
+    if (s <= 2) return;
+    const h = s / 2; node(x, y, h); node(x + h, y, h); node(x, y + h, h); node(x + h, y + h, h);
+  };
+  for (let y = 0; y < 500; y += B) for (let x = 0; x < 1500; x += B) node(x, y, B);
+}
+let raf = 0; const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render($("cv"), 2); }); };
+function renderLooks() {
+  $("looks").innerHTML = LOOKS.map((l, i) => `<div data-i="${i}"><p>${l.name}</p><canvas width="750" height="250"></canvas></div>`).join("");
+  document.querySelectorAll("#looks canvas").forEach((c, i) => render(c, 0.5, { ...DEF, img: P.img, zoom: P.zoom, px: P.px, py: P.py, flip: P.flip, ...LOOKS[i] }));
+}
+
+/* ---------- interaction ---------- */
+buildPanel(); syncPanel();
+$("panel").addEventListener("input", e => { if (e.target.type === "range") set({ [e.target.id.slice(2)]: +e.target.value }); });
+$("panel").addEventListener("dblclick", e => { if (e.target.type === "range") { const k = e.target.id.slice(2); set({ [k]: DEF[k] }); } });
+$("panel").addEventListener("click", e => {
+  const im = e.target.closest("img[data-img]"); if (im) { set({ img: im.dataset.img, zoom: 1, px: 0.5, py: 0.5 }); return renderLooks(); }
+  const b = e.target.closest(".seg button"); if (b) set({ [b.parentNode.dataset.k]: JSON.parse(b.dataset.v) });
+});
+$("panel").addEventListener("change", e => { if (e.target.id === "up" && e.target.files[0]) { set({ img: URL.createObjectURL(e.target.files[0]), zoom: 1, px: 0.5, py: 0.5 }); renderLooks(); } });
+$("looks").addEventListener("click", e => { const el = e.target.closest("[data-i]"); if (el) { const { name, ...l } = LOOKS[+el.dataset.i]; set({ ...DEF, img: P.img, zoom: P.zoom, px: P.px, py: P.py, flip: P.flip, avatar: P.avatar, ...l }); } });
+let drag = null;
+$("cv").addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, px: P.px, py: P.py }; $("cv").setPointerCapture(e.pointerId); });
+$("cv").addEventListener("pointermove", e => {
+  if (!drag) return; const r = $("cv").getBoundingClientRect();
+  set({ px: Math.max(0, Math.min(1, drag.px - (e.clientX - drag.x) / r.width * 2)), py: Math.max(0, Math.min(1, drag.py - (e.clientY - drag.y) / r.height * 2)) });
+});
+$("cv").addEventListener("pointerup", () => { drag = null; renderLooks(); });
+$("cv").style.cursor = "grab";
+$("reset").onclick = () => { P = { ...DEF, img: P.img }; save(); syncPanel(); schedule(); };
+const dl = scale => { const c = document.createElement("canvas"); c.width = 1500 * scale; c.height = 500 * scale; render(c, scale);
+  c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `avo-banner-${1500 * scale}x${500 * scale}.png`; a.click(); }); };
+$("png1").onclick = () => dl(1); $("png2").onclick = () => dl(2);
+const showIcon = () => { const s = localStorage.getItem("avo-icon-svg"); if (s) $("xo").innerHTML = s; return !!s; };
+if (!showIcon()) {
+  const f = document.createElement("iframe"); f.src = "avo-mark.html"; f.style.cssText = "position:absolute;width:1200px;height:800px;left:-9999px;top:0;border:0";
+  document.body.appendChild(f);
+  const t = setInterval(() => { if (showIcon()) { clearInterval(t); f.remove(); } }, 400);
+}
+document.fonts.load("20px Menlo").finally(() => { schedule(); renderLooks(); });
+</script>
+</body>
+</html>

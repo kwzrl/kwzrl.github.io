@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avo: fusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e7e3; color: #111; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 18px; align-items: center; padding: 12px 24px; background: #111; color: #eee; }
+  .top b { font-weight: 600; letter-spacing: .08em; }
+  .top a { color: #888; text-decoration: none; } .top a:hover { color: #fff; }
+  .wrap { display: grid; grid-template-columns: 1fr 340px; min-height: calc(100vh - 46px); }
+  .stage { padding: 24px; min-width: 0; }
+  .panel { background: #161616; color: #ddd; padding: 18px 18px 40px; position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto; }
+  .panel h4 { margin: 18px 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8a85; }
+  .panel h4:first-child { margin-top: 0; }
+  .panel label { display: block; margin-bottom: 10px; color: #bbb; }
+  .panel label span.v { float: right; color: #777; }
+  .panel input[type=range] { width: 100%; accent-color: #eee; }
+  .panel select, .panel input[type=text] { width: 100%; margin-top: 4px; font: inherit; padding: 6px 8px; background: #000; color: #eee; border: 1px solid #444; }
+  .seg { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+  .seg button, .btn { font: inherit; border: 1px solid #444; background: transparent; color: #ccc; padding: 5px 10px; cursor: pointer; }
+  .seg button.on { background: #eee; color: #111; border-color: #eee; }
+  .btn:hover { border-color: #eee; color: #fff; }
+  .lrow { display: grid; grid-template-columns: 34px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-bottom: 4px; }
+  .lrow b { font: 18px Georgia, serif; text-align: center; color: #eee; }
+  .lrow button { font: inherit; font-size: 12px; border: 1px solid #444; background: transparent; color: #ccc; padding: 4px 0; cursor: pointer; }
+  .lrow button.on { background: #eee; color: #111; }
+  .chk { display: flex !important; gap: 8px; align-items: center; }
+  canvas { display: block; width: 100%; height: auto; }
+  .lbl { font-size: 11px; color: #6b6b66; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  .ctx { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; gap: 18px; align-items: end; margin-top: 18px; }
+  .round canvas { border-radius: 50%; } .sq canvas { border-radius: 12%; } .icon canvas { border-radius: 22.5%; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin: 34px 0 4px; }
+  .sub { color: #6b6b66; margin: 0 0 12px; max-width: 900px; }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .presets .p { cursor: pointer; outline: 3px solid transparent; outline-offset: 3px; }
+  .presets .p:hover { outline-color: #0004; }
+</style>
+</head>
+<body>
+<div class="top"><b>AVO · FUSION</b><a href="pixel-script.html">← pixel × script</a><a href="fonts.html">type lab</a></div>
+<div class="wrap">
+  <div class="stage">
+    <h2 style="margin-top:0">Starting points</h2>
+    <p class="sub">Built from your references: thick strokes turn into pixel blocks while hairlines and swashes stay smooth (Mist), two typefaces fused at a seam (GEIST), one typeface per letter (RITUAL). Click one to load it, then tune it on the right.</p>
+    <div class="presets" id="presets"></div>
+    <h2>Current</h2>
+    <canvas id="main" width="1600" height="640"></canvas>
+    <div class="ctx">
+      <div><p class="lbl">X banner</p><canvas id="cBanner" width="1500" height="500"></canvas></div>
+      <div class="round"><p class="lbl">Avatar round</p><canvas id="cRound" width="400" height="400"></canvas></div>
+      <div class="sq"><p class="lbl">Avatar org</p><canvas id="cSq" width="400" height="400"></canvas></div>
+      <div class="icon"><p class="lbl">App icon</p><canvas id="cIcon" width="512" height="512"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h4>Type</h4>
+    <label>Text<input type="text" id="text"></label>
+    <label>Typeface A<select id="fontA"></select></label>
+    <label>Typeface B<select id="fontB"></select></label>
+    <h4>How A and B combine</h4>
+    <div class="seg" id="comp"><button data-c="a">Only A</button><button data-c="split">Top A / bottom B</button><button data-c="letters">Per letter</button></div>
+    <div id="cSplit">
+      <label>Seam height <span class="v" id="vSeam"></span><input type="range" id="seam" min="0.1" max="0.9" step="0.01"></label>
+      <label>Seam angle <span class="v" id="vTilt"></span><input type="range" id="tilt" min="-25" max="25" step="1"></label>
+      <label class="chk"><input type="checkbox" id="stretch"> Stretch B to A's exact width</label>
+    </div>
+    <div id="cLetters"></div>
+    <h4>Where it turns into pixels</h4>
+    <div class="seg" id="pix"><button data-p="off">None</button><button data-p="thick">Thick strokes</button><button data-p="letters">Letters</button><button data-p="side">One side</button><button data-p="all">All</button></div>
+    <div id="pThick"><label>Thick from <span class="v" id="vThick"></span><input type="range" id="thick" min="0.02" max="0.2" step="0.005"></label></div>
+    <div id="pSide">
+      <label>Position <span class="v" id="vSide"></span><input type="range" id="side" min="0" max="1" step="0.01"></label>
+      <label>Angle <span class="v" id="vSang"></span><input type="range" id="sang" min="-80" max="80" step="1"></label>
+    </div>
+    <label>Pixel size <span class="v" id="vPx"></span><input type="range" id="px" min="1.5" max="14" step="0.1"></label>
+    <label>Threshold <span class="v" id="vThr"></span><input type="range" id="thr" min="0.15" max="0.85" step="0.01"></label>
+    <div class="seg" id="dither"><button data-d="off">Hard</button><button data-d="dither">Dither</button></div>
+    <h4>Output</h4>
+    <div class="seg"><button class="btn" id="inv">Invert</button><button class="btn" id="png">PNG ↓</button></div>
+  </div>
+</div>
+
+<script>
+// [label, Google spec, family, weight, style, stretch]
+const FONTS = [
+  ["Grenze Gotisch Black", "Grenze+Gotisch:wght@100..900", "Grenze Gotisch", 900, "normal"],
+  ["Grenze Gotisch Bold", "Grenze+Gotisch:wght@100..900", "Grenze Gotisch", 650, "normal"],
+  ["UnifrakturCook", "UnifrakturCook:wght@700", "UnifrakturCook", 700, "normal"],
+  ["Pirata One", "Pirata+One", "Pirata One", 400, "normal"],
+  ["Texturina Black", "Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900", "Texturina", 900, "normal"],
+  ["Texturina Black Italic", "Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900", "Texturina", 900, "italic"],
+  ["Jacquard 24 (pixel blackletter)", "Jacquard+24", "Jacquard 24", 400, "normal"],
+  ["Jacquarda Bastarda 9 (pixel)", "Jacquarda+Bastarda+9", "Jacquarda Bastarda 9", 400, "normal"],
+  ["Pixelify Sans Bold", "Pixelify+Sans:wght@400..700", "Pixelify Sans", 700, "normal"],
+  ["Bodoni Moda Black", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 900, "normal"],
+  ["Bodoni Moda Black Italic", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 900, "italic"],
+  ["Bodoni Moda Italic", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 500, "italic"],
+  ["Playfair Display Black Italic", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 900, "italic"],
+  ["Playfair Display Italic", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 500, "italic"],
+  ["Kalnia Bold", "Kalnia:wght@100..700", "Kalnia", 700, "normal"],
+  ["Elsie Swash Caps Black", "Elsie+Swash+Caps:wght@400;900", "Elsie Swash Caps", 900, "normal"],
+  ["Pinyon Script", "Pinyon+Script", "Pinyon Script", 400, "normal"],
+  ["Imperial Script", "Imperial+Script", "Imperial Script", 400, "normal"],
+  ["Parisienne", "Parisienne", "Parisienne", 400, "normal"],
+  ["Instrument Serif Italic", "Instrument+Serif:ital@0;1", "Instrument Serif", 400, "italic"],
+  ["Archivo Expanded Black", "Archivo:wdth,wght@62..125,100..900", "Archivo", 850, "normal", "expanded"],
+  ["Archivo Expanded Medium", "Archivo:wdth,wght@62..125,100..900", "Archivo", 500, "normal", "expanded"],
+  ["Syne ExtraBold", "Syne:wght@400..800", "Syne", 800, "normal"],
+];
+const fontBy = n => FONTS.find(f => f[0] === n) || FONTS[0];
+
+const DEF = { text: "Avo", fontA: "Grenze Gotisch Black", fontB: "Pinyon Script", comp: "a", seam: 0.5, tilt: 0, stretch: true, per: [], pix: "thick", thick: 0.07, side: 0.5, sang: 0, px: 5, thr: 0.5, dither: "off", inv: true };
+let P = Object.assign({}, DEF, JSON.parse(localStorage.getItem("fusion") || "{}"));
+const save = () => localStorage.setItem("fusion", JSON.stringify(P));
+
+const PRESETS = [
+  { name: "Blackletter, pixel stems", fontA: "Grenze Gotisch Black", comp: "a", pix: "thick", thick: 0.06, px: 4.2 },
+  { name: "Fraktur, pixel stems", fontA: "UnifrakturCook", comp: "a", pix: "thick", thick: 0.055, px: 4.5 },
+  { name: "Black Didone italic, pixel stems", fontA: "Bodoni Moda Black Italic", comp: "a", pix: "thick", thick: 0.06, px: 5 },
+  { name: "Geist: grotesk over Didone italic", fontA: "Archivo Expanded Black", fontB: "Bodoni Moda Italic", comp: "split", seam: 0.52, pix: "off" },
+  { name: "Geist: grotesk over script", fontA: "Archivo Expanded Medium", fontB: "Pinyon Script", comp: "split", seam: 0.5, pix: "off" },
+  { name: "Didone over pixel blackletter", fontA: "Bodoni Moda Black", fontB: "Jacquard 24 (pixel blackletter)", comp: "split", seam: 0.5, pix: "off" },
+  { name: "Ritual: one face per letter", fontA: "Texturina Black", fontB: "Playfair Display Italic", comp: "letters", per: ["A", "B", "P"], pix: "letters", px: 6 },
+  { name: "Playfair black italic, pixel stems", fontA: "Playfair Display Black Italic", comp: "a", pix: "thick", thick: 0.07, px: 6 },
+  { name: "Swash caps, pixel stems", fontA: "Elsie Swash Caps Black", comp: "a", pix: "thick", thick: 0.065, px: 5 },
+];
+
+/* ---------- fonts ---------- */
+const sheets = [...new Set(FONTS.map(f => f[1]))].map(spec => new Promise(res => {
+  const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = `https://fonts.googleapis.com/css2?family=${spec}&display=block`;
+  l.onload = l.onerror = res; document.head.appendChild(l);
+}));
+function setFont(ctx, def, size) {
+  const [, , fam, w, st, stretch] = def;
+  ctx.fontStretch = stretch || "normal";
+  ctx.font = `${st} ${w} ${size}px '${fam}'`;
+}
+const tight = m => ({ l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent });
+
+/* ---------- compose the word as a white mask ---------- */
+function compose(W, H, p, fit) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.fillStyle = "#fff";
+  const text = p.text || "Avo", A = fontBy(p.fontA), B = fontBy(p.fontB);
+  // layout from typeface A
+  setFont(g, A, 100); let t = tight(g.measureText(text));
+  const size = 100 * Math.min(W * fit[0] / (t.l + t.r), H * fit[1] / (t.a + t.d));
+  setFont(g, A, size); t = tight(g.measureText(text));
+  const x = W / 2 - (t.r - t.l) / 2, y = H / 2 + (t.a - t.d) / 2;
+  const box = { x0: x - t.l, x1: x + t.r, y0: y - t.a, y1: y + t.d, size, x, y };
+  // per-glyph boxes in A
+  const glyphs = [...text].map((ch, i) => {
+    const m = g.measureText(ch), gt = tight(m), off = g.measureText(text.slice(0, i + 1)).width - m.width;
+    return { ch, x0: x + off - gt.l, x1: x + off + gt.r, y0: y - gt.a, y1: y + gt.d };
+  });
+  box.glyphs = glyphs;
+
+  const drawWordA = ctx => { setFont(ctx, A, size); ctx.fillStyle = "#fff"; ctx.fillText(text, x, y); };
+  // B fitted onto A's tight box: same height, and same width if stretch is on
+  const drawWordB = ctx => {
+    setFont(ctx, B, 100); const tb = tight(ctx.measureText(text));
+    const sy = (box.y1 - box.y0) / (tb.a + tb.d), sx = p.stretch ? (box.x1 - box.x0) / (tb.l + tb.r) : sy;
+    const cx = (box.x0 + box.x1) / 2, w = (tb.l + tb.r) * sx;
+    ctx.save(); ctx.translate(cx - w / 2 + tb.l * sx, box.y0 + tb.a * sy); ctx.scale(sx, sy);
+    ctx.fillStyle = "#fff"; ctx.fillText(text, 0, 0); ctx.restore();
+  };
+  const drawGlyph = (ctx, def, gl) => {
+    setFont(ctx, def, 100); const m = tight(ctx.measureText(gl.ch));
+    const s = (gl.y1 - gl.y0) / (m.a + m.d), w = (m.l + m.r) * s, cx = (gl.x0 + gl.x1) / 2;
+    ctx.save(); ctx.translate(cx - w / 2 + m.l * s, gl.y0 + m.a * s); ctx.scale(s, s);
+    ctx.fillStyle = "#fff"; ctx.fillText(gl.ch, 0, 0); ctx.restore();
+  };
+
+  if (p.comp === "a") drawWordA(g);
+  else if (p.comp === "split") {
+    const a = p.tilt * Math.PI / 180, sy = box.y0 + (box.y1 - box.y0) * p.seam, cx = (box.x0 + box.x1) / 2, k = Math.tan(a);
+    const seamY = X => sy + (X - cx) * k;
+    g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, seamY(W)); g.lineTo(0, seamY(0)); g.closePath(); g.clip(); drawWordA(g); g.restore();
+    g.save(); g.beginPath(); g.moveTo(0, seamY(0)); g.lineTo(W, seamY(W)); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.clip(); drawWordB(g); g.restore();
+  } else {
+    glyphs.forEach((gl, i) => drawGlyph(g, (p.per[i] || "A") === "B" ? B : A, gl));
+  }
+  return { c, box };
+}
+
+/* ---------- thick-stroke region: morphological opening of the mask ---------- */
+function thickMask(maskCanvas, radiusPx) {
+  const S = 4, w = Math.ceil(maskCanvas.width / S), h = Math.ceil(maskCanvas.height / S);
+  const sm = document.createElement("canvas"); sm.width = w; sm.height = h;
+  const sg = sm.getContext("2d"); sg.drawImage(maskCanvas, 0, 0, w, h);
+  const d = sg.getImageData(0, 0, w, h).data;
+  let a = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+  const r = Math.max(1, Math.round(radiusPx / S));
+  const pass = (src, horiz, isMin) => {
+    const out = new Uint8Array(w * h);
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      let v = isMin ? 1 : 0;
+      for (let k = -r; k <= r; k++) {
+        const X = horiz ? xx + k : xx, Y = horiz ? yy : yy + k;
+        const s = X < 0 || Y < 0 || X >= w || Y >= h ? 0 : src[Y * w + X];
+        if (isMin && !s) { v = 0; break; } if (!isMin && s) { v = 1; break; }
+      }
+      out[yy * w + xx] = v;
+    }
+    return out;
+  };
+  // opening = erode then dilate: only strokes thicker than 2r survive
+  a = pass(pass(a, true, true), false, true);
+  a = pass(pass(a, true, false), false, false);
+  return { w, h, S, a };
+}
+
+/* ---------- final render ---------- */
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+function draw(canvas, p, fit) {
+  const W = canvas.width, H = canvas.height, ctx = canvas.getContext("2d");
+  const fg = p.inv ? "#0b0b0b" : "#f2f2ee", bg = p.inv ? "#ebe9e5" : "#0b0b0b";
+  const { c: mask, box } = compose(W, H, p, fit);
+  // smooth word in fg
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const tint = document.createElement("canvas"); tint.width = W; tint.height = H;
+  const tg = tint.getContext("2d"); tg.drawImage(mask, 0, 0); tg.globalCompositeOperation = "source-in"; tg.fillStyle = fg; tg.fillRect(0, 0, W, H);
+  ctx.drawImage(tint, 0, 0);
+  if (p.pix === "off") return;
+
+  const cell = Math.max(2, box.size * p.px / 100);
+  const gx0 = box.x0 - cell, gy0 = box.y0 - cell;
+  const cols = Math.ceil((box.x1 - box.x0) / cell) + 2, rows = Math.ceil((box.y1 - box.y0) / cell) + 2;
+  const A = mask.getContext("2d").getImageData(0, 0, W, H).data;
+  let thick = null;
+  if (p.pix === "thick") thick = thickMask(mask, box.size * p.thick);
+  const sel = p.comp === "letters" ? box.glyphs.map((g, i) => (p.per[i] === "P" ? g : null)).filter(Boolean) : null;
+  const inPix = (x0, y0) => {
+    const cx = x0 + cell / 2, cy = y0 + cell / 2;
+    if (p.pix === "all") return true;
+    if (p.pix === "letters") {
+      const list = sel && sel.length ? sel : [box.glyphs[0]];
+      return list.some(g => cx >= g.x0 && cx <= g.x1);
+    }
+    if (p.pix === "side") {
+      const a = p.sang * Math.PI / 180, mx = (box.x0 + box.x1) / 2, my = (box.y0 + box.y1) / 2;
+      return ((cx - mx) * Math.cos(a) + (cy - my) * Math.sin(a)) / (box.x1 - box.x0) + 0.5 > p.side;
+    }
+    // thick: the cell touches a surviving (thick) part of the letters
+    const { w, S, a } = thick, X0 = Math.floor(x0 / S), X1 = Math.ceil((x0 + cell) / S), Y0 = Math.floor(y0 / S), Y1 = Math.ceil((y0 + cell) / S);
+    let n = 0, t = 0;
+    for (let yy = Y0; yy < Y1; yy++) for (let xx = X0; xx < X1; xx++) { t++; if (xx >= 0 && yy >= 0 && xx < w && a[yy * w + xx]) n++; }
+    return n / t > 0.15;
+  };
+  // Snap cell edges to whole pixels so neighbouring cells and the smooth letter meet without seams.
+  const ex = c => Math.round(gx0 + c * cell), ey = r => Math.round(gy0 + r * cell);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x0 = gx0 + c * cell, y0 = gy0 + r * cell;
+    if (!inPix(x0, y0)) continue;
+    const rx = ex(c), ry = ey(r), rw = ex(c + 1) - rx, rh = ey(r + 1) - ry;
+    const X0 = Math.max(0, Math.floor(x0)), X1 = Math.min(W, Math.floor(x0 + cell)), Y0 = Math.max(0, Math.floor(y0)), Y1 = Math.min(H, Math.floor(y0 + cell));
+    let s = 0, n = 0, peak = 0;
+    for (let yy = Y0; yy < Y1; yy++) for (let xx = X0; xx < X1; xx++) { const v = A[(yy * W + xx) * 4 + 3]; s += v; n++; if (v > peak) peak = v; }
+    const v = n ? Math.max(s / n / 255, peak / 255 * 0.5) : 0;
+    ctx.fillStyle = bg; ctx.fillRect(rx, ry, rw, rh);
+    ctx.fillStyle = fg;
+    if (v >= p.thr) { ctx.fillRect(rx, ry, rw, rh); continue; }
+    if (p.dither === "off" || v < 0.03) continue;
+    const lvl = v / p.thr * 16, sx = i => rx + Math.round(i * rw / 4), sy = j => ry + Math.round(j * rh / 4);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++)
+      if (lvl > BAYER[j][i] + 0.5) ctx.fillRect(sx(i), sy(j), sx(i + 1) - sx(i), sy(j + 1) - sy(j));
+  }
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+function renderAll() {
+  draw($("main"), P, [0.62, 0.6]);
+  draw($("cBanner"), P, [0.48, 0.46]);
+  draw($("cRound"), { ...P, inv: !P.inv }, [0.68, 0.5]);
+  draw($("cSq"), P, [0.72, 0.5]);
+  draw($("cIcon"), { ...P, inv: !P.inv }, [0.72, 0.56]);
+  syncPanel();
+}
+function syncPanel() {
+  if (document.activeElement !== $("text")) $("text").value = P.text;
+  $("fontA").value = P.fontA; $("fontB").value = P.fontB;
+  document.querySelectorAll("#comp button").forEach(b => b.classList.toggle("on", b.dataset.c === P.comp));
+  document.querySelectorAll("#pix button").forEach(b => b.classList.toggle("on", b.dataset.p === P.pix));
+  document.querySelectorAll("#dither button").forEach(b => b.classList.toggle("on", b.dataset.d === P.dither));
+  $("cSplit").style.display = P.comp === "split" ? "" : "none";
+  $("cLetters").style.display = P.comp === "letters" ? "" : "none";
+  $("pThick").style.display = P.pix === "thick" ? "" : "none";
+  $("pSide").style.display = P.pix === "side" ? "" : "none";
+  $("cLetters").innerHTML = [...(P.text || "Avo")].map((ch, i) => `<div class="lrow"><b>${ch}</b>${["A", "B", "P"].map(k => `<button data-i="${i}" data-k="${k}" class="${(P.per[i] || "A") === k ? "on" : ""}">${k === "P" ? "Pixel" : "Face " + k}</button>`).join("")}</div>`).join("");
+  for (const [id, fmt] of [["seam", v => v.toFixed(2)], ["tilt", v => v + "°"], ["thick", v => v.toFixed(3)], ["side", v => v.toFixed(2)], ["sang", v => v + "°"], ["px", v => v.toFixed(1) + "%"], ["thr", v => v.toFixed(2)]]) {
+    $(id).value = P[id]; $("v" + id[0].toUpperCase() + id.slice(1)).textContent = fmt(P[id]);
+  }
+  $("stretch").checked = P.stretch;
+}
+function set(patch) { Object.assign(P, patch); save(); renderAll(); }
+
+for (const id of ["fontA", "fontB"]) { $(id).innerHTML = FONTS.map(f => `<option>${f[0]}</option>`).join(""); $(id).onchange = e => set({ [id]: e.target.value }); }
+$("text").oninput = e => set({ text: e.target.value });
+$("comp").onclick = e => { const b = e.target.closest("button"); if (b) set({ comp: b.dataset.c }); };
+$("pix").onclick = e => { const b = e.target.closest("button"); if (b) set({ pix: b.dataset.p }); };
+$("dither").onclick = e => { const b = e.target.closest("button"); if (b) set({ dither: b.dataset.d }); };
+$("cLetters").onclick = e => { const b = e.target.closest("button"); if (!b) return; const per = [...P.per]; per[+b.dataset.i] = b.dataset.k; set({ per }); };
+for (const k of ["seam", "tilt", "thick", "side", "sang", "px", "thr"]) $(k).oninput = e => set({ [k]: +e.target.value });
+$("stretch").onchange = e => set({ stretch: e.target.checked });
+$("inv").onclick = () => set({ inv: !P.inv });
+$("png").onclick = () => $("main").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "avo-fusion.png"; a.click(); });
+
+function renderPresets() {
+  $("presets").innerHTML = PRESETS.map((pr, i) => `<div class="p" data-i="${i}"><p class="lbl">${pr.name}</p><canvas width="900" height="420"></canvas></div>`).join("");
+  document.querySelectorAll("#presets .p").forEach((el, i) => { const { name, ...pr } = PRESETS[i]; draw(el.querySelector("canvas"), { ...DEF, text: P.text, inv: P.inv, ...pr }, [0.66, 0.6]); });
+}
+$("presets").onclick = e => { const el = e.target.closest(".p"); if (!el) return; const { name, ...pr } = PRESETS[+el.dataset.i]; set({ ...DEF, text: P.text, inv: P.inv, ...pr }); $("main").scrollIntoView({ behavior: "smooth", block: "center" }); };
+
+Promise.all(sheets)
+  .then(() => Promise.allSettled(FONTS.map(([, , fam, w, st]) => document.fonts.load(`${st} ${w} 80px '${fam}'`, "Avo"))))
+  .then(() => { renderAll(); renderPresets(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+@font-face {
+  font-family: Inter;
+  src: url(../avogram-site/_next/static/media/1daea1adee2c1fa5-s.p.33gca1im1ku45.woff2);
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Nohemi;
+  src: url(../avogram-site/_next/static/media/Nohemi_VF-s.p.02la1ng68e-my.woff2);
+  font-weight: 100 900;
+}
+body { margin: 0; background: black; color: #f7f8f8; overflow: hidden }
+main {
+  position: absolute; inset: 0; margin: auto;
+  width: min(100vw, 160vh); aspect-ratio: 8/5;
+  display: grid; place-items: center; overflow: hidden;
+  container-type: inline-size;
+}
+video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform-origin: 0 0; visibility: hidden;
+  mask-image:
+    linear-gradient(transparent 8.5%, black 15%, black 88%, transparent 92%),
+    linear-gradient(90deg, transparent 1.3%, black 6%, black 95%, transparent 98.6%);
+  mask-composite: intersect;
+}
+video.on { visibility: visible; will-change: transform }
+.lens, .lens::before, .lens::after, .lens div {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.lens::before, .lens::after { content: ''; inset: -2cqw }
+.lens::before {
+  backdrop-filter: blur(.22cqw);
+  mask-image: linear-gradient(var(--axis), black 16%, transparent calc(var(--focus) - 13%), transparent calc(var(--focus) + 13%), black 87%);
+}
+.lens::after {
+  backdrop-filter: blur(.65cqw);
+  mask-image: linear-gradient(var(--axis), black, transparent calc(var(--focus) - 21%), transparent calc(var(--focus) + 21%), black);
+}
+.lens div {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 66% 69% at 50% var(--focus), transparent 34%, #0003 68%, #000e),
+    linear-gradient(var(--axis), #000e, #0001 calc(var(--focus) - 17%), transparent var(--focus), #0001 calc(var(--focus) + 14%), #000f);
+}
+h1 { margin: 0; font: 400 3.65cqw/1.2 Inter, sans-serif; letter-spacing: -.04em }
+.wordmark { font: 300 9.17cqw/1 Nohemi, sans-serif; letter-spacing: -.04em; color: white }

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avo: pixel × script</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d9d5; color: #111; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 18px; align-items: center; padding: 12px 24px; background: #111; color: #eee; }
+  .top b { font-weight: 600; letter-spacing: .08em; }
+  .top a { color: #888; text-decoration: none; } .top a:hover { color: #fff; }
+  .wrap { display: grid; grid-template-columns: 1fr 330px; min-height: calc(100vh - 46px); }
+  .stage { padding: 24px; min-width: 0; }
+  .panel { background: #161616; color: #ddd; padding: 18px 18px 40px; position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto; }
+  .panel h4 { margin: 18px 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8a85; }
+  .panel h4:first-child { margin-top: 0; }
+  .panel label { display: block; margin-bottom: 10px; color: #bbb; }
+  .panel label span.v { float: right; color: #777; }
+  .panel input[type=range] { width: 100%; accent-color: #eee; }
+  .panel select, .panel input[type=text] { width: 100%; margin-top: 4px; font: inherit; padding: 6px 8px; background: #000; color: #eee; border: 1px solid #444; }
+  .seg { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+  .seg button, .btn { font: inherit; border: 1px solid #444; background: transparent; color: #ccc; padding: 5px 10px; cursor: pointer; }
+  .seg button.on { background: #eee; color: #111; border-color: #eee; }
+  .btn:hover { border-color: #eee; color: #fff; }
+  .letters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .letters button { font: 18px Georgia, serif; width: 38px; height: 38px; border: 1px solid #444; background: transparent; color: #ccc; cursor: pointer; }
+  .letters button.on { background: #eee; color: #111; }
+  canvas { display: block; width: 100%; height: auto; }
+  .lbl { font-size: 11px; color: #6b6b66; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px; }
+  .ctx { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; gap: 18px; align-items: end; margin-top: 18px; }
+  .round canvas { border-radius: 50%; } .sq canvas { border-radius: 12%; } .icon canvas { border-radius: 22.5%; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin: 34px 0 4px; }
+  .sub { color: #6b6b66; margin: 0 0 12px; }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .presets .p { cursor: pointer; outline: 3px solid transparent; outline-offset: 3px; }
+  .presets .p:hover { outline-color: #0004; }
+</style>
+</head>
+<body>
+<div class="top"><b>AVO · PIXEL × SCRIPT</b><a href="fonts.html">← type lab</a></div>
+<div class="wrap">
+  <div class="stage">
+    <p class="lbl">Current</p>
+    <canvas id="main" width="1600" height="680"></canvas>
+    <div class="ctx">
+      <div><p class="lbl">X banner</p><canvas id="cBanner" width="1500" height="500"></canvas></div>
+      <div class="round"><p class="lbl">Avatar round</p><canvas id="cRound" width="400" height="400"></canvas></div>
+      <div class="sq"><p class="lbl">Avatar org</p><canvas id="cSq" width="400" height="400"></canvas></div>
+      <div class="icon"><p class="lbl">App icon</p><canvas id="cIcon" width="512" height="512"></canvas></div>
+    </div>
+    <h2>Starting points</h2>
+    <p class="sub">Click one to load it into the editor, then tune it on the right.</p>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="panel">
+    <h4>Type</h4>
+    <label>Text<input type="text" id="text"></label>
+    <label>Typeface<select id="font"></select></label>
+    <h4>Where it turns into pixels</h4>
+    <div class="seg" id="mode">
+      <button data-m="letters">Per letter</button><button data-m="split">Split line</button><button data-m="blocks">Blocks</button><button data-m="all">All</button>
+    </div>
+    <div id="mLetters"><div class="letters" id="letters"></div></div>
+    <div id="mSplit">
+      <label>Position <span class="v" id="vSplit"></span><input type="range" id="split" min="0" max="1" step="0.01"></label>
+      <label>Angle <span class="v" id="vAngle"></span><input type="range" id="angle" min="-80" max="80" step="1"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="flip"> Pixel side flipped</label>
+    </div>
+    <div id="mBlocks">
+      <label>Blocks <span class="v" id="vBlocks"></span><input type="range" id="blocks" min="1" max="8" step="1"></label>
+      <button class="btn" id="reseed">↻ New arrangement</button>
+    </div>
+    <h4>Pixels</h4>
+    <label>Pixel size <span class="v" id="vPx"></span><input type="range" id="px" min="1.5" max="12" step="0.1"></label>
+    <label>Threshold <span class="v" id="vThr"></span><input type="range" id="thr" min="0.15" max="0.85" step="0.01"></label>
+    <div class="seg" id="dither"><button data-d="off">Hard</button><button data-d="dither">Dither</button><button data-d="halo">Dither + halo</button></div>
+    <h4>Output</h4>
+    <div class="seg"><button class="btn" id="inv">Invert B/W</button><button class="btn" id="png">PNG ↓</button></div>
+  </div>
+</div>
+
+<script>
+const FONTS = [
+  ["Pinyon Script", "Pinyon+Script", "Pinyon Script", 400, "normal"],
+  ["Parisienne", "Parisienne", "Parisienne", 400, "normal"],
+  ["Great Vibes", "Great+Vibes", "Great Vibes", 400, "normal"],
+  ["Imperial Script", "Imperial+Script", "Imperial Script", 400, "normal"],
+  ["Ephesis", "Ephesis", "Ephesis", 400, "normal"],
+  ["Rouge Script", "Rouge+Script", "Rouge Script", 400, "normal"],
+  ["Bodoni Moda Italic", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 500, "italic"],
+  ["Bodoni Moda Black", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 900, "normal"],
+  ["Playfair Display Italic", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 500, "italic"],
+  ["Playfair Display Black", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 900, "normal"],
+  ["Kalnia", "Kalnia:wght@100..700", "Kalnia", 600, "normal"],
+  ["DM Serif Display Italic", "DM+Serif+Display:ital@0;1", "DM Serif Display", 400, "italic"],
+  ["Elsie Swash Caps", "Elsie+Swash+Caps:wght@400;900", "Elsie Swash Caps", 900, "normal"],
+  ["Cinzel Decorative", "Cinzel+Decorative:wght@400;700;900", "Cinzel Decorative", 700, "normal"],
+  ["Instrument Serif Italic", "Instrument+Serif:ital@0;1", "Instrument Serif", 400, "italic"],
+  ["Gloock", "Gloock", "Gloock", 400, "normal"],
+];
+const fontBy = n => FONTS.find(f => f[0] === n) || FONTS[0];
+
+const DEF = { text: "Avo", font: "Pinyon Script", mode: "letters", letters: [0], split: 0.5, angle: 18, flip: false, blocks: 3, seed: 7, px: 2.6, thr: 0.45, dither: "off", inv: false };
+let P = Object.assign({}, DEF, JSON.parse(localStorage.getItem("pixscript") || "{}"));
+const save = () => localStorage.setItem("pixscript", JSON.stringify(P));
+
+const PRESETS = [
+  { name: "Script, pixel A", font: "Pinyon Script", mode: "letters", letters: [0], px: 2.6, dither: "off" },
+  { name: "Script, split", font: "Parisienne", mode: "split", split: 0.52, angle: 22, px: 2.6, dither: "off" },
+  { name: "Didone italic, pixel v", font: "Bodoni Moda Italic", mode: "letters", letters: [1], px: 3.4, dither: "off" },
+  { name: "Playfair, pixel o + dither", font: "Playfair Display Italic", mode: "letters", letters: [2], px: 5, dither: "dither" },
+  { name: "Script, blocks", font: "Imperial Script", mode: "blocks", blocks: 3, seed: 11, px: 2.6, dither: "off" },
+  { name: "Black Didone, all + halo", font: "Bodoni Moda Black", mode: "all", px: 4.2, dither: "halo", thr: 0.55 },
+  { name: "Swash caps, split", font: "Elsie Swash Caps", mode: "split", split: 0.45, angle: -12, px: 4.5, dither: "off" },
+  { name: "Kalnia, pixel A + dither", font: "Kalnia", mode: "letters", letters: [0], px: 5.5, dither: "dither" },
+];
+
+/* ---------- font loading ---------- */
+const sheets = [...new Set(FONTS.map(f => f[1]))].map(spec => new Promise(res => {
+  const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = `https://fonts.googleapis.com/css2?family=${spec}&display=block`;
+  l.onload = l.onerror = res; document.head.appendChild(l);
+}));
+
+/* ---------- renderer ---------- */
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function draw(canvas, p, fit) {
+  const W = canvas.width, H = canvas.height, ctx = canvas.getContext("2d");
+  const [, , fam, wt, st] = fontBy(p.font), fg = p.inv ? "#0b0b0b" : "#f2f2ee", bg = p.inv ? "#f2f2ee" : "#0b0b0b";
+  const f = s => `${st} ${wt} ${s}px '${fam}'`;
+  const text = p.text || "Avo";
+  ctx.font = f(100); let m = ctx.measureText(text);
+  const size = 100 * Math.min(W * fit[0] / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight), H * fit[1] / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
+  ctx.font = f(size); m = ctx.measureText(text);
+  const x = W / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y = H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  const bx0 = x - m.actualBoundingBoxLeft, bx1 = x + m.actualBoundingBoxRight, by0 = y - m.actualBoundingBoxAscent, by1 = y + m.actualBoundingBoxDescent;
+
+  // 1. smooth text
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = fg; ctx.fillText(text, x, y);
+
+  // 2. coverage per cell, from a white-on-transparent copy
+  const cell = Math.max(2, size * p.px / 100), margin = p.dither === "halo" ? 4 : 1;
+  const gx0 = bx0 - margin * cell, gy0 = by0 - margin * cell;
+  const cols = Math.ceil((bx1 - bx0) / cell) + margin * 2, rows = Math.ceil((by1 - by0) / cell) + margin * 2;
+  const off = document.createElement("canvas"); off.width = W; off.height = H;
+  const oc = off.getContext("2d"); oc.font = f(size); oc.fillStyle = "#fff"; oc.fillText(text, x, y);
+  const A = oc.getImageData(0, 0, W, H).data;
+  let cov = new Float32Array(cols * rows);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x0 = Math.max(0, Math.floor(gx0 + c * cell)), x1 = Math.min(W, Math.floor(gx0 + (c + 1) * cell));
+    const y0 = Math.max(0, Math.floor(gy0 + r * cell)), y1 = Math.min(H, Math.floor(gy0 + (r + 1) * cell));
+    let s = 0, n = 0, peak = 0;
+    for (let yy = y0; yy < y1; yy += 1) for (let xx = x0; xx < x1; xx += 1) { const a = A[(yy * W + xx) * 4 + 3]; s += a; n++; if (a > peak) peak = a; }
+    // Average coverage, but a cell that a hairline really passes through counts as half full,
+    // so thin strokes become 1-cell staircases instead of vanishing.
+    cov[r * cols + c] = n ? Math.max(s / n / 255, peak / 255 * 0.5) : 0;
+  }
+  if (p.dither === "halo") {
+    // two box-blur passes give the soft dithered glow around the letters
+    for (let pass = 0; pass < 2; pass++) {
+      const out = new Float32Array(cov.length);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        let s = 0, n = 0;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue; s += cov[rr * cols + cc]; n++;
+        }
+        out[r * cols + c] = Math.max(cov[r * cols + c], s / n * 0.8);
+      }
+      cov = out;
+    }
+  }
+
+  // 3. which cells become pixels
+  let inPix;
+  if (p.mode === "all") inPix = () => true;
+  else if (p.mode === "letters") {
+    const ranges = [...text].map((ch, i) => {
+      const g = ctx.measureText(ch), o = ctx.measureText(text.slice(0, i + 1)).width - g.width;
+      return [x + o - g.actualBoundingBoxLeft, x + o + g.actualBoundingBoxRight];
+    }).filter((_, i) => p.letters.includes(i));
+    inPix = (cx) => ranges.some(([a, b]) => cx >= a && cx <= b);
+  } else if (p.mode === "split") {
+    const a = p.angle * Math.PI / 180, mx = (bx0 + bx1) / 2, my = (by0 + by1) / 2, span = bx1 - bx0;
+    inPix = (cx, cy) => { const d = ((cx - mx) * Math.cos(a) + (cy - my) * Math.sin(a)) / span + 0.5; return p.flip ? d < p.split : d > p.split; };
+  } else {
+    const R = rng(p.seed), rects = [];
+    for (let i = 0; i < p.blocks; i++) {
+      const w = (0.12 + R() * 0.22) * (bx1 - bx0), h = (0.25 + R() * 0.5) * (by1 - by0);
+      const rx = bx0 + R() * (bx1 - bx0 - w), ry = by0 + R() * (by1 - by0 - h);
+      rects.push([rx, ry, rx + w, ry + h]);
+    }
+    inPix = (cx, cy) => rects.some(([a, b, c, d]) => cx >= a && cx <= c && cy >= b && cy <= d);
+  }
+
+  // 4. replace those cells with blocks (or dither patterns)
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const cx0 = gx0 + c * cell, cy0 = gy0 + r * cell;
+    if (!inPix(cx0 + cell / 2, cy0 + cell / 2)) continue;
+    const v = cov[r * cols + c];
+    ctx.fillStyle = bg; ctx.fillRect(Math.floor(cx0), Math.floor(cy0), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
+    ctx.fillStyle = fg;
+    if (v >= p.thr) { ctx.fillRect(Math.floor(cx0), Math.floor(cy0), Math.ceil(cell), Math.ceil(cell)); continue; }
+    if (p.dither === "off" || v < 0.03) continue;
+    const sub = cell / 4, lvl = v / p.thr * 16;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++)
+      if (lvl > BAYER[j][i] + 0.5) ctx.fillRect(Math.floor(cx0 + i * sub), Math.floor(cy0 + j * sub), Math.ceil(sub), Math.ceil(sub));
+  }
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+function renderAll() {
+  draw($("main"), P, [0.62, 0.62]);
+  draw($("cBanner"), P, [0.46, 0.46]);
+  draw($("cRound"), P, [0.66, 0.5]);
+  draw($("cSq"), { ...P, inv: !P.inv }, [0.7, 0.5]);
+  draw($("cIcon"), P, [0.7, 0.55]);
+  syncPanel();
+}
+function syncPanel() {
+  $("text").value !== P.text && document.activeElement !== $("text") && ($("text").value = P.text);
+  $("font").value = P.font;
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === P.mode));
+  document.querySelectorAll("#dither button").forEach(b => b.classList.toggle("on", b.dataset.d === P.dither));
+  $("mLetters").style.display = P.mode === "letters" ? "" : "none";
+  $("mSplit").style.display = P.mode === "split" ? "" : "none";
+  $("mBlocks").style.display = P.mode === "blocks" ? "" : "none";
+  $("letters").innerHTML = [...(P.text || "Avo")].map((ch, i) => `<button data-i="${i}" class="${P.letters.includes(i) ? "on" : ""}">${ch === " " ? "␣" : ch}</button>`).join("");
+  for (const [id, key, fmt] of [["split", "split", v => v.toFixed(2)], ["angle", "angle", v => v + "°"], ["blocks", "blocks", v => v], ["px", "px", v => v.toFixed(1) + "%"], ["thr", "thr", v => v.toFixed(2)]]) {
+    $(id).value = P[key]; $("v" + id[0].toUpperCase() + id.slice(1)).textContent = fmt(P[key]);
+  }
+  $("flip").checked = P.flip;
+}
+function set(patch) { Object.assign(P, patch); save(); renderAll(); }
+
+$("font").innerHTML = FONTS.map(f => `<option>${f[0]}</option>`).join("");
+$("font").onchange = e => set({ font: e.target.value });
+$("text").oninput = e => set({ text: e.target.value, letters: P.letters.filter(i => i < e.target.value.length) });
+$("mode").onclick = e => { const b = e.target.closest("button"); if (b) set({ mode: b.dataset.m }); };
+$("dither").onclick = e => { const b = e.target.closest("button"); if (b) set({ dither: b.dataset.d }); };
+$("letters").onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i; set({ letters: P.letters.includes(i) ? P.letters.filter(x => x !== i) : [...P.letters, i] }); };
+for (const k of ["split", "angle", "blocks", "px", "thr"]) $(k).oninput = e => set({ [k]: +e.target.value });
+$("flip").onchange = e => set({ flip: e.target.checked });
+$("reseed").onclick = () => set({ seed: P.seed + 1 });
+$("inv").onclick = () => set({ inv: !P.inv });
+$("png").onclick = () => $("main").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `avo-pixel-script-${P.font.replace(/\s+/g, "-")}.png`; a.click(); });
+
+function renderPresets() {
+  $("presets").innerHTML = PRESETS.map((pr, i) => `<div class="p" data-i="${i}"><p class="lbl">${pr.name}</p><canvas width="800" height="400"></canvas></div>`).join("");
+  document.querySelectorAll("#presets .p").forEach((el, i) => draw(el.querySelector("canvas"), { ...DEF, text: P.text, inv: P.inv, ...PRESETS[i] }, [0.62, 0.6]));
+}
+$("presets").onclick = e => { const el = e.target.closest(".p"); if (!el) return; const { name, ...pr } = PRESETS[+el.dataset.i]; set({ ...DEF, text: P.text, inv: P.inv, ...pr }); scrollTo({ top: 0, behavior: "smooth" }); };
+
+Promise.all(sheets)
+  .then(() => Promise.allSettled(FONTS.map(([, , fam, w, st]) => document.fonts.load(`${st} ${w} 80px '${fam}'`, "Avo"))))
+  .then(() => { renderAll(); renderPresets(); });
+</script>
+</body>
+</html>

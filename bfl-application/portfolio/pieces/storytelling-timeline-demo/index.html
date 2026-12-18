@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; form-action 'none'">
+  <title>The history of storytelling — Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="camera.css">
+  <script defer src="film.js"></script>
+  <script defer src="camera.js"></script>
+</head>
+<body>
+  <main id="screen" aria-label="The history of storytelling, a silent film">
+    <iframe id="page" title="Live storytelling timeline" sandbox="allow-scripts allow-same-origin" tabindex="-1" inert></iframe>
+    <div id="lens" aria-hidden="true"><div class="vignette"></div></div>
+    <div class="shutter" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

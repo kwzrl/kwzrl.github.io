@@ -1,0 +1,2259 @@
+{
+  "schemaVersion": 3,
+  "units": "mm",
+  "display": {
+    "width": 386.82,
+    "height": 246.85,
+    "note": "Glass bounding box of the v02i FaceGlass contour = UV_Display of FaceGlass. Origin at its centre, +y up. Per-eye x values are mirrored (+x = outward). left = bot's left = Eye_L = screen right. Angles in degrees, viewer space."
+  },
+  "style": {
+    "color": "#cf6ffb",
+    "glowColor": "#8000ff",
+    "glowStrength": 0.22,
+    "glowRadius": 8.5,
+    "lidSoftness": 5,
+    "eyeSpacing": 190.5,
+    "eyeY": -11.9,
+    "gazeParallax": 0.06,
+    "blinkLine": 3,
+    "spring": {
+      "stiffness": 260,
+      "damping": 0.72
+    }
+  },
+  "expressions": [
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "neutral",
+      "name": "Neutral",
+      "linked": true,
+      "left": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "happy",
+      "name": "Happy",
+      "linked": true,
+      "left": {
+        "width": 58,
+        "height": 82,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 6,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0.38,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0.55,
+        "bend": 0.18
+      },
+      "right": {
+        "width": 58,
+        "height": 82,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 6,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0.38,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0.55,
+        "bend": 0.18
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1.08,
+      "head": {
+        "yaw": 0,
+        "pitch": 4,
+        "roll": 3
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "curious",
+      "name": "Curious",
+      "linked": false,
+      "left": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1.1,
+        "offsetX": 0,
+        "offsetY": 3,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 0.92,
+        "offsetX": 0,
+        "offsetY": -1,
+        "rotation": 0,
+        "lidTop": 0.16,
+        "lidTopTilt": -6,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 4,
+      "brightness": 1,
+      "head": {
+        "yaw": 0,
+        "pitch": 3,
+        "roll": 9
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "sad",
+      "name": "Sad",
+      "linked": true,
+      "left": {
+        "width": 47.6,
+        "height": 90,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -9,
+        "rotation": 0,
+        "lidTop": 0.24,
+        "lidTopTilt": -20,
+        "lidTopCurve": -0.1,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 90,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -9,
+        "rotation": 0,
+        "lidTop": 0.24,
+        "lidTopTilt": -20,
+        "lidTopCurve": -0.1,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": -5,
+      "brightness": 0.82,
+      "head": {
+        "yaw": 0,
+        "pitch": -9,
+        "roll": -3
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "excited",
+      "name": "Excited",
+      "linked": true,
+      "left": {
+        "width": 55,
+        "height": 114,
+        "roundness": 1,
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": 4,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 55,
+        "height": 114,
+        "roundness": 1,
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": 4,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1.18,
+      "head": {
+        "yaw": 0,
+        "pitch": 5,
+        "roll": 0
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "skeptical",
+      "name": "Skeptical",
+      "linked": false,
+      "left": {
+        "width": 47.6,
+        "height": 104,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 5,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0.36,
+        "lidTopTilt": 4,
+        "lidTopCurve": 0,
+        "lidBottom": 0.12,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "yaw": -5,
+        "pitch": 0,
+        "roll": -6
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "focused",
+      "name": "Focused",
+      "linked": true,
+      "left": {
+        "width": 50,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0.22,
+        "lidTopTilt": 7,
+        "lidTopCurve": 0,
+        "lidBottom": 0.18,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0.2,
+        "bend": 0
+      },
+      "right": {
+        "width": 50,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0.22,
+        "lidTopTilt": 7,
+        "lidTopCurve": 0,
+        "lidBottom": 0.18,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0.2,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "yaw": 0,
+        "pitch": -3,
+        "roll": 0
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "surprised",
+      "name": "Surprised",
+      "linked": true,
+      "left": {
+        "width": 60,
+        "height": 118,
+        "roundness": 1,
+        "scale": 1.06,
+        "offsetX": 4,
+        "offsetY": 7,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 60,
+        "height": 118,
+        "roundness": 1,
+        "scale": 1.06,
+        "offsetX": 4,
+        "offsetY": 7,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1.15,
+      "head": {
+        "yaw": 0,
+        "pitch": 6,
+        "roll": 0
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "angry",
+      "name": "Angry",
+      "linked": true,
+      "left": {
+        "width": 47.6,
+        "height": 96,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -2,
+        "rotation": 0,
+        "lidTop": 0.3,
+        "lidTopTilt": 26,
+        "lidTopCurve": 0,
+        "lidBottom": 0.06,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 96,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -2,
+        "rotation": 0,
+        "lidTop": 0.3,
+        "lidTopTilt": 26,
+        "lidTopCurve": 0,
+        "lidBottom": 0.06,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "yaw": 0,
+        "pitch": -6,
+        "roll": 0
+      }
+    },
+    {
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none",
+      "id": "sleepy",
+      "name": "Sleepy",
+      "linked": true,
+      "left": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -10,
+        "rotation": 0,
+        "lidTop": 0.56,
+        "lidTopTilt": -6,
+        "lidTopCurve": -0.2,
+        "lidBottom": 0.04,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "right": {
+        "width": 47.6,
+        "height": 100,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": -10,
+        "rotation": 0,
+        "lidTop": 0.56,
+        "lidTopTilt": -6,
+        "lidTopCurve": -0.2,
+        "lidBottom": 0.04,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": -4,
+      "brightness": 0.7,
+      "head": {
+        "yaw": 0,
+        "pitch": -10,
+        "roll": 6
+      }
+    },
+    {
+      "id": "bs-upward-side-glance",
+      "name": "00 upward-side-glance",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 40.9,
+        "height": 77.1,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.6,
+        "offsetY": 37.3,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.9,
+        "height": 77.1,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.6,
+        "offsetY": 37.3,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 7.3,
+        "yaw": 27.8,
+        "roll": -16.1
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-downward-gaze",
+      "name": "01 downward-gaze",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 40.7,
+        "height": 99.3,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 2.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.7,
+        "height": 99.3,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 2.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -15.1,
+        "yaw": 0.1,
+        "roll": -14.5
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-skeptical-right",
+      "name": "02 skeptical-right",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 42,
+        "height": 104.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 90.7,
+        "height": 22.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -16.5,
+        "yaw": -3.8,
+        "roll": -13.7
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-small-attentive",
+      "name": "03 small-attentive",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 40.2,
+        "height": 72,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3.7,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.2,
+        "height": 72,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3.7,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -4.2,
+        "yaw": 14.4,
+        "roll": 11.2
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-wide-downward-gaze",
+      "name": "04 wide-downward-gaze",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 94.7,
+        "height": 93.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 13.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 96.5,
+        "height": 94.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 13.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -19.2,
+        "yaw": 15.2,
+        "roll": 11.8
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-surprised-left",
+      "name": "05 surprised-left",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 94,
+        "height": 94,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 14.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 94,
+        "height": 94,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 14.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 2.9,
+        "yaw": -16.1,
+        "roll": -20.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-sleepy-squint",
+      "name": "06 sleepy-squint",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 94.2,
+        "height": 23.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 8.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 94.2,
+        "height": 23.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 8.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 3.4,
+        "yaw": 13.2,
+        "roll": 9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-angry-right",
+      "name": "07 angry-right",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 38,
+        "height": 73.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -2.6,
+        "offsetY": 0,
+        "rotation": 30.9,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 38,
+        "height": 73.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -2.6,
+        "offsetY": 0,
+        "rotation": 28.8,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 8.1,
+        "yaw": 17.6,
+        "roll": -11.1
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-curious-left",
+      "name": "08 curious-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 37.5,
+        "height": 86.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.1,
+        "offsetY": 0,
+        "rotation": -23.5,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 37.5,
+        "height": 86.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.1,
+        "offsetY": 0,
+        "rotation": -24,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -12.3,
+        "yaw": -17.6,
+        "roll": 5.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-asymmetric-down-right",
+      "name": "09 asymmetric-down-right",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 77.3,
+        "height": 76,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 6.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.2,
+        "height": 40.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 6.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -20.1,
+        "yaw": 12.6,
+        "roll": -12.7
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-attentive-left",
+      "name": "10 attentive-left",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 43.3,
+        "height": 105.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.6,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 43.3,
+        "height": 105.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.6,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 1.4,
+        "yaw": 6.2,
+        "roll": 10.6
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-joyful-wide",
+      "name": "11 joyful-wide",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 62.2,
+        "height": 155.1,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 62.2,
+        "height": 151.3,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -2.1,
+        "yaw": -15.9,
+        "roll": -14.5
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-eyes-closed",
+      "name": "12 eyes-closed",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 102,
+        "height": 28.2,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 13,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 102,
+        "height": 27.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 13,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -8.8,
+        "yaw": -8.7,
+        "roll": -10.8
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-joyful-down-right",
+      "name": "13 joyful-down-right",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 56.9,
+        "height": 139.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 56.9,
+        "height": 139.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -15.3,
+        "yaw": 15,
+        "roll": 12.8
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-skeptical-left",
+      "name": "14 skeptical-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 44.2,
+        "height": 107.8,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 6.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 88.9,
+        "height": 24.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 6.5,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 3.5,
+        "yaw": -7.1,
+        "roll": 9.8
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-far-right-glance",
+      "name": "15 far-right-glance",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 40.9,
+        "height": 72.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.9,
+        "height": 72.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 0.3,
+        "yaw": 35.3,
+        "roll": -10.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-angry-left",
+      "name": "16 angry-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 35.6,
+        "height": 88.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0.1,
+        "offsetY": 0,
+        "rotation": 27.6,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 35.6,
+        "height": 88.4,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 0.1,
+        "offsetY": 0,
+        "rotation": 26.1,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -14.8,
+        "yaw": -19.4,
+        "roll": 5.6
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-playful-right",
+      "name": "17 playful-right",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 34.5,
+        "height": 78.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3,
+        "offsetY": 0,
+        "rotation": -26.3,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 34.5,
+        "height": 78.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3,
+        "offsetY": 0,
+        "rotation": -20.2,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -4.4,
+        "yaw": 14.1,
+        "roll": -16.1
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-asymmetric-up-left",
+      "name": "18 asymmetric-up-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 76.5,
+        "height": 75.8,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4.9,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 40.4,
+        "height": 40.2,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4.9,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 6.6,
+        "yaw": 4.7,
+        "roll": 12.8
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-gentle-downward-gaze",
+      "name": "19 gentle-downward-gaze",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 41.8,
+        "height": 106.7,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 41.8,
+        "height": 106.7,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 1.1,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -6.1,
+        "yaw": -11,
+        "roll": -14
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-wide-down-left",
+      "name": "20 wide-down-left",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 64.5,
+        "height": 143.8,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 14.4,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 64.5,
+        "height": 143.8,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 14.4,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -17.1,
+        "yaw": 18.1,
+        "roll": 13.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-surprised-wide-left",
+      "name": "21 surprised-wide-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 93.5,
+        "height": 91.1,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.7,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 91.8,
+        "height": 89.8,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.7,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -5.4,
+        "yaw": -11.7,
+        "roll": -13.5
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-drowsy-closed",
+      "name": "22 drowsy-closed",
+      "group": "Bible Strong",
+      "linked": true,
+      "right": {
+        "width": 101.3,
+        "height": 26.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 101.3,
+        "height": 26.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.2,
+        "offsetY": 0,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 10.3,
+        "yaw": 3.4,
+        "roll": 7.6
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-suspicious-right",
+      "name": "23 suspicious-right",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 43.6,
+        "height": 101.6,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4.5,
+        "offsetY": 17.8,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 97.5,
+        "height": 24.2,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 4.5,
+        "offsetY": 17.8,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -17.8,
+        "yaw": 10,
+        "roll": -10.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-shy-downward",
+      "name": "24 shy-downward",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 39.1,
+        "height": 58.2,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3.5,
+        "offsetY": -72.7,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 42.2,
+        "height": 60.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -3.5,
+        "offsetY": -72.7,
+        "rotation": 0,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 7.1,
+        "yaw": 7.8,
+        "roll": 3.9
+      },
+      "eyeColor": null,
+      "displayColor": null,
+      "eyeMotion": "inherit",
+      "headMotion": "none"
+    },
+    {
+      "id": "bs-angry-brows",
+      "name": "25 angry-brows",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 49.3,
+        "height": 114.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.5,
+        "offsetY": 0,
+        "rotation": 36.2,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 49.3,
+        "height": 114.5,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": 12.5,
+        "offsetY": 0,
+        "rotation": 27.7,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": 10.5,
+        "yaw": 5.1,
+        "roll": 4.7
+      },
+      "eyeColor": "#610000",
+      "displayColor": "#ba3636",
+      "eyeMotion": "inherit",
+      "headMotion": "shake"
+    },
+    {
+      "id": "bs-uneasy-left",
+      "name": "26 uneasy-left",
+      "group": "Bible Strong",
+      "linked": false,
+      "right": {
+        "width": 37.5,
+        "height": 86.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.1,
+        "offsetY": 0,
+        "rotation": -23.5,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "left": {
+        "width": 37.5,
+        "height": 86.9,
+        "roundness": 1,
+        "scale": 1,
+        "offsetX": -0.1,
+        "offsetY": 0,
+        "rotation": -24,
+        "lidTop": 0,
+        "lidTopTilt": 0,
+        "lidTopCurve": 0,
+        "lidBottom": 0,
+        "lidBottomTilt": 0,
+        "lidBottomCurve": 0,
+        "bend": 0
+      },
+      "gazeX": 0,
+      "gazeY": 0,
+      "brightness": 1,
+      "head": {
+        "pitch": -12.3,
+        "yaw": -17.6,
+        "roll": 5.9
+      },
+      "eyeColor": "#ffffff",
+      "displayColor": "#adc3ff",
+      "eyeMotion": "shake",
+      "headMotion": "slowDrift"
+    }
+  ],
+  "animations": [
+    {
+      "id": "Idle",
+      "name": "Idle",
+      "loop": true,
+      "steps": [
+        {
+          "id": "neutral_3200_dotl",
+          "expression": "neutral",
+          "hold": 3200,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "neutral_1400_iphc",
+          "expression": "neutral",
+          "hold": 1400,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 12,
+          "lookY": 2.6666666666666665
+        },
+        {
+          "id": "neutral_2600_u9c1",
+          "expression": "neutral",
+          "hold": 2600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "curious_1500_dzan",
+          "expression": "curious",
+          "hold": 1500,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "neutral_2400_hvuo",
+          "expression": "neutral",
+          "hold": 2400,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": -9.333333333333334,
+          "lookY": -1.3333333333333333
+        }
+      ],
+      "blink": {
+        "enabled": true,
+        "minInterval": 2200,
+        "maxInterval": 5600,
+        "doubleChance": 0.18,
+        "duration": 190
+      },
+      "eyeMotion": "microSaccades",
+      "motionAmount": 1
+    },
+    {
+      "id": "LookAround",
+      "name": "LookAround",
+      "loop": false,
+      "steps": [
+        {
+          "id": "neutral_500_t62n",
+          "expression": "neutral",
+          "hold": 500,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "curious_900_r8bh",
+          "expression": "curious",
+          "hold": 900,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": -25.333333333333332,
+          "lookY": 2.6666666666666665
+        },
+        {
+          "id": "neutral_900_jbij",
+          "expression": "neutral",
+          "hold": 900,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 25.333333333333332,
+          "lookY": 1.3333333333333333
+        },
+        {
+          "id": "focused_700_0yda",
+          "expression": "focused",
+          "hold": 700,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 20,
+          "lookY": -9.333333333333334
+        },
+        {
+          "id": "neutral_800_dez2",
+          "expression": "neutral",
+          "hold": 800,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        }
+      ],
+      "blink": {
+        "enabled": true,
+        "minInterval": 1400,
+        "maxInterval": 2600,
+        "doubleChance": 0.18,
+        "duration": 190
+      },
+      "eyeMotion": "none",
+      "motionAmount": 1
+    },
+    {
+      "id": "Happy",
+      "name": "Happy",
+      "loop": false,
+      "steps": [
+        {
+          "id": "neutral_150_6zn5",
+          "expression": "neutral",
+          "hold": 150,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "excited_280_z6q3",
+          "expression": "excited",
+          "hold": 280,
+          "spring": {
+            "stiffness": 520,
+            "damping": 0.55
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "happy_1800_ut7y",
+          "expression": "happy",
+          "hold": 1800,
+          "spring": {
+            "stiffness": 520,
+            "damping": 0.55
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "neutral_600_17gt",
+          "expression": "neutral",
+          "hold": 600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        }
+      ],
+      "blink": {
+        "enabled": false,
+        "minInterval": 2200,
+        "maxInterval": 5600,
+        "doubleChance": 0.18,
+        "duration": 190
+      },
+      "eyeMotion": "none",
+      "motionAmount": 1
+    },
+    {
+      "id": "Surprised",
+      "name": "Surprised",
+      "loop": false,
+      "steps": [
+        {
+          "id": "neutral_120_7257",
+          "expression": "neutral",
+          "hold": 120,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "surprised_1400_4jdi",
+          "expression": "surprised",
+          "hold": 1400,
+          "spring": {
+            "stiffness": 700,
+            "damping": 0.42
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "curious_900_y4tw",
+          "expression": "curious",
+          "hold": 900,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "neutral_600_ygxk",
+          "expression": "neutral",
+          "hold": 600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        }
+      ],
+      "blink": {
+        "enabled": false,
+        "minInterval": 2200,
+        "maxInterval": 5600,
+        "doubleChance": 0.18,
+        "duration": 190
+      },
+      "eyeMotion": "shake",
+      "motionAmount": 0.4
+    },
+    {
+      "id": "Think",
+      "name": "Think",
+      "loop": false,
+      "steps": [
+        {
+          "id": "neutral_200_9k8x",
+          "expression": "neutral",
+          "hold": 200,
+          "spring": {
+            "stiffness": 260,
+            "damping": 0.72
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "focused_1600_qpdq",
+          "expression": "focused",
+          "hold": 1600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": -17.333333333333332,
+          "lookY": 12
+        },
+        {
+          "id": "skeptical_1400_wyre",
+          "expression": "skeptical",
+          "hold": 1400,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": -14.666666666666666,
+          "lookY": 10.666666666666666
+        },
+        {
+          "id": "neutral_600_wqmx",
+          "expression": "neutral",
+          "hold": 600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        }
+      ],
+      "blink": {
+        "enabled": true,
+        "minInterval": 2200,
+        "maxInterval": 5600,
+        "doubleChance": 0.18,
+        "duration": 190
+      },
+      "eyeMotion": "microSaccades",
+      "motionAmount": 0.6
+    },
+    {
+      "id": "Sleepy",
+      "name": "Sleepy",
+      "loop": true,
+      "steps": [
+        {
+          "id": "sleepy_2600_8q0l",
+          "expression": "sleepy",
+          "hold": 2600,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "neutral_700_2s6n",
+          "expression": "neutral",
+          "hold": 700,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        },
+        {
+          "id": "sleepy_3200_0xez",
+          "expression": "sleepy",
+          "hold": 3200,
+          "spring": {
+            "stiffness": 120,
+            "damping": 0.95
+          },
+          "lookX": 0,
+          "lookY": 0
+        }
+      ],
+      "blink": {
+        "enabled": true,
+        "minInterval": 1200,
+        "maxInterval": 2800,
+        "doubleChance": 0.18,
+        "duration": 420
+      },
+      "eyeMotion": "none",
+      "motionAmount": 1
+    }
+  ],
+  "motion": {
+    "headShare": 0.6,
+    "headLag": 110,
+    "headSpring": {
+      "stiffness": 42,
+      "damping": 0.88
+    },
+    "eyeSpring": {
+      "stiffness": 900,
+      "damping": 0.92
+    },
+    "eyeMmPerDeg": 1.5,
+    "headLimit": {
+      "yaw": 36,
+      "pitch": 21,
+      "roll": 21
+    },
+    "idleSway": 0.8,
+    "squash": 1
+  }
+}

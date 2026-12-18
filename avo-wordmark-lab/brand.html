@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avo Studio · Identity</title>
+<script src="brand/mark-data.js"></script>
+<style>
+  @font-face { font-family: "Elsie Swash Caps"; src: url("fonts/ElsieSwashCaps-Black.ttf"); font-weight: 900; }
+  :root { --bone: #f2f2ee; --gap: 32px; --line: #1f1f1f; --dim: #6f6f6a; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --reg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M6.5 0v13M0 6.5h13' stroke='%23888' stroke-width='1'/%3E%3C/svg%3E"); }
+  * { box-sizing: border-box; }
+  html { background: #000; }
+  body { margin: 0; background: #000; color: var(--bone); font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  nav { position: fixed; inset: 0 0 auto 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px var(--gap); mix-blend-mode: difference; }
+  nav .logo { width: 70px; display: block; }
+  nav .links { display: flex; gap: 56px; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  nav .links a span { color: #888; margin-right: 8px; }
+  nav a { color: #fff; text-decoration: none; } nav a:hover { opacity: .6; }
+  nav .clock { justify-self: end; font: 11px var(--mono); letter-spacing: .08em; color: #fff; }
+
+  /* intro as a data sheet */
+  .intro { padding: 120px var(--gap) 90px; }
+  .bar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-top: 10px; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .bar span:last-child { text-align: right; }
+  .statement { font-weight: 400; font-size: clamp(40px, 6.2vw, 112px); line-height: 1.02; letter-spacing: -.035em; margin: 70px 0 80px; max-width: 15em; }
+  .statement .hand { font: 900 1.06em/0.8 "Elsie Swash Caps"; letter-spacing: 0; }
+  .statement canvas.px { height: .74em; vertical-align: baseline; image-rendering: pixelated; margin: 0 .04em; }
+  .statement .note { display: inline-block; font: 11px/1.3 var(--mono); letter-spacing: .06em; color: var(--dim); vertical-align: top; margin-left: .6em; text-transform: uppercase; transform: translateY(.9em); }
+  .spec { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin: 0; }
+  .spec div { padding: 12px 16px 18px 0; border-bottom: 1px solid var(--line); }
+  .spec dt { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+  .spec dd { margin: 0; font-size: 15px; }
+  .spec dd i { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; outline: 1px solid #333; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: 56px; }
+  .cols div { font-size: 14px; color: #d8d8d4; }
+  .cols b { display: block; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 400; margin-bottom: 10px; }
+
+  /* section heads and tiles */
+  .sh { display: grid; grid-template-columns: 80px 1fr 1fr; margin: 64px var(--gap) 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .sh b { color: var(--bone); font-weight: 400; } .sh span:last-child { text-align: right; }
+  .full, .two { margin: 0 var(--gap) var(--gap); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .tile { position: relative; background: #0a0a0a; overflow: hidden; }
+  .tile::after { content: ""; position: absolute; inset: 12px; pointer-events: none; opacity: .5; z-index: 4;
+    background: var(--reg) top left / 13px 13px no-repeat, var(--reg) top right / 13px 13px no-repeat, var(--reg) bottom left / 13px 13px no-repeat, var(--reg) bottom right / 13px 13px no-repeat; }
+  .r169 { aspect-ratio: 16 / 9; } .r21 { aspect-ratio: 2 / 1; } .r1 { aspect-ratio: 1; } .r45 { aspect-ratio: 4 / 5; }
+  .tile > svg, .tile > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .bone { background: var(--bone); color: #000; }
+  .cap, .tr { position: absolute; font: 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); z-index: 2; }
+  .cap { left: 32px; bottom: 28px; } .tr { right: 32px; top: 28px; text-align: right; }
+  /* controls inside tiles */
+  .ctl { position: absolute; left: 32px; right: 32px; bottom: 24px; z-index: 5; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .ctl .seg { display: flex; border: 1px solid #333; }
+  .ctl .seg button { font: inherit; letter-spacing: inherit; text-transform: inherit; background: #000; color: #999; border: 0; border-right: 1px solid #333; padding: 6px 10px; cursor: pointer; }
+  .ctl .seg button:last-child { border-right: 0; } .ctl .seg button.on { background: var(--bone); color: #000; }
+  .ctl input[type=range] { width: 200px; accent-color: var(--bone); }
+  .ctl .val { color: var(--bone); min-width: 3.5em; }
+  .ctl .thumbs { display: flex; gap: 6px; } .ctl .thumbs img { width: 60px; height: 20px; object-fit: cover; cursor: pointer; opacity: .45; outline: 1px solid transparent; outline-offset: 2px; }
+  .ctl .thumbs img.on { opacity: 1; outline-color: var(--bone); }
+  /* type specimen */
+  .spec2 { position: absolute; inset: 0; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; }
+  .spec2 .big { font: 900 clamp(120px, 16vw, 300px)/0.9 "Elsie Swash Caps"; margin-top: 20px; }
+  .spec2 .abc { font: 900 clamp(22px, 2.4vw, 40px)/1.25 "Elsie Swash Caps"; }
+  .spec2.mono .big { font: 500 clamp(110px, 14vw, 260px)/0.9 var(--mono); }
+  .spec2.mono .abc { font: 400 clamp(15px, 1.4vw, 22px)/1.6 var(--mono); }
+  .spec2 .name { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  /* colours */
+  .sw { position: absolute; inset: 0; padding: 56px; display: flex; flex-direction: column; justify-content: flex-end; font: 13px/1.6 var(--mono); }
+  .sw b { font: 900 clamp(48px, 6vw, 110px)/1 "Elsie Swash Caps"; margin-bottom: 18px; display: block; }
+  /* X profile mock */
+  .xp { position: absolute; inset: 6% 18% 17%; background: #000; border: 1px solid #222; border-radius: 14px; overflow: hidden; font-family: -apple-system, system-ui, sans-serif; }
+  .xp .bnr { position: relative; } .xp canvas { display: block; width: 100%; aspect-ratio: 3; }
+  .xp .av { position: absolute; left: 4%; bottom: 0; width: 17%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #000; background: #000; overflow: hidden; transform: translateY(50%); transition: border-radius .2s; }
+  .xp .av.sq { border-radius: 12%; }
+  .xp .av svg { width: 100%; height: 100%; display: block; }
+  .xp .meta { padding: 9% 4% 0; }
+  .xp .nm { font-weight: 700; font-size: clamp(14px, 1.5vw, 22px); display: flex; align-items: center; gap: 6px; }
+  .xp .nm svg { width: 1em; height: 1em; display: block; }
+  .xp .hd { color: #71767b; font-size: clamp(12px, 1.1vw, 16px); }
+  .xp .bio { margin-top: 10px; font-size: clamp(12px, 1.1vw, 16px); color: #e7e9ea; }
+  .xp .st { margin-top: 10px; color: #71767b; font-size: clamp(11px, 1vw, 15px); } .xp .st b { color: #e7e9ea; }
+  .lineup { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); }
+  .lineup > div { position: relative; border-top: 1px solid var(--line); } .lineup > div:first-child { border-top: 0; }
+  .lineup svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #constructTile { cursor: crosshair; }
+  footer { display: grid; grid-template-columns: repeat(4, 1fr); margin: 80px var(--gap) 0; padding: 12px 0 40px; border-top: 1px solid var(--line); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  footer span:last-child { text-align: right; }
+  @media (max-width: 900px) { nav .links { display: none; } .two, .cols { grid-template-columns: 1fr; } .spec, .bar { grid-template-columns: 1fr 1fr; } :root { --gap: 14px; } .xp { inset: 4% 4% 22%; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="#top"><svg class="logo" id="navLogo"></svg></a>
+  <div class="links"><a href="#mark"><span>01</span>Mark</a><a href="#system"><span>02</span>System</a><a href="#type"><span>03</span>Type</a><a href="#use"><span>04</span>In use</a></div>
+  <span class="clock" id="clock"></span>
+</nav>
+
+<header class="intro" id="top">
+  <div class="bar"><span>Avo Studio</span><span>Identity system</span><span>Rev 0.3 · 06.12.2026</span><span>Working draft</span></div>
+  <h1 class="statement">The <span class="hand">hand</span> of the filmmaker. The <canvas class="px" data-text="machine"></canvas> underneath.<span class="note">Fig. 0<br>Craft, rendered</span></h1>
+  <dl class="spec">
+    <div><dt>Project</dt><dd>Avo Studio</dd></div>
+    <div><dt>Scope</dt><dd>Wordmark, icon, system, motion</dd></div>
+    <div><dt>Base typeface</dt><dd>Elsie Swash Caps Black</dd></div>
+    <div><dt>Status</dt><dd>Working draft, parts still loose</dd></div>
+    <div><dt>Grid</dt><dd>Locked to the baseline</dd></div>
+    <div><dt>Pixel cell</dt><dd id="cellSpec">19 units</dd></div>
+    <div><dt>Colours</dt><dd><i style="background:#000"></i>Black <i style="background:#f2f2ee;margin-left:10px"></i>Bone</dd></div>
+    <div><dt>Formats</dt><dd>SVG · PNG 1024 · 1500×500</dd></div>
+  </dl>
+  <div class="cols">
+    <div><b>01 · Idea</b>Avo Studio is an open canvas where people and agents make films together. The identity holds both sides: the hand of the filmmaker and the machine underneath.</div>
+    <div><b>02 · Mark</b>Elsie Swash Caps Black, redrawn on a grid locked to the baseline. Heavy stems break into pixel staircases; swash, hairlines and the ball of the v stay smooth.</div>
+    <div><b>03 · System</b>The same rule runs through everything: pictures resolve out of pixels, grids nest in powers of two, two colours only.</div>
+  </div>
+</header>
+
+<div class="sh" id="mark"><span>01</span><b>Mark</b><span>Primary · variant 4 “smooth inside”</span></div>
+<div class="full tile r169"><svg id="hero"></svg><span class="tr">Fig. 1 · vector</span></div>
+<div class="full tile r169"><canvas id="build"></canvas>
+  <div class="ctl" id="buildCtl">
+    <div class="seg" data-k="variant"><button data-v="stems">Stems</button><button data-v="band">Band</button><button data-v="heavy">Heavy</button><button data-v="smooth" class="on">Smooth inside</button></div>
+    <span>Pixel</span><input type="range" id="scrub" min="0" max="1" step="0.01" value="1"><span class="val" id="scrubV">auto</span>
+    <div class="seg" data-k="auto"><button data-v="1" class="on">Auto</button><button data-v="0">Hold</button></div>
+  </div>
+  <span class="tr">Fig. 2 · live · drag to scrub</span></div>
+<div class="two">
+  <div class="tile r1"><svg id="icon"></svg><span class="cap">App icon · 1024 · r 22.5%</span></div>
+  <div class="tile r1 bone"><svg id="org"></svg><span class="cap">Organisation avatar · r 12%</span></div>
+</div>
+
+<div class="sh" id="system"><span>02</span><b>System</b><span>Construction · grid · variants</span></div>
+<div class="full tile r169" id="constructTile"><svg id="construct"></svg><span class="cap">Fig. 3 · construction · baseline grid · pixel regions</span><span class="tr" id="readout">Move over the drawing</span></div>
+<div class="full tile r169"><div class="lineup" id="lineup"></div><span class="tr">Fig. 4 · one family, three densities</span></div>
+
+<div class="sh" id="type"><span>03</span><b>Type</b><span>Display · interface · colour</span></div>
+<div class="two">
+  <div class="tile r45"><div class="spec2"><span class="name">Display · Elsie Swash Caps Black</span><div class="big">Aa</div><div class="abc">ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>abcdefghijklm<br>nopqrstuvwxyz</div></div></div>
+  <div class="tile r45"><div class="spec2 mono"><span class="name">Interface · system monospace</span><div class="big">Aa</div><div class="abc">Agents, frames, boards.<br>01 Script → 02 Shots<br>03 Render → 04 Cut<br>0123456789 · → ⌘ ✕</div></div></div>
+</div>
+<div class="two">
+  <div class="tile r1" style="background:#000;outline:1px solid var(--line);outline-offset:-1px"><div class="sw"><b>Black</b>#000000<br>RGB 0 0 0</div></div>
+  <div class="tile r1 bone"><div class="sw"><b>Bone</b>#F2F2EE<br>RGB 242 242 238</div></div>
+</div>
+
+<div class="sh" id="use"><span>04</span><b>In use</b><span>X profile · banners</span></div>
+<div class="full tile r169"><div class="xp"><div class="bnr"><canvas id="xbanner" width="1500" height="500"></canvas><div class="av" id="xav"></div></div>
+  <div class="meta"><div class="nm">Avo Studio<span id="badge"></span></div><div class="hd">@avostudio</div><div class="bio">An open canvas where people and agents make films together.</div><div class="st"><b>12</b> Following · <b>0</b> Followers</div></div></div>
+  <div class="ctl" id="xCtl">
+    <div class="thumbs" id="xThumbs"></div>
+    <div class="seg" data-k="acct"><button data-v="round" class="on">Round</button><button data-v="org">Org ✓ square</button></div>
+    <div class="seg" data-k="look"><button data-v="mono" class="on">B/W</button><button data-v="color">Colour</button><button data-v="dither">1-bit</button></div>
+    <span>Edge</span><input type="range" id="xpos" min="0.15" max="0.85" step="0.01" value="0.5">
+  </div></div>
+<div class="two">
+  <div class="tile r21"><canvas id="px1" width="1500" height="750"></canvas><span class="cap">Pictures resolve out of pixels · 2→64</span></div>
+  <div class="tile r21"><canvas id="px2" width="1500" height="750"></canvas><span class="cap">1-bit · ordered dither</span></div>
+</div>
+<div class="full tile r169 bone"><svg id="outro"></svg></div>
+<footer><span>Avo Studio</span><span>Identity · rev 0.3</span><span>Elsie Swash Caps · A. Inler · OFL</span><span>Working draft</span></footer>
+
+<script>
+const M = window.MARK, BONE = "#f2f2ee";
+let UID = 0;
+const rects = d => [...d.matchAll(/M([\d.-]+),([\d.-]+)h([\d.]+)/g)].map(m => [+m[1], +m[2], +m[3]]);
+const $ = id => document.getElementById(id);
+
+/* glyph metrics from the real outlines */
+const measure = (() => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.style.cssText = "position:absolute;width:0;height:0"; document.body.appendChild(s);
+  return d => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p); const b = p.getBBox(); p.remove(); return b; }; })();
+const GB = M.smooth.glyphs.map(g => measure(g.d));
+const METRICS = { cap: GB[0].y, x: GB[2].y };
+$("cellSpec").textContent = `${M.smooth.cell} units (primary) · ${M.band.cell} (band)`;
+
+function markSVG(id, W, H, fit, { fg = BONE, guides = false } = {}) {
+  const v = M[id], b = v.box, bw = b.x2 - b.x1, bh = b.y2 - b.y1, k = Math.min(W * fit[0] / bw, H * fit[1] / bh);
+  const tx = W / 2 - (b.x1 + bw / 2) * k, ty = H / 2 - (b.y1 + bh / 2) * k;
+  let s = `<g ${guides ? 'id="cg"' : ""} transform="translate(${tx},${ty}) scale(${k})">`;
+  if (guides) {
+    const c = v.cell, gx0 = Math.floor((b.x1 - 80) / c) * c, gx1 = b.x2 + 80, gy0 = v.base - Math.ceil((v.base - b.y1 + 60) / c) * c, gy1 = b.y2 + 60, u = 1 / k;
+    let grid = ""; for (let x = gx0; x <= gx1; x += c) grid += `M${x},${gy0}V${gy1}`; for (let y = gy0; y <= gy1; y += c) grid += `M${gx0},${y}H${gx1}`;
+    s += `<path d="${grid}" stroke="#222" stroke-width="${0.8 * u}" fill="none"/>`;
+    s += v.glyphs.map(g => `<path d="${g.fill}" fill="${BONE}" fill-opacity=".9"/>`).join("");
+    s += v.glyphs.map(g => `<path d="${g.d}" fill="none" stroke="${BONE}" stroke-width="${1.2 * u}"/>`).join("");
+    s += v.regions.map(p => `<polygon points="${p.map(q => q.join(",")).join(" ")}" fill="none" stroke="#ff3b30" stroke-width="${1.2 * u}" stroke-dasharray="${8 * u} ${6 * u}"/>`).join("");
+    const T = (x, y, t, col, a = "start") => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${col}" font-family="Menlo, monospace" font-size="${11 * u}" letter-spacing="${0.8 * u}">${t}</text>`;
+    const lab = (y, t, col) => `<line x1="${gx0}" x2="${gx1}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="${1.2 * u}" ${col === "#2f7bff" ? "" : `stroke-dasharray="${3 * u} ${3 * u}"`}/>` + T(gx1 + 10 * u, y + 4 * u, `${t} ${Math.round(v.base - y)}`, col);
+    s += lab(METRICS.cap, "CAP", "#8a8a85") + lab(METRICS.x, "X-HEIGHT", "#8a8a85") + lab(v.base, "BASELINE 0", "#2f7bff");
+    // one cell dimensioned under the o
+    const cx = Math.floor((GB[2].x + GB[2].width * 0.5) / c) * c, cy = v.base + c * 2;
+    s += `<path d="M${cx},${cy}h${c}M${cx},${cy - 4 * u}v${8 * u}M${cx + c},${cy - 4 * u}v${8 * u}" stroke="#ff3b30" stroke-width="${1.2 * u}"/>` + T(cx + c / 2, cy + 16 * u, `${c} U`, "#ff3b30", "middle");
+    // glyph labels
+    s += GB.map((gb, i) => T(gb.x + gb.width / 2, gy0 - 8 * u, `G${i + 1} · ${"Avo"[i]}`, "#6f6f6a", "middle")).join("");
+    // crosshair, moved by the pointer
+    s += `<g id="xh" visibility="hidden"><line id="xhv" y1="${gy0}" y2="${gy1}" stroke="${BONE}" stroke-opacity=".45" stroke-width="${u}"/><line id="xhh" x1="${gx0}" x2="${gx1}" stroke="${BONE}" stroke-opacity=".45" stroke-width="${u}"/><rect id="xhc" fill="none" stroke="#ff3b30" stroke-width="${1.5 * u}"/></g>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${s}</g></svg>`;
+  }
+  v.glyphs.forEach(g => {
+    if (!g.erase) { s += `<path d="${g.d}" fill="${fg}"/>`; return; }
+    const m = "mk" + (++UID);
+    s += `<mask id="${m}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/><path d="${g.erase}" fill="#000"/></mask>`;
+    s += `<path d="${g.d}" fill="${fg}" mask="url(#${m})"/><path d="${g.fill}" fill="${fg}" stroke="${fg}" stroke-width="${1.4 / k}"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${s}</g></svg>`;
+}
+const inner = svg => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
+const put = (id, html) => { $(id).outerHTML = html.replace("<svg ", `<svg id="${id}" `); };
+
+put("hero", markSVG("smooth", 1600, 900, [0.62, 0.5]));
+put("icon", `<svg viewBox="0 0 1000 1000"><rect x="250" y="250" width="500" height="500" rx="112" fill="#000" stroke="#222"/>${inner(markSVG("smooth", 1000, 1000, [0.36, 0.3]))}</svg>`);
+put("org", `<svg viewBox="0 0 1000 1000"><rect x="250" y="250" width="500" height="500" rx="60" fill="#000"/>${inner(markSVG("smooth", 1000, 1000, [0.38, 0.3]))}</svg>`);
+put("construct", markSVG("smooth", 1600, 900, [0.56, 0.46], { guides: true }));
+put("outro", markSVG("smooth", 1600, 900, [0.5, 0.42], { fg: "#000" }));
+$("navLogo").outerHTML = markSVG("smooth", 740, 304, [1, 1]).replace("<svg ", '<svg class="logo" ');
+$("lineup").innerHTML = [["band", "Pixel band"], ["heavy", "Heavy"], ["smooth", "Smooth inside · primary"]].map(([id, n]) => `<div>${markSVG(id, 1600, 300, [0.34, 0.62])}<span class="cap">${n} · cell ${M[id].cell} u</span></div>`).join("");
+
+/* the word "machine" in the statement, set in real pixels */
+document.querySelectorAll("canvas.px").forEach(cv => {
+  // measured on a detached canvas: a canvas inside the h1 inherits its letter-spacing
+  const t = cv.dataset.text, f = "500 12px 'Helvetica Neue', Helvetica, Arial", m = document.createElement("canvas").getContext("2d");
+  m.font = f; const w = Math.ceil(m.measureText(t).width) + 1; cv.width = w; cv.height = 11;
+  const g = cv.getContext("2d"); g.letterSpacing = "0px"; g.font = f; g.fillStyle = BONE; g.fillText(t, 0, 9);
+  const id = g.getImageData(0, 0, w, 11); for (let i = 3; i < id.data.length; i += 4) id.data[i] = id.data[i] > 90 ? 255 : 0;
+  g.putImageData(id, 0, 0);
+  cv.style.width = (w / 11 * 0.74) + "em";
+});
+
+/* clock in the nav: the page is a working document */
+const tick = () => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { hour12: false }) + " · rev 0.3"; }; tick(); setInterval(tick, 1000);
+
+/* construction: crosshair with coordinates in font units */
+(function () {
+  const g = $("cg"), c = M.smooth.cell, B = M.smooth.base;
+  $("constructTile").addEventListener("pointermove", e => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(g.getScreenCTM().inverse());
+    const cx = Math.floor(p.x / c) * c, cy = B - Math.ceil((B - p.y) / c) * c;
+    $("xh").setAttribute("visibility", "visible");
+    $("xhv").setAttribute("x1", p.x); $("xhv").setAttribute("x2", p.x); $("xhh").setAttribute("y1", p.y); $("xhh").setAttribute("y2", p.y);
+    Object.entries({ x: cx, y: cy, width: c, height: c }).forEach(([k, v]) => $("xhc").setAttribute(k, v));
+    $("readout").textContent = `x ${Math.round(p.x)} · y ${Math.round(B - p.y)} · cell ${Math.round((B - cy) / c)}`;
+  });
+  $("constructTile").addEventListener("pointerleave", () => { $("xh").setAttribute("visibility", "hidden"); $("readout").textContent = "Move over the drawing"; });
+})();
+
+/* the mark building itself; variant switch and scrubber */
+(function build() {
+  const cv = $("build"), layer = document.createElement("canvas");
+  const st = { variant: "smooth", auto: true, p: 1 }; let data;
+  const load = () => { const v = M[st.variant], b = v.box;
+    const glyphs = v.glyphs.map(g => ({ p: new Path2D(g.d), erase: g.erase && !g.bands ? rects(g.erase) : [], fill: new Set(g.fill ? rects(g.fill).map(r => r[0] + "," + r[1]) : []) }));
+    const ord = (x, y) => (x - b.x1) / (b.x2 - b.x1) * 0.85 + ((Math.round(x) * 7 + Math.round(y) * 13) % 17) / 17 * 0.15;
+    const all = []; glyphs.forEach((g, gi) => g.erase.forEach(([x, y, c]) => all.push({ gi, x, y, c, on: g.fill.has(x + "," + y), o: ord(x, y) })));
+    // the smooth-inside A comes as bands (polygons) instead of cells: each band switches as one step
+    v.glyphs.forEach((g, gi) => (g.bands || []).forEach(bd => all.push({ gi, ep: new Path2D(bd.erase), fp: bd.fill ? new Path2D(bd.fill) : null, o: ord(bd.x, 0) })));
+    data = { b, glyphs, all }; };
+  load();
+  const setAuto = a => { st.auto = a; document.querySelectorAll('#buildCtl .seg[data-k="auto"] button').forEach(x => x.classList.toggle("on", (x.dataset.v === "1") === a)); $("scrubV").textContent = a ? "auto" : Math.round(st.p * 100) + "%"; };
+  $("buildCtl").addEventListener("click", e => { const bt = e.target.closest(".seg button"); if (!bt) return; const k = bt.parentNode.dataset.k;
+    if (k === "variant") { bt.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt)); st.variant = bt.dataset.v; load(); }
+    else { st.p = +$("scrub").value; setAuto(bt.dataset.v === "1"); } });
+  $("scrub").addEventListener("input", e => { st.p = +e.target.value; setAuto(false); });
+  function frame(now) {
+    const W = cv.clientWidth * devicePixelRatio, H = cv.clientHeight * devicePixelRatio;
+    if (cv.width !== W) { cv.width = W; cv.height = H; layer.width = W; layer.height = H; }
+    const g = cv.getContext("2d"), L = layer.getContext("2d"), { b, glyphs, all } = data;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, W, H);
+    let p = st.p;
+    if (st.auto) { const ph = (now / 1000 % 7.2) / 7.2; p = ph < 0.35 ? ph / 0.35 : ph < 0.55 ? 1 : ph < 0.9 ? 1 - (ph - 0.55) / 0.35 : 0; p = Math.round(p * 14) / 14; $("scrub").value = p; }
+    const bw = b.x2 - b.x1, bh = b.y2 - b.y1, k = Math.min(W * 0.6 / bw, H * 0.46 / bh), tx = W / 2 - (b.x1 + bw / 2) * k, ty = H * 0.46 - (b.y1 + bh / 2) * k;
+    glyphs.forEach((gl, gi) => {
+      L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, W, H); L.setTransform(k, 0, 0, k, tx, ty);
+      L.fillStyle = BONE; L.fill(gl.p);
+      L.globalCompositeOperation = "destination-out"; all.forEach(c => { if (c.gi === gi && c.o <= p) c.ep ? L.fill(c.ep) : L.fillRect(c.x, c.y, c.c, c.c); });
+      L.globalCompositeOperation = "source-over"; L.strokeStyle = BONE; L.lineWidth = 1.2 / k;
+      all.forEach(c => { if (c.gi !== gi || c.o > p) return; if (c.fp) { L.fill(c.fp); L.stroke(c.fp); } else if (c.on) L.fillRect(c.x - 0.6 / k, c.y - 0.6 / k, c.c + 1.2 / k, c.c + 1.2 / k); });
+      g.drawImage(layer, 0, 0);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* pictures resolving out of pixels: nested power-of-two blocks along a frayed edge */
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; }
+const IMC = {};
+function pixelPicture(cv, src, { pos = 0.5, width = 0.45, edge = 0.35, max = 32, style = "mono", py = 0.5 } = {}) {
+  const run = im => {
+    const W = cv.width, H = cv.height, g = cv.getContext("2d");
+    const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+    g.filter = style === "color" ? "none" : "grayscale(1) contrast(1.1)";
+    g.drawImage(im, (W - w) / 2, (H - h) * py, w, h); g.filter = "none";
+    const D = g.getImageData(0, 0, W, H).data;
+    const avg = (x, y, s) => { let r = 0, gg = 0, bb = 0, n = 0, st = Math.max(1, s / 4);
+      for (let yy = y + st / 2; yy < y + s && yy < H; yy += st) for (let xx = x + st / 2; xx < x + s && xx < W; xx += st) { const i = ((yy | 0) * W + (xx | 0)) * 4; r += D[i]; gg += D[i + 1]; bb += D[i + 2]; n++; }
+      return [r / n, gg / n, bb / n]; };
+    const sizes = []; for (let s = 2; s <= max; s *= 2) sizes.push(s);
+    const t = (x, y) => (pos - x / W) / width + (vnoise(x / 150, y / 150) - 0.5) * edge * 0.9 / width;
+    const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    const draw = (x, y, s) => { const c = avg(x, y, s);
+      if (style === "dither") { const L = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; g.fillStyle = L > (BAY[(y / s) & 3][(x / s) & 3] + 0.5) / 16 ? BONE : "#000"; }
+      else g.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+      g.fillRect(x, y, s, s); };
+    const node = (x, y, s) => { const tt = t(x + s / 2, y + s / 2); if (tt <= 0 && s <= 2) return;
+      const want = tt <= 0 ? 0 : sizes[Math.min(sizes.length - 1, Math.floor(tt * sizes.length))];
+      if (want >= s) return draw(x, y, s); if (s <= 2) return; const hh = s / 2; node(x, y, hh); node(x + hh, y, hh); node(x, y + hh, hh); node(x + hh, y + hh, hh); };
+    for (let y = 0; y < H; y += max) for (let x = 0; x < W; x += max) node(x, y, max);
+  };
+  if (IMC[src] && IMC[src].complete) return run(IMC[src]);
+  const im = IMC[src] = new Image(); im.onload = () => run(im); im.src = src;
+}
+pixelPicture($("px1"), "img/b8.jpg", { pos: 0.55, width: 0.5, max: 64, style: "color" });
+pixelPicture($("px2"), "img/b5.jpg", { pos: 0.6, width: 0.55, max: 32, style: "dither", edge: 0.5 });
+
+/* X profile: banner image, account type, look, edge position */
+(function () {
+  const X = { img: "b4", acct: "round", look: "mono", pos: 0.5 };
+  const IM = ["b4", "b1", "b2", "b3", "b5", "b6", "b7", "b8", "b9"];
+  $("xThumbs").innerHTML = IM.map(id => `<img src="img/${id}.jpg" data-img="${id}" alt="">`).join("");
+  const GOLD = `<svg viewBox="0 0 22 22"><path fill="#e2b719" d="M20.4 11c0-1.3-.8-2.5-2-3 .5-1.2.2-2.6-.7-3.5s-2.3-1.2-3.5-.7c-.5-1.2-1.7-2-3-2s-2.5.8-3 2c-1.2-.5-2.6-.2-3.5.7s-1.2 2.3-.7 3.5c-1.2.5-2 1.7-2 3s.8 2.5 2 3c-.5 1.2-.2 2.6.7 3.5s2.3 1.2 3.5.7c.5 1.2 1.7 2 3 2s2.5-.8 3-2c1.2.5 2.6.2 3.5-.7s1.2-2.3.7-3.5c1.2-.5 2-1.7 2-3z"/><path fill="#000" d="M9.6 14.4 6.4 11.2l1.3-1.3 1.9 1.9 4.7-4.7 1.3 1.3z"/></svg>`;
+  $("xav").innerHTML = markSVG("smooth", 400, 400, [0.72, 0.56]);
+  const draw = () => {
+    document.querySelectorAll("#xThumbs img").forEach(i => i.classList.toggle("on", i.dataset.img === X.img));
+    $("xav").classList.toggle("sq", X.acct === "org");
+    $("badge").innerHTML = X.acct === "org" ? GOLD : "";
+    pixelPicture($("xbanner"), `img/${X.img}.jpg`, { pos: X.pos, width: 0.45, max: 32, style: X.look });
+  };
+  $("xCtl").addEventListener("click", e => {
+    const im = e.target.closest("img[data-img]"); if (im) { X.img = im.dataset.img; return draw(); }
+    const bt = e.target.closest(".seg button"); if (!bt) return;
+    bt.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt)); X[bt.parentNode.dataset.k] = bt.dataset.v; draw();
+  });
+  $("xpos").addEventListener("input", e => { X.pos = +e.target.value; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

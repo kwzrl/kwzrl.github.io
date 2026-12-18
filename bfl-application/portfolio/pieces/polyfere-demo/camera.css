@@ -1,0 +1,14 @@
+@font-face{font-family:Film;src:url(../../../../polyfere-website/dist/fonts/openmono/OpenMono-SemiBold.woff2) format('woff2');font-weight:600;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505}
+#screen{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--fit,1));overflow:hidden;isolation:isolate;pointer-events:none;background:#fff}
+#rig{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;will-change:transform}
+#rig::before{content:'';position:absolute;inset:-6000px;background:#fff;background-image:linear-gradient(to right,#f4f4f4 1px,transparent 1px),linear-gradient(to bottom,#f4f4f4 1px,transparent 1px);background-size:40px 40px;background-position:-1px var(--grid-y,-1px)}
+#page{position:relative;width:1440px;height:900px;border:0;display:block;background:#fff}
+.optics{position:absolute;inset:0;z-index:5;pointer-events:none}.optics:before,.optics:after,.falloff{content:'';position:absolute;inset:-16px}
+.optics:before{backdrop-filter:blur(var(--blur,2px));mask-image:linear-gradient(var(--axis,175deg),#000 2%,transparent calc(var(--focus,50%) - 19%),transparent calc(var(--focus,50%) + 19%),#000 100%)}
+.optics:after{backdrop-filter:blur(6px);mask-image:linear-gradient(var(--axis,175deg),#000 0%,transparent calc(var(--focus,50%) - 32%),transparent calc(var(--focus,50%) + 32%),#000 100%)}
+.falloff{background:radial-gradient(ellipse 75% 86% at 50% var(--focus,50%),transparent 38%,#0001 72%,#0008 100%),linear-gradient(var(--axis,175deg),#0005,transparent 32%,transparent 70%,#0008)}
+#endcard{display:none;position:absolute;inset:0;z-index:8;background:#080808;place-items:center;color:#fff;text-align:center;font-family:Film,ui-monospace,monospace}
+.end-content{width:1200px}.end-brand{display:flex;align-items:center;justify-content:center;gap:25px;font-size:92px;letter-spacing:-.05em}.end-brand svg{width:90px;height:90px}
+.end-content p{font-size:38px;line-height:1.35;letter-spacing:-.04em;margin:56px 0 42px}.end-content>span{font-size:12px;letter-spacing:.14em;color:#a7a7a7}
+#screen[data-end] #endcard{display:grid}#screen[data-end] #rig,#screen[data-end] .optics{visibility:hidden}

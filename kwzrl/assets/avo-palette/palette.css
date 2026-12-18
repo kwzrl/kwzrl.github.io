@@ -1,0 +1,328 @@
+/* Ported from avogram-waitlist/app/sandbox-lab/prompt-panel.module.css. The
+   class names are the module's own, so the two files can be read side by side.
+
+   Two things had to be decided rather than copied. The elevation ladder
+   (lib/design-language/tokens.css) is dark only — the lab page pins itself to
+   the dark theme — and this board turns with the page, so the light rung of
+   each tier is this port's reading of the same ladder: a surface lightens
+   towards white, its gloss becomes a white hairline, and the lift is a soft
+   drop rather than a black one. The one tier that inverts instead is `key`,
+   for the reason given where it is declared. The dark values below are
+   upstream's, unchanged.
+
+   And the estimate is grey here. Upstream it is the one hue in the panel, on
+   Kilian's call that money reads green; this page has no hue in it at all, so
+   the chip is the ink at the same weight. */
+
+:host {
+  --ink-rgb: 26 22 18;                 /* #1A1612, Avo's warm ink */
+  --ground: #fbfaf8;
+  --card: #f1f0ed;
+  --float-fill: linear-gradient(180deg, #ffffff 0%, #faf9f7 100%);
+  --float: inset 0 1px 0.5px #ffffff, 0 8px 24px -10px rgb(20 18 15 / 0.3), 0 0 0 1px rgb(26 22 18 / 0.1);
+  --control-fill: linear-gradient(180deg, #ffffff 0%, #f4f3f0 100%);
+  --control: inset 0 0.5px 0.5px #ffffff, 0 1px 1.5px rgb(20 18 15 / 0.1), 0 0 0 1px rgb(26 22 18 / 0.09);
+  /* The `key` tier is the one rung that cannot simply be lightened. It marks
+     what is on — the button, a pressed facet, a ticked box — and in a light
+     room the thing that is on is the dark one, which is also what Avo's own
+     token aliasing does to a CTA when the theme flips. So it inverts, and
+     `--on-key` is what is legible standing on it. */
+  --key-fill: linear-gradient(180deg, #34302b 0%, #1f1b17 100%);
+  --key: inset 0 0.5px 1px rgb(255 255 255 / 0.16), inset 0 -1px 1px rgb(0 0 0 / 0.25), 0 2px 5px -1px rgb(20 18 15 / 0.28), 0 0 0 1px rgb(26 22 18 / 0.88);
+  --key-hover-fill: linear-gradient(180deg, #3d3831 0%, #26211c 100%);
+  --control-hover-fill: linear-gradient(180deg, #ffffff 0%, #efedea 100%);
+  --key-pressed: inset 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(26 22 18 / 0.88);
+  --on-key: #fbfaf8;
+  --disabled-fill: linear-gradient(180deg, #f6f5f3 0%, #f2f1ef 100%);
+  --disabled: 0 0 0 1px rgb(26 22 18 / 0.06);
+
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ground);
+  color: rgb(var(--ink-rgb));
+  font: 400 12px/1.4 AvoGeist, Inter, sans-serif;
+  text-align: left;
+  color-scheme: light;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+:host(.dark) {
+  --ink-rgb: 250 247 242;              /* #FAF7F2, the warm off-white */
+  --ground: #09090a;
+  --card: #161617;
+  --float-fill: linear-gradient(180deg, #28282a 0%, #222224 100%);
+  --float: inset 0 1px 0.5px rgb(255 255 255 / 0.05), 0 8px 24px -10px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.1);
+  --control-fill: linear-gradient(180deg, #2a2a2c 0%, #252527 100%);
+  --control: inset 0 0.5px 0.5px rgb(255 255 255 / 0.06), 0 1px 1.5px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --key-fill: linear-gradient(180deg, #3a3a3e 0%, #303033 100%);
+  --key: inset 0 0.5px 1px rgb(255 255 255 / 0.12), inset 0 -1px 1px rgb(0 0 0 / 0.4), 0 2px 5px -1px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.12);
+  --key-hover-fill: linear-gradient(180deg, #3f3f43 0%, #353538 100%);
+  --control-hover-fill: linear-gradient(180deg, #3f3f43 0%, #353538 100%);
+  --key-pressed: inset 0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.12);
+  --on-key: rgb(var(--ink-rgb));
+  --disabled-fill: linear-gradient(180deg, #242426 0%, #202022 100%);
+  --disabled: 0 0 0 1px rgb(255 255 255 / 0.04);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+/* A hidden control is hidden, whatever display the class gave it: the UA rule
+   for [hidden] loses to every author rule here. */
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
+button { padding: 0; }
+
+/* The dock is fixed to the bottom of the app upstream. Here the board is the
+   app: the stage is the page it sits on, and the panel hangs off its floor so
+   the palette has the room above to open into. */
+.dock {
+  /* The board behind this is a field that pans under the pointer, and the
+     grab cursor it sets is inherited down to here. The dock is not part of
+     that surface: it is the thing standing on it. */
+  cursor: auto;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 16px 16px 20px;
+}
+
+.panel {
+  width: min(100%, 860px);
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--float-fill);
+  box-shadow: var(--float);
+}
+
+.prompt {
+  display: block;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  max-height: 161px;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.15) transparent;
+  padding: 5px 4px 12px 10px;
+  resize: none;
+  color: inherit;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.prompt::placeholder { color: rgb(var(--ink-rgb) / 0.35); }
+.prompt:focus { outline: none; }
+.promptRow { display: flex; align-items: flex-start; gap: 4px; }
+.promptRow .prompt { flex: 1; min-width: 0; }
+.attachButton { flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 32px; margin-top: 1px; border-radius: 6px; color: rgb(var(--ink-rgb) / 0.55); cursor: pointer; }
+.attachButton:hover { color: rgb(var(--ink-rgb)); background: rgb(var(--ink-rgb) / 0.06); }
+.hiddenInput { display: none; }
+.referenceCard { display: flex; flex-direction: column; align-items: flex-start; flex-shrink: 0; gap: 6px; max-width: 160px; }
+.referenceRole { max-width: 160px; padding: 4px 6px; border-radius: 4px; background: var(--card); color: rgb(var(--ink-rgb) / 0.75); font-size: 11px; }
+.referenceRole:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.inputMessage { margin: 0; padding: 2px 10px 10px; color: rgb(var(--ink-rgb) / 0.55); font-size: 11px; line-height: 1.5; }
+.panel.dragging { box-shadow: 0 0 0 2px rgb(var(--ink-rgb) / 0.35), var(--float); }
+.panel:has(.prompt:focus-visible) { box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.16), var(--float); }
+.panel button:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+.panel .palette button:focus-visible { outline-offset: 1px; }
+.prompt::-webkit-scrollbar { width: 5px; }
+.prompt::-webkit-scrollbar-track { background: transparent; }
+.prompt::-webkit-scrollbar-thumb { background: rgb(var(--ink-rgb) / 0.15); border-radius: 2px; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* One row at the panel's own width. With Video standing, this row carries the
+   ratio, the audio toggle, the resolution, the duration, the price and the
+   button, so the two selects run at the width their values need and the audio
+   toggle is its icon alone. It still wraps on a phone. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; margin-left: auto; }
+.setting { position: relative; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 7px; border-radius: 6px; font-size: 11px; color: rgb(var(--ink-rgb) / 0.6); white-space: nowrap; cursor: pointer; }
+.setting:hover, .setting:focus-within { background: rgb(var(--ink-rgb) / 0.05); color: rgb(var(--ink-rgb)); }
+/* The native select lies over the whole control and draws nothing: its value is
+   rendered as a span in the flow, so the control is as wide as its value needs
+   and never clips 1080p to fit a guessed minimum. */
+.setting select { appearance: none; position: absolute; inset: 0; width: 100%; padding: 0; background: transparent; color: transparent; cursor: pointer; border-radius: inherit; }
+.settingValue { font-variant-numeric: tabular-nums; }
+.setting[aria-pressed='true'] { color: rgb(var(--ink-rgb)); }
+.setting option { background: var(--card); color: rgb(var(--ink-rgb)); }
+.setting select:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.ratioIcon { display: block; width: 13px; max-height: 14px; border: 1px solid currentColor; border-radius: 2px; }
+.summaryEstimate { padding: 3px 8px; border-radius: 3px; background: rgb(var(--ink-rgb) / 0.07); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14); color: rgb(var(--ink-rgb) / 0.8); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The amount rides the button, so it is the button's own ink at a step down —
+   a colour of its own would be dark text on the dark chip the light theme's
+   key tier is. */
+.submitPrice { font-variant-numeric: tabular-nums; opacity: .6; }
+
+.authoring { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.picker { position: relative; min-width: 0; max-width: 100%; }
+.operation { display: flex; align-items: center; gap: 7px; height: 32px; max-width: 100%; padding: 0 10px; border-radius: 6px; font-size: 11px; color: rgb(var(--ink-rgb) / 0.6); cursor: pointer; }
+.operation span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.operation svg { flex-shrink: 0; }
+.operation:hover, .operation[aria-expanded='true'] { color: rgb(var(--ink-rgb)); background: rgb(var(--ink-rgb) / 0.05); }
+/* The whole job on one line. The model name gives way first. */
+.jobTrigger { gap: 5px; max-width: 340px; }
+.jobOperation { flex-shrink: 0; }
+.jobModel strong { font-weight: 400; color: rgb(var(--ink-rgb) / 0.75); }
+/* Nothing between the two halves but air, so the gap does the separating. */
+.jobModel { min-width: 40px; margin-left: 4px; color: rgb(var(--ink-rgb) / 0.45); }
+.operation:hover .jobModel, .operation[aria-expanded='true'] .jobModel { color: rgb(var(--ink-rgb) / 0.7); }
+.chevronOpen { transform: rotate(180deg); }
+
+.inputs { display: flex; align-items: flex-start; gap: 10px; padding: 4px 4px 12px 10px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(var(--ink-rgb) / 0.15) transparent; }
+/* A dashed outline is every upload widget's default, and a recessed well read
+   as a hole punched in the panel. It is a thing you click, so it wears the
+   control tier: a quiet chip that sits on the surface. */
+.attachment { display: flex; align-items: center; min-width: 0; max-width: 100%; border-radius: 6px; background: var(--control-fill); box-shadow: var(--control); }
+/* A well brightens one step on hover; it is not a thing that turns on, so it
+   stays on the control tier rather than borrowing the key's fill. */
+.attachment:hover { background: var(--control-hover-fill); }
+.attachment:focus-within { box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.3), var(--control); }
+.upload { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px; color: rgb(var(--ink-rgb) / 0.6); font-size: 11px; cursor: pointer; }
+.upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.hasPreview { flex-direction: column; align-items: flex-start; background: none; box-shadow: none; }
+.hasPreview .upload { padding: 7px 2px 0; font-size: 10px; }
+.previews { display: flex; gap: 8px; }
+.preview { position: relative; flex-shrink: 0; height: 72px; overflow: hidden; border-radius: 3px; background: var(--ground); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06); }
+.preview img, .preview video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.videoBadge { position: absolute; bottom: 5px; left: 7px; font-size: 10px; color: white; text-shadow: 0 1px 4px black; }
+.removePreview { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.1); color: rgb(var(--ink-rgb)); font-size: 16px; line-height: 1; cursor: pointer; }
+.removePreview:hover { background: var(--control-fill); box-shadow: var(--control); }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgb(var(--ink-rgb) / 0.6); }
+.scale select { border-radius: 3px; padding: 5px; background: var(--control-fill); box-shadow: var(--control); color: rgb(var(--ink-rgb)); }
+
+/* The job palette: medium, operation and model in one surface, because they
+   are three levels of one choice. Media tabs and the field on top, the
+   operations down the left, the models on the right. The facet chips and a
+   selected row's box wear a `key` stack scaled to their size, and the keycaps
+   in the legend are the control tier at keycap size. */
+.palette { position: absolute; bottom: calc(100% + 9px); left: 0; z-index: 20; display: flex; flex-direction: column; width: 540px; overflow: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: 8px; background: var(--float-fill); box-shadow: var(--float); scrollbar-width: thin; scrollbar-color: rgb(var(--ink-rgb) / 0.15) transparent; }
+/* Scope and query on one line: the tabs set what kind of thing, the field
+   narrows it. Coarse on the left, fine on the right, the same order the rail
+   and the list keep below. */
+.paletteHead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; box-shadow: inset 0 -1px 0 rgb(var(--ink-rgb) / 0.08); }
+.paletteSearch { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; color: rgb(var(--ink-rgb) / 0.4); }
+.paletteSearch svg { flex-shrink: 0; }
+.paletteSearch input { flex: 1; min-width: 0; color: rgb(var(--ink-rgb)); font-size: 12px; }
+.paletteSearch input::placeholder { color: rgb(var(--ink-rgb) / 0.35); }
+.paletteSearch input:focus { outline: none; }
+.paletteHead, .paletteFoot { flex-shrink: 0; }
+
+/* The media tabs, after vercel.com's: text alone, a highlight that slides to
+   the tab under the pointer, and a rule under the one that stands. No well and
+   no raised chip. Upstream framer measures both moving parts through
+   `layoutId`; here they are two absolute spans the row places, which is the
+   same trick assets/vercel-tabs runs. A tab may still be any width. */
+.tabs { position: relative; display: flex; flex-shrink: 0; gap: 6px; }
+.tab { position: relative; display: inline-flex; height: 30px; align-items: center; padding: 0 10px; border-radius: 6px; font-size: 12px; color: rgb(var(--ink-rgb) / 0.55); cursor: pointer; transition: color 150ms; }
+.tab[aria-pressed='true'] { color: rgb(var(--ink-rgb)); }
+.tabHover { position: absolute; top: 0; height: 30px; z-index: 0; border-radius: 6px; background: rgb(var(--ink-rgb) / 0.08); opacity: 0; transition: left 220ms cubic-bezier(.22,1,.36,1), width 220ms cubic-bezier(.22,1,.36,1), opacity 150ms; }
+.tabLabel { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
+/* The rule sits ON the head's divider, not above it: a tab that connects to
+   the surface below reads as one line, two parallel lines read as a mistake.
+   -9px is the head's own padding, so the two meet exactly. */
+.tabRule { position: absolute; bottom: -9px; z-index: 1; height: 1.5px; background: rgb(var(--ink-rgb) / 0.85); transition: left 220ms cubic-bezier(.22,1,.36,1), width 220ms cubic-bezier(.22,1,.36,1); }
+
+/* Fixed, not content-sized. The palette hangs off the toolbar and grows
+   upward, so a body that followed its list would move its own top edge on
+   every click. Four operations and no models take the same room as six and
+   thirty. */
+.paletteBody { display: flex; height: 320px; min-height: 80px; flex-shrink: 1; }
+.rail { display: flex; flex-direction: column; gap: 1px; flex-shrink: 0; width: 158px; overflow-y: auto; padding: 8px 6px 8px 8px; }
+.railRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; padding: 0 8px; border-radius: 3px; text-align: left; font-size: 11px; color: rgb(var(--ink-rgb) / 0.5); cursor: pointer; }
+.railRow:hover { color: rgb(var(--ink-rgb) / 0.8); background: rgb(var(--ink-rgb) / 0.05); }
+.railRow[aria-pressed='true'] { color: rgb(var(--ink-rgb)); background: rgb(var(--ink-rgb) / 0.08); }
+.railCount { font-size: 10px; font-variant-numeric: tabular-nums; color: rgb(var(--ink-rgb) / 0.3); }
+.paletteModels { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: 1; box-shadow: inset 1px 0 0 rgb(var(--ink-rgb) / 0.08); }
+
+.paletteFacets { display: flex; align-items: center; gap: 4px; padding: 8px 13px 6px; }
+.facetSpacer { flex: 1; }
+.facet { height: 22px; padding: 0 8px; border-radius: 3px; font-size: 10px; color: rgb(var(--ink-rgb) / 0.5); cursor: pointer; box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.12); }
+/* The three sorts share a group for the screen reader, not a surface: each
+   chip keeps its own rim, which is how they stood before the well. */
+.sortGroup { display: flex; gap: 4px; }
+.facet:hover { color: rgb(var(--ink-rgb) / 0.8); }
+.facet[aria-pressed='true'] { color: var(--on-key); background: var(--key-fill); box-shadow: var(--key); }
+
+.paletteList { flex: 1; min-height: 0; overflow-y: auto; padding: 0 5px 5px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); scrollbar-width: thin; scrollbar-color: rgb(var(--ink-rgb) / 0.15) transparent; }
+.paletteList::-webkit-scrollbar { width: 5px; }
+.paletteList::-webkit-scrollbar-thumb { background: rgb(var(--ink-rgb) / 0.15); border-radius: 2px; }
+.groupHead { margin: 0; padding: 9px 8px 3px; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: rgb(var(--ink-rgb) / 0.3); }
+/* A row is a box, a name with its price, and the id under them. The box is the
+   selection, the background is where the keyboard stands; keeping the two on
+   different signals means a highlighted row never looks chosen. */
+.paletteRow { display: grid; grid-template-columns: auto 1fr auto; gap: 1px 10px; align-items: center; padding: 6px 8px; border-radius: 3px; cursor: pointer; }
+.rowBox { display: grid; grid-row: 1 / span 2; place-items: center; align-self: center; width: 14px; height: 14px; border-radius: 3px; color: rgb(var(--ink-rgb)); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.2); }
+.paletteRow[aria-selected='true'] .rowBox { color: var(--on-key); background: var(--key-fill); box-shadow: var(--key); }
+.rowName { grid-column: 2; overflow: hidden; font-size: 12px; color: rgb(var(--ink-rgb) / 0.7); text-overflow: ellipsis; white-space: nowrap; }
+.rowPrice { font-size: 11px; font-variant-numeric: tabular-nums; color: rgb(var(--ink-rgb) / 0.4); }
+.rowId { grid-column: 2 / -1; overflow: hidden; font-size: 10px; color: rgb(var(--ink-rgb) / 0.3); text-overflow: ellipsis; white-space: nowrap; }
+.rowActive { background: rgb(var(--ink-rgb) / 0.06); }
+.rowActive .rowName, .paletteRow[aria-selected='true'] .rowName { color: rgb(var(--ink-rgb)); }
+.paletteEmpty { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-height: 100%; padding: 20px 8px; text-align: center; font-size: 11px; color: rgb(var(--ink-rgb) / 0.4); }
+.paletteEmpty p { margin: 0; }
+
+/* Fixed height, like the body above it. The estimate chip stands two pixels
+   taller than the keycaps, so a legend that sized itself would lift the whole
+   palette the moment a model is ticked. */
+.paletteFoot { display: flex; height: 34px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; font-size: 10px; color: rgb(var(--ink-rgb) / 0.35); box-shadow: inset 0 1px 0 rgb(var(--ink-rgb) / 0.08); }
+.legend { display: flex; gap: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.footSummary { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.footSummary strong { font-weight: 400; color: rgb(var(--ink-rgb) / 0.75); }
+.paletteFoot kbd { display: inline-grid; height: 16px; min-width: 16px; padding: 0 4px; place-items: center; border-radius: 3px; background: var(--control-fill); box-shadow: var(--control); color: rgb(var(--ink-rgb) / 0.6); font: inherit; font-size: 9px; }
+
+/* The submit is the panel's primary action, so it wears the `key` tier rather
+   than a light fill (design.md → CTAs, in-surface). Hover brightens the fill
+   one step, press inverts the inner shadow; there is no scale. */
+.submit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--key-fill);
+  box-shadow: var(--key);
+  color: var(--on-key);
+  cursor: pointer;
+  transition: background 150ms, box-shadow 150ms, transform 150ms;
+}
+
+.submit:not(:disabled):hover { background: var(--key-hover-fill); }
+.submit:not(:disabled):active { transform: translateY(1px); box-shadow: var(--key-pressed); }
+.submit:disabled { background: var(--disabled-fill); box-shadow: var(--disabled); color: rgb(var(--ink-rgb) / 0.3); cursor: default; }
+
+@media (max-width: 760px) {
+  .authoring { gap: 6px; }
+  .toolbar { align-items: flex-end; gap: 8px; }
+  .paletteHead { flex-direction: column; align-items: stretch; gap: 14px; }
+  .paletteSearch { min-height: 28px; }
+  .tabRule { bottom: -5px; }
+  .paletteBody { flex-direction: column; height: 300px; }
+  .rail { width: auto; flex-direction: row; flex-wrap: wrap; flex-shrink: 0; overflow: visible; padding: 8px; }
+  .railRow { min-height: 24px; }
+  .paletteModels { box-shadow: inset 0 1px 0 rgb(var(--ink-rgb) / 0.08); }
+  .paletteFoot { height: auto; min-height: 34px; flex-wrap: wrap; padding-block: 8px; gap: 8px; }
+  .footSummary { flex-wrap: wrap; gap: 6px; }
+  .legend { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .submit:not(:disabled):active { transform: none; }
+}

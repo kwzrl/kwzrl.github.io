@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Forest Labs · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Design system, after chroniclehq.com: one font, weight 400, ~1040px content,
+     hairline rules instead of boxes, near-square corners, no decoration. */
+  :root {
+    --bg: #0b0b0b; --panel: #141414; --panel2: #1a1a1a; --well: #101010;
+    --grad: linear-gradient(180deg, #161616, #111111);
+    --line: rgba(255,255,255,.09); --line2: rgba(255,255,255,.16);
+    --ink: #f1f1ef; --ink2: rgba(241,241,239,.62); --ink3: rgba(241,241,239,.4);
+    --solid: #f1f1ef; --solid-ink: #0b0b0b; --nav: rgba(11,11,11,.82);
+    --ui: "Instrument Sans", system-ui, sans-serif; --mono: var(--ui);
+    --w: 1040px; --r: 6px;
+  }
+  html.light {
+    --bg: #f3f3f3; --panel: #e9e9e9; --panel2: #ffffff; --well: #e4e4e4;
+    --grad: linear-gradient(180deg, #e6e6e6, #ececec);
+    --line: rgba(0,0,0,.1); --line2: rgba(0,0,0,.16);
+    --ink: #050505; --ink2: rgba(5,5,5,.62); --ink3: rgba(5,5,5,.42);
+    --solid: #050505; --solid-ink: #ffffff; --nav: rgba(243,243,243,.86);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { background: var(--bg) }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: hidden }
+  a { color: inherit; text-decoration: none }
+  img, video { display: block; max-width: 100% }
+  .wrap { max-width: calc(var(--w) + 64px); margin: 0 auto; padding: 0 32px }
+  .btn { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 4px; font: 400 14px var(--ui); background: var(--solid); color: var(--solid-ink); white-space: nowrap; transition: opacity .15s }
+  .btn:hover { opacity: .86 }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line2) }
+  .link { font-size: 14.5px; color: var(--ink); display: inline-flex; gap: 6px } .link:hover { opacity: .7 }
+  .muted { color: var(--ink2) }
+  section.s { padding-top: 160px }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 60px; margin-bottom: 48px }
+  .head h2 { font: 400 48px/1.06 var(--ui); letter-spacing: -.03em; max-width: 15ch }
+  .head p { color: var(--ink2); font-size: 15px; max-width: 34ch; text-align: right; padding-top: 6px }
+  .arrows { display: flex; gap: 6px } .arrows button { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 4px; color: var(--ink2) }
+  .arrows button:hover { color: var(--ink) }
+
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--nav); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line) }
+  .nav .wrap { height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
+  .nav .logo svg { width: 112px; display: block; fill: var(--ink) }
+  .nav ul { list-style: none; display: flex; gap: 30px }
+  .nav li { position: relative }
+  .nav li > a { font-size: 14px; color: var(--ink2); padding: 22px 0 } .nav li > a:hover { color: var(--ink) }
+  .nav .menu { position: absolute; top: 40px; left: -14px; min-width: 250px; padding: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,.25); opacity: 0; visibility: hidden; transition: .15s }
+  .nav li:hover .menu { opacity: 1; visibility: visible }
+  .nav .menu a { display: block; padding: 8px 10px; border-radius: 4px; font-size: 14px }
+  .nav .menu a:hover { background: var(--panel) }
+  .nav .menu small { display: block; color: var(--ink3); font-size: 12.5px }
+  .nav .right { display: flex; justify-content: flex-end; align-items: center; gap: 22px; font-size: 14px }
+
+  /* 1 hero */
+  .hero { padding-top: 110px; position: relative }
+  .hero h1 { font: 500 clamp(44px, 5vw, 64px)/1.06 var(--ui); letter-spacing: -.03em; text-align: center; max-width: 24ch; margin: 0 auto 150px }
+  .hero .grid { display: grid; grid-template-columns: 300px 1fr; gap: 64px; align-items: center }
+  .hero p { color: var(--ink2); font-size: 19px; line-height: 1.45; letter-spacing: -.01em }
+  .hero .ctas { display: flex; gap: 24px; align-items: center; margin-top: 36px }
+  .win { width: 880px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 30px 80px rgba(0,0,0,.28); overflow: hidden }
+  .win .bar { height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink2) }
+  .win .bar .t { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; font-size: 12px; color: var(--ink) }
+  .win .bar .sp { flex: 1 }
+  .win .bar .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--panel); margin-left: -7px; background-size: cover }
+  .win .view { position: relative; height: 480px; background: #000 }
+  .win .pane { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; pointer-events: none }
+  .win .pane.on { opacity: 1; pointer-events: auto }
+  .win .pane > video, .win .pane > img { width: 100%; height: 100%; object-fit: cover }
+  .ask { position: absolute; left: 22px; bottom: 22px; width: 330px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.3); color: var(--ink) }
+  .ask .q { font-size: 13.5px; line-height: 1.5 }
+  .ask .files { display: flex; gap: 6px; margin-top: 12px }
+  .ask .files div { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: #000 }
+  .ask .files img, .ask .files video { width: 100%; height: 100%; object-fit: cover }
+  .ask .ft { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--ink3) }
+  .ask .go { width: 24px; height: 24px; border-radius: 4px; background: var(--solid); color: var(--solid-ink); display: grid; place-items: center; font-size: 12px }
+  .htabs { display: flex; gap: 34px; margin-top: 30px }
+  .htabs button { all: unset; cursor: pointer; font-size: 16px; color: var(--ink3); position: relative; padding-bottom: 12px; transition: color .2s }
+  .htabs button:hover { color: var(--ink2) }
+  .htabs button.on { color: var(--ink) }
+  .htabs button::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 1px; background: var(--ink); transform: translateX(-50%); transition: width .3s }
+  .htabs button.on::after { width: 36px }
+
+  /* 2 standard: big wordmark with glass cards (preview.avogram.com), logos below */
+  .std .lead { font: 400 clamp(26px, 2.6vw, 34px)/1.25 var(--ui); letter-spacing: -.02em; max-width: 34ch; color: var(--ink) }
+  .std .lead span { color: var(--ink3) }
+  .mark { margin-top: 56px }
+  .proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+  .proof > div { position: relative; overflow: hidden; padding: 20px 20px 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.08); background: rgb(15,16,17); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); display: flex; flex-direction: column }
+  .proof > div::before { content: ""; position: absolute; left: 50%; top: -70px; width: 120%; height: 150px; transform: translateX(-50%); border-radius: 50%; background: #f7f8f8; filter: blur(36px); opacity: .42; pointer-events: none }
+  .proof > div > * { position: relative }
+  .proof .src { color: var(--ink3); font-size: 12.5px }
+  .proof b { display: block; font: 400 40px/1 var(--ui); letter-spacing: -.03em; margin: 26px 0 10px }
+  .proof span { color: var(--ink2); font-size: 13.5px; line-height: 1.45 }
+  .strip { margin-top: 88px; display: grid; grid-template-columns: 180px 1fr; align-items: center }
+  .strip > p { color: var(--ink3); font-size: 14px; white-space: nowrap }
+  .marq { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent) }
+  .logos { display: flex; width: max-content; animation: marq 40s linear infinite }
+  .marq:hover .logos { animation-play-state: paused }
+  .logos div { height: 64px; width: 180px; display: grid; place-items: center; flex: none }
+  .logos img { height: 18px; width: auto; max-width: 110px; object-fit: contain; filter: brightness(0) invert(1); opacity: .45; transition: opacity .2s }
+  .logos div:hover img { opacity: .9 }
+  .logos img.tall { height: 28px }
+  @keyframes marq { to { transform: translateX(-50%) } }
+
+  /* 3 stepper */
+  .stepper { background: var(--grad); border-radius: 4px; padding: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; min-height: 600px }
+  .stepper .vis { position: relative; border-radius: 4px; overflow: hidden; background: #000; aspect-ratio: 1 }
+  .stepper .vis > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s }
+  .stepper .vis > .on { opacity: 1 }
+  .stepper .list { display: flex; flex-direction: column }
+  .stepper .list button { all: unset; display: block; cursor: pointer; font: 400 28px/1.32 var(--ui); letter-spacing: -.025em; color: var(--ink3); transition: color .3s }
+  .stepper .desc q { display: block; font-size: 28px; line-height: 1.3; letter-spacing: -.025em; quotes: "“" "”"; color: var(--ink) }
+  .stepper .desc .num { display: block; font: 400 72px/1 var(--ui); letter-spacing: -.04em; margin-bottom: 18px; color: var(--ink) }
+  .stepper .desc .num small { font-size: 32px; color: var(--ink3) }
+  .stepper .desc .by { display: block; margin-top: 20px; font-size: 14.5px; color: var(--ink2) }
+  .stepper .list button:hover { color: var(--ink2) }
+  .stepper .list button.on { color: var(--ink) }
+  .stepper .desc { font-size: 16px; line-height: 1.55; color: var(--ink2); transition: opacity .35s }
+  .stepper .desc.out { opacity: 0 }
+  .stepper .desc .who { display: block; color: var(--ink); font-size: 15px; margin-bottom: 22px }
+  .segs { margin-top: auto; display: flex; gap: 8px; align-items: center }
+  .stepper .segs button { all: unset; display: block; box-sizing: content-box; cursor: pointer; height: 3px; width: 40px; border-radius: 2px; background: var(--line2); position: relative; overflow: hidden; transition: width .4s; padding: 6px 0; background-clip: content-box }
+  .stepper .segs button.on { width: 96px }
+  .stepper .segs button i { position: absolute; left: 0; top: 6px; bottom: 6px; border-radius: 2px; background: var(--ink); width: 0 }
+  .stepper .bar { margin-top: 18px; height: 2px; background: var(--line2); position: relative; overflow: hidden }
+  .stepper .bar i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0) }
+
+  /* 5 create (framer: sticky input) */
+  .create { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start }
+  .cards { display: flex; flex-direction: column; gap: 16px }
+  .fcard { background: var(--grad); border-radius: 4px; padding: 12px }
+  .stage { position: relative; border-radius: 4px; background: var(--well); height: 540px; display: flex; align-items: center; padding: 28px; overflow: hidden }
+  .refs { display: flex; flex-direction: column; gap: 14px; width: 160px; flex: none }
+  .refs.many { display: grid; grid-template-columns: 1fr 1fr; width: 210px; gap: 8px 8px }
+  .tile { flex: none }
+  .tile .im { border-radius: 4px; overflow: hidden; background: #000; aspect-ratio: var(--ar, 1) }
+  .refs.many .tile .im { aspect-ratio: 1 }
+  .tile .im img, .tile .im video { width: 100%; height: 100%; object-fit: cover }
+  .tile small { display: block; font-size: 11.5px; color: var(--ink3); margin-top: 5px }
+  .tile.audio .im { aspect-ratio: auto; height: 46px; background: var(--panel2); display: flex; align-items: center; padding: 0 10px }
+  .tile.audio svg { width: 100%; height: 26px; fill: var(--ink2) }
+  .out { flex: 1; min-width: 0; height: 100%; display: grid; place-items: center }
+  .frame .media { border-radius: 4px; overflow: hidden; background: #000; box-shadow: 0 16px 40px rgba(0,0,0,.3) }
+  .frame .media video, .frame .media img { width: 100%; height: 100%; object-fit: cover }
+  .frame small { display: none; justify-content: space-between; font-size: 11.5px; color: var(--ink3); margin-top: 8px }
+  .fcard .cap { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding: 26px 16px 14px }
+  .fcard .cap h3 { font: 400 20px/1.3 var(--ui); letter-spacing: -.01em }
+  .fcard .cap p { color: var(--ink2); font-size: 15px; max-width: 46ch; margin-top: 4px }
+  .code { border-radius: 4px; background: #0d0d0d; height: 500px; display: flex; flex-direction: column; overflow: hidden; color: rgba(241,241,239,.72) }
+  .code .tb { border-bottom: 1px solid rgba(255,255,255,.08); padding: 10px 12px; display: flex; gap: 4px }
+  .code .tb span { font: 400 12px var(--mono); padding: 4px 9px; border-radius: 4px; color: rgba(241,241,239,.45) } .code .tb span.on { background: rgba(255,255,255,.07); color: #f1f1ef }
+  .code pre { flex: 1; padding: 22px 24px; font: 400 13px/1.75 var(--mono); overflow: auto; white-space: pre-wrap }
+  .code .k { color: #c4b8ff } .code .s { color: #f1f1ef } .code .c { color: rgba(241,241,239,.38) }
+  .side { position: sticky; top: 88px; height: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column }
+  .side .inner { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; transition: opacity .25s, transform .25s }
+  .side .inner.out { opacity: 0; transform: translateY(6px) }
+  .bubble { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font-size: 13.5px; line-height: 1.55; display: flex; flex-direction: column; gap: 10px }
+  .bubble .txt { overflow: auto; scrollbar-width: thin; max-height: 190px; padding-right: 4px }
+  .ref { background: var(--line); border-radius: 3px; padding: 0 3px; white-space: nowrap }
+  .thumbs { display: flex; gap: 5px; flex-wrap: wrap }
+  .thumbs .t { width: 38px; height: 38px; border-radius: 4px; overflow: hidden; background: #000 }
+  .thumbs .t img, .thumbs .t video { width: 100%; height: 100%; object-fit: cover }
+  .thumbs .t.au { background: var(--panel); display: grid; place-items: center; color: var(--ink2) } .thumbs .t.au svg { width: 20px; height: 20px }
+  .thinking { color: var(--ink3); font-size: 13.5px; padding: 0 2px }
+  .note { color: var(--ink2); font-size: 13.5px; padding: 0 2px }
+  .changes { border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); font-size: 13px }
+  .changes .h { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px }
+  .changes .h span { font-size: 12px; color: var(--ink2); border: 1px solid var(--line2); border-radius: 4px; padding: 0 7px }
+  .changes .r { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-top: 1px solid var(--line); color: var(--ink2) }
+  .changes .r b { font-weight: 400; color: var(--ink3); text-align: right }
+  .result { border-radius: 4px; overflow: hidden; background: #000 } .result video { width: 100%; display: block }
+  .follow { margin-top: auto; border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px 9px; background: var(--panel2) }
+  .follow .ph { color: var(--ink3); font-size: 13.5px; height: 40px }
+  .follow .ft { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink2) }
+  .follow .go { width: 24px; height: 24px; border-radius: 4px; background: var(--solid); color: var(--solid-ink); display: grid; place-items: center; font-size: 12px }
+
+  /* developers (framer's MCP section) */
+  .dev { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px }
+  .dev .card { background: var(--grad); border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; overflow: hidden }
+  .dev .card .top { padding: 22px 24px 0 } .dev .card h3 { font: 400 20px var(--ui) } .dev .card .top p { color: var(--ink2); font-size: 14.5px; margin-top: 4px; max-width: 44ch }
+  .dev .code { height: auto; flex: 1; margin: 20px 12px 12px; border: 1px solid var(--line) }
+  .dev .code pre { font-size: 12.5px; line-height: 1.7 }
+  .dev .code .tb span { cursor: pointer }
+  .chat { flex: 1; margin: 20px 12px 12px; border: 1px solid var(--line); border-radius: 4px; background: #0d0d0d; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px }
+  .chat .u { align-self: flex-end; max-width: 85%; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px }
+  .chat .tool { color: var(--ink3); font-size: 12.5px }
+  .chat .tool b { font-weight: 400; color: var(--ink2) }
+  .chat video { width: 100%; aspect-ratio: 16/8.8; object-fit: cover; border-radius: 4px; background: #000 }
+  .clients { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 24px 22px } .clients span { font-size: 12.5px; color: var(--ink2); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px }
+  .devrow { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); margin-top: 48px }
+  .devrow > div { padding: 28px 28px 0 0 } .devrow > div + div { padding-left: 28px; border-left: 1px solid var(--line) }
+  .devrow h4 { font: 400 16px var(--ui); margin-bottom: 4px } .devrow p { color: var(--ink2); font-size: 14px; margin-bottom: 12px; max-width: 34ch }
+
+  /* 6 robotics */
+  .rhero { position: relative; border-radius: 4px; overflow: hidden; background: #000; aspect-ratio: 16 / 7.5 }
+  .rhero video { width: 100%; height: 100%; object-fit: cover }
+  .rhero .cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; padding: 16px 20px; font-size: 13px; color: rgba(255,255,255,.8); background: linear-gradient(transparent, rgba(0,0,0,.5)) }
+  .rstats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line) }
+  .rstats div { padding: 36px 24px 36px 0 }
+  .rstats b { display: block; font: 400 40px/1 var(--ui); letter-spacing: -.03em; margin-bottom: 10px }
+  .rstats span { color: var(--ink2); font-size: 14px }
+  .rgrid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line) }
+  .rgrid > div { padding: 40px 40px 44px 0 }
+  .rgrid > div:nth-child(2n) { padding: 40px 0 44px 40px; border-left: 1px solid var(--line) }
+  .rgrid > div:nth-child(n+3) { border-top: 1px solid var(--line) }
+  .rgrid .n { color: var(--ink3); font-size: 13px }
+  .rgrid h3 { font: 400 20px var(--ui); margin: 6px 0 6px } .rgrid p { color: var(--ink2); font-size: 14.5px; max-width: 42ch }
+  .rgrid .im { margin-top: 24px; border-radius: 4px; overflow: hidden; aspect-ratio: 16/10; background: #000 }
+  .rgrid video, .rtasks video { width: 100%; height: 100%; object-fit: cover }
+  .rtasks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 56px }
+  .rtasks .im { border-radius: 4px; overflow: hidden; aspect-ratio: 4/3; background: #000 }
+  .rtasks h4 { font: 400 15px var(--ui); margin-top: 12px } .rtasks h4 span { color: var(--ink3); margin-right: 8px }
+  .rfor { display: grid; grid-template-columns: 1fr 1fr; margin-top: 56px; border-top: 1px solid var(--line) }
+  .rfor > div { padding: 36px 40px 0 0 } .rfor > div + div { padding: 36px 0 0 40px; border-left: 1px solid var(--line) }
+  .rfor h3 { font: 400 20px var(--ui); margin-bottom: 6px } .rfor p { color: var(--ink2); margin-bottom: 18px; max-width: 40ch }
+
+  /* 7 enterprise (chronicle "built for serious business") */
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+  .cols3 > div { padding: 40px 32px 44px; border-left: 1px solid var(--line) }
+  .cols3 > div:first-child { border-left: 0; padding-left: 0 }
+  .cols3 .ic, .cols4 .ic { width: 18px; height: 18px; color: var(--ink); margin-bottom: 14px }
+  .cols3 h3 { font: 400 17px var(--ui); margin-bottom: 6px }
+  .cols3 p { color: var(--ink2); font-size: 14.5px }
+  .cols3 ul { list-style: none; margin-top: 22px }
+  .cols3 li { font-size: 14px; color: var(--ink2); padding: 9px 0; border-top: 1px solid var(--line) }
+  .cols4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-top: 40px }
+  .cols4 h4 { font: 400 15px var(--ui); display: flex; gap: 8px; align-items: center; margin-bottom: 6px }
+  .cols4 h4 svg { width: 15px; height: 15px }
+  .cols4 p { color: var(--ink2); font-size: 14px }
+
+  /* 8 news */
+  .news { display: grid; grid-template-columns: 1fr 1fr; gap: 32px }
+  .ncard .img { aspect-ratio: 16/9; border-radius: 4px; overflow: hidden }
+  .ncard .img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s }
+  .ncard:hover .img img { transform: scale(1.02) }
+  .ncard .date { color: var(--ink3); font-size: 13px; margin-top: 18px; display: block }
+  .ncard h3 { font: 400 20px var(--ui); margin: 6px 0 4px } .ncard p { color: var(--ink2); font-size: 14.5px }
+
+  /* 9 close + footer */
+  .close { margin-top: 160px; position: relative; border-radius: 4px; overflow: hidden; height: 480px; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; color: #fff }
+  .close .bgimg { position: absolute; inset: 0; background: url("img/o_a6bd4db7ee7053689bd971b36cbcd1ef.jpg") center 50% / cover }
+  .close .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.55)) }
+  .close > .z { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px }
+  .close h2 { font: 400 48px/1.06 var(--ui); letter-spacing: -.03em }
+  .close p { color: rgba(255,255,255,.75); margin-top: 10px }
+  .close .btn { background: #fff; color: #000 } .close .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.4) }
+  .close .ctas { display: flex; gap: 10px }
+  footer { margin-top: 100px; border-top: 1px solid var(--line); padding: 56px 0 40px }
+  footer .cols { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px }
+  footer svg { width: 104px; fill: var(--ink) }
+  footer h4 { font: 400 13px var(--ui); color: var(--ink3); margin-bottom: 12px }
+  footer a { display: block; color: var(--ink2); font-size: 14px; padding: 3px 0 } footer a:hover { color: var(--ink) }
+  footer .base { display: flex; justify-content: space-between; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 13px }
+  @media (max-width: 1100px) { .create, .robo, .stepper, .hero .grid { grid-template-columns: 1fr } .side { display: none } .win { width: 100% } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <path id="bfl-logo" d="M53.121 13v-1.95h3.3c.59 0 1.034-.16 1.33-.48.307-.33.46-.786.46-1.365 0-.591-.165-1.058-.496-1.401-.32-.343-.78-.515-1.384-.515h-3.21V5.34h3.069c.555 0 .975-.13 1.259-.39.295-.272.443-.669.443-1.189s-.142-.91-.425-1.17c-.273-.272-.68-.408-1.224-.408H53.12V.232h3.707c1.135 0 2.051.289 2.749.868.698.58 1.046 1.366 1.046 2.359 0 .626-.148 1.164-.443 1.614A2.870 2.870 0 0 1 58.992 6.1a3.828 3.828 0 0 1-1.667.355l.088-.373c.662 0 1.260.142 1.792.426a3.260 3.260 0 0 1 1.294 1.206c.32.508.479 1.111.479 1.809s-.166 1.312-.497 1.844c-.319.52-.774.923-1.365 1.206-.58.284-1.265.426-2.057.426H53.12Zm-2.234 0V.231h2.731V13h-2.731ZM62.297 13V.231h2.66V13h-2.66ZM72.486 13a5.772 5.772 0 0 1-.16-.834 13.048 13.048 0 0 1-.035-1.028h-.07V6.864c0-.367-.125-.65-.373-.851-.237-.213-.591-.32-1.064-.32-.45 0-.81.077-1.082.23-.26.155-.432.38-.515.675h-2.536c.119-.816.538-1.490 1.260-2.022.72-.532 1.708-.798 2.961-.798 1.3 0 2.294.29 2.98.869.685.58 1.028 1.413 1.028 2.5v3.99c0 .296.018.598.053.905a8.900 8.900 0 0 0 .213.958h-2.66Zm-3.157.177c-.898 0-1.613-.224-2.146-.674-.532-.46-.798-1.070-.798-1.826 0-.84.314-1.514.94-2.022.639-.52 1.525-.857 2.66-1.010l2.643-.373v1.543l-2.2.337c-.472.07-.82.2-1.046.39-.224.189-.336.449-.336.78 0 .296.106.52.319.674.213.154.496.23.851.23.556 0 1.029-.147 1.419-.443.39-.307.585-.662.585-1.064l.248 1.419c-.26.674-.656 1.182-1.188 1.525-.532.343-1.182.514-1.950.514ZM80.53 13.177c-.946 0-1.780-.2-2.5-.603a4.435 4.435 0 0 1-1.704-1.667c-.401-.71-.602-1.519-.602-2.430 0-.91.2-1.720.602-2.429a4.435 4.435 0 0 1 1.703-1.667c.721-.402 1.555-.603 2.5-.603.793 0 1.502.148 2.129.443.638.284 1.159.68 1.560 1.189.414.508.68 1.105.798 1.790h-2.571c-.13-.437-.366-.768-.71-.992-.33-.225-.72-.337-1.170-.337-.425 0-.798.106-1.117.319a2.032 2.032 0 0 0-.71.904c-.165.39-.248.852-.248 1.384 0 .532.083.993.248 1.383.166.39.402.692.71.904.32.213.692.32 1.117.32.45 0 .84-.113 1.170-.337.344-.225.58-.556.71-.993h2.572a3.807 3.807 0 0 1-.799 1.790 4.200 4.200 0 0 1-1.560 1.207c-.627.284-1.336.425-2.128.425ZM86.107 13V.231h2.66V13h-2.66Zm5.8 0-3.76-4.7 3.67-4.345h3.069l-4.31 4.753.125-.833L95.063 13h-3.157ZM50.887 29V16.231h2.731V29h-2.731Zm1.277-4.948v-2.093h7.324v2.093h-7.324Zm0-5.728V16.23h7.732v2.093h-7.732ZM65.29 29.177c-.993 0-1.868-.195-2.625-.585a4.496 4.496 0 0 1-1.755-1.667c-.414-.721-.621-1.549-.621-2.483 0-.934.207-1.750.62-2.447a4.410 4.410 0 0 1 1.756-1.632c.757-.39 1.632-.585 2.625-.585 1.005 0 1.880.195 2.625.585a4.260 4.260 0 0 1 1.756 1.632c.413.697.62 1.513.62 2.447 0 .934-.212 1.762-.638 2.483-.414.71-1 1.265-1.756 1.667-.745.39-1.614.585-2.607.585Zm0-2.092c.414 0 .786-.107 1.117-.32.343-.212.615-.514.816-.904.201-.402.302-.880.302-1.437 0-.815-.219-1.442-.657-1.880a2.087 2.087 0 0 0-1.578-.673c-.627 0-1.159.224-1.596.674-.426.449-.638 1.075-.638 1.880 0 .555.1 1.034.301 1.436.201.39.467.692.798.904.343.213.721.32 1.135.32ZM71.417 29v-9.045h2.607v2.129h.054V29h-2.66Zm2.66-4.717-.23-2.146c.213-.769.562-1.354 1.046-1.756.485-.402 1.088-.603 1.810-.603.224 0 .39.024.496.07v2.484a.690.690 0 0 0-.248-.036 3.622 3.622 0 0 0-.39-.017c-.852 0-1.478.153-1.880.46-.402.296-.603.81-.603 1.544ZM82.317 29.177c-1.005 0-1.880-.195-2.624-.585a4.371 4.371 0 0 1-1.739-1.667c-.401-.71-.602-1.525-.602-2.447 0-.934.2-1.750.602-2.448.414-.71.988-1.259 1.720-1.649.734-.402 1.585-.603 2.555-.603.934 0 1.743.19 2.430.568a4.020 4.020 0 0 1 1.595 1.578c.379.674.568 1.466.568 2.376 0 .19-.006.367-.018.532-.012.154-.03.302-.053.444h-7.839V23.52h5.693l-.461.32c0-.734-.177-1.272-.532-1.615-.343-.354-.816-.532-1.419-.532-.697 0-1.241.237-1.632.71-.378.473-.567 1.182-.567 2.128 0 .922.19 1.608.567 2.057.39.45.97.674 1.738.674.426 0 .793-.07 1.1-.213.308-.142.538-.372.692-.691h2.5c-.295.874-.804 1.566-1.525 2.075-.71.496-1.626.744-2.749.744ZM91.7 29.177c-1.324 0-2.376-.266-3.156-.798-.78-.532-1.206-1.265-1.277-2.199h2.376c.06.402.26.71.603.922.355.201.84.302 1.454.302.556 0 .958-.077 1.206-.23a.778.778 0 0 0 .39-.692c0-.225-.076-.396-.23-.515-.142-.13-.408-.236-.798-.319l-1.454-.301c-1.076-.225-1.868-.562-2.377-1.011-.508-.461-.762-1.052-.762-1.774 0-.875.337-1.554 1.010-2.040.674-.496 1.614-.744 2.820-.744 1.194 0 2.146.242 2.856.727.709.473 1.1 1.135 1.170 1.986h-2.376a.910.910 0 0 0-.497-.691c-.284-.166-.686-.249-1.206-.249-.473 0-.828.071-1.064.213a.620.620 0 0 0-.337.568c0 .213.095.384.284.514.189.118.502.225.94.32l1.631.336c.91.19 1.596.544 2.057 1.064.473.509.71 1.112.71 1.810 0 .886-.349 1.578-1.047 2.074-.685.485-1.660.727-2.926.727ZM100.957 29.195c-1.159 0-2.022-.278-2.590-.834-.555-.567-.833-1.424-.833-2.571v-7.856l2.66-.994v8.939c0 .402.112.703.337.904.225.201.573.302 1.046.302.178 0 .343-.018.497-.054.154-.035.307-.076.461-.124v2.022c-.154.083-.372.148-.656.195a5.412 5.412 0 0 1-.922.071Zm-5.108-7.218v-2.022h6.686v2.022h-6.686ZM106.761 29V16.231h2.731V29h-2.731Zm1.277 0v-2.093h7.590V29h-7.590ZM122.392 29a5.720 5.720 0 0 1-.159-.834 12.884 12.884 0 0 1-.036-1.028h-.071v-4.274c0-.367-.124-.65-.372-.852-.237-.212-.591-.319-1.064-.319-.45 0-.81.077-1.082.23a1.100 1.100 0 0 0-.515.675h-2.536c.119-.816.538-1.490 1.260-2.022.721-.532 1.708-.798 2.961-.798 1.301 0 2.294.29 2.980.869.685.58 1.028 1.413 1.028 2.5v3.99c0 .296.018.598.054.905.047.296.118.615.212.958h-2.66Zm-3.157.177c-.898 0-1.613-.224-2.146-.674-.532-.46-.798-1.070-.798-1.826 0-.84.314-1.514.94-2.022.639-.52 1.526-.857 2.661-1.010l2.642-.373v1.543l-2.199.337c-.473.07-.822.2-1.046.39-.225.189-.337.449-.337.78 0 .296.106.52.319.674.213.154.496.23.851.23.556 0 1.029-.147 1.419-.443.39-.307.585-.662.585-1.064l.248 1.419c-.26.674-.656 1.182-1.188 1.525-.532.343-1.182.514-1.951.514ZM132.062 29.177c-.863 0-1.566-.2-2.110-.603-.532-.402-.845-.951-.94-1.649l.142-.018V29h-2.607V16.231h2.66v5.728l-.16-.035a2.372 2.372 0 0 1 1.029-1.560c.568-.39 1.277-.586 2.128-.586.816 0 1.519.195 2.111.585.603.379 1.064.916 1.383 1.614.331.698.496 1.520.496 2.465 0 .958-.171 1.791-.514 2.5-.343.71-.822 1.260-1.436 1.650-.615.39-1.342.585-2.182.585Zm-.745-2.128c.627 0 1.135-.224 1.526-.674.39-.449.585-1.087.585-1.915 0-.828-.201-1.460-.603-1.898-.39-.437-.905-.656-1.543-.656-.615 0-1.123.225-1.525.674-.39.438-.585 1.070-.585 1.898 0 .827.195 1.466.585 1.915.402.438.922.656 1.560.656ZM141.104 29.177c-1.324 0-2.376-.266-3.157-.798-.78-.532-1.206-1.265-1.277-2.199h2.377c.059.402.26.71.603.922.355.201.839.302 1.454.302.556 0 .958-.077 1.206-.23a.778.778 0 0 0 .39-.692c0-.225-.077-.396-.23-.515-.142-.13-.408-.236-.798-.319l-1.455-.301c-1.075-.225-1.868-.562-2.376-1.011-.508-.461-.763-1.052-.763-1.774 0-.875.337-1.554 1.011-2.040.674-.496 1.614-.744 2.820-.744 1.194 0 2.146.242 2.855.727.71.473 1.1 1.135 1.171 1.986h-2.377a.909.909 0 0 0-.496-.691c-.284-.166-.686-.249-1.206-.249-.473 0-.828.071-1.064.213a.620.620 0 0 0-.337.568c0 .213.094.384.284.514.189.118.502.225.94.32l1.631.336c.91.19 1.596.544 2.057 1.064.473.509.71 1.112.71 1.810 0 .886-.349 1.578-1.047 2.074-.685.485-1.661.727-2.926.727ZM29.947 12.823h-4.466L21.014 6.530 7.079 26.140h4.477l9.458-13.317h4.466L16.023 26.140h4.488l9.436-13.317L42 29.791l-7.052.001v-3.639l-5-7.037-4.973 7.025v3.651H0L21.014.21l8.933 12.614Z"/>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Black Forest Labs"><svg viewBox="0 0 146 30"><use href="#bfl-logo"/></svg></a>
+  <ul>
+    <li><a href="https://bfl.ai/models">Models</a>
+      <div class="menu">
+        <a href="https://bfl.ai/blog/flux-3-1-video">FLUX 3.1 Video<small>Reference-to-video, edit and reframe</small></a>
+        <a href="https://bfl.ai/blog/flux-3-1">FLUX 3.1 Image<small>Generate and edit with references</small></a>
+        <a href="https://bfl.ai/models/flux-3-image-klein">FLUX 3 Image Klein<small>Small, fast, open weights</small></a>
+        <a href="https://bfl.ai/models/flux-3-video#flux-3-max">FLUX 3 Max</a>
+        <a href="https://bfl.ai/models/flux-tools">FLUX Tools</a>
+        <a href="https://bfl.ai/models/flux-3-action">FLUX 3 Action<small>Predict actions and control robots</small></a>
+      </div></li>
+    <li><a href="https://bfl.ai/robotics">Robotics</a></li>
+    <li><a href="https://bfl.ai/enterprise">Enterprise</a>
+      <div class="menu">
+        <a href="https://bfl.ai/enterprise">Enterprise overview</a>
+        <a href="https://bfl.ai/commercial-weights">Customize frontier models</a>
+        <a href="https://bfl.ai/industries/ecommerce-retail">Ecommerce and retail</a>
+        <a href="https://bfl.ai/industries/media-entertainment">Media and entertainment</a>
+      </div></li>
+    <li><a href="#developers">Developers</a></li>
+    <li><a href="https://bfl.ai/pricing">Pricing</a></li>
+    <li><a href="https://bfl.ai/blog">Resources</a>
+      <div class="menu"><a href="https://bfl.ai/blog">Blog</a><a href="https://bfl.ai/creator-program">Creator program</a><a href="https://bfl.ai/about">About us</a><a href="https://bfl.ai/careers">Careers</a></div></li>
+  </ul>
+  <div class="right"><a href="https://bfl.ai/contact">Contact sales</a><a class="btn" href="https://dashboard.bfl.ai">Try FLUX</a></div>
+</div></nav>
+
+<main id="top">
+
+<!-- 1 · HERO -->
+<section class="hero"><div class="wrap">
+  <h1>Unified intelligence for the creative and physical world.</h1>
+  <div class="grid">
+    <p>One foundation that understands how the world works, applied to creative tools and the robots we deploy in factories.</p>
+    <div>
+      <div class="win"><div class="view" id="win-view"></div></div>
+      <div class="htabs" id="htabs"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 · THE STANDARD (numbers + logos) -->
+<section class="s std"><div class="wrap">
+  <p class="lead">The standard for visual AI. <span>Open weights developers build on, an API enterprises run in production, and models that lead the independent rankings.</span></p>
+  <div class="mark" aria-hidden="false">
+    <div class="proof">
+      <div><span class="src">Hugging Face</span><b>#1</b><span>Preferred open-source image model</span></div>
+      <div><span class="src">Artificial Analysis</span><b>Top 3</b><span>Across all image generation providers</span></div>
+      <div><span class="src">All FLUX models</span><b>Billions</b><span>Assets generated to date</span></div>
+      <div><span class="src">World-leading luxury brand</span><b>100×</b><span>Throughput in production</span></div>
+    </div>
+  </div>
+  <div class="strip"><p>Trusted by teams at</p><div class="marq"><div class="logos" id="logos"></div></div></div>
+</div></section>
+
+<!-- 3 · TRUSTED IN PRODUCTION (quotes + numbers, chronicle stepper) -->
+<section class="s"><div class="wrap">
+  <div class="head"><h2>Trusted where the work is real</h2><p>From film sets to factory floors. What the people running FLUX in production say, and what it changed.</p></div>
+  <div class="stepper" id="stepper">
+    <div class="vis" id="step-vis"></div>
+    <div class="list"><div class="desc" id="step-desc"></div><div class="segs" id="step-list"></div></div>
+  </div>
+</div></section>
+
+<!-- 5 · CREATE -->
+<section class="s" id="create"><div class="wrap">
+  <div class="head"><h2>Create with FLUX, from any reference</h2><p>Images, clips and sound go in. You direct in words. Everything you make in Studio is also one API call away.</p></div>
+  <div class="create"><div class="cards" id="cards"></div><aside class="side"><div class="inner" id="side-inner"></div></aside></div>
+</div></section>
+
+<!-- 5b · DEVELOPERS -->
+<section class="s" id="developers"><div class="wrap">
+  <div class="head"><h2>Build with FLUX</h2><p>Every model in Studio is one request away. Call it from your product, or let your agent use it directly.</p></div>
+  <div class="dev">
+    <div class="card">
+      <div class="top"><h3>API</h3><p>One endpoint per model. Send a prompt and up to eight image, video and audio references, poll, download.</p></div>
+      <div class="code"><div class="tb" id="devtabs"><span class="on" data-l="curl">curl</span><span data-l="py">python</span></div><pre id="devcode"></pre></div>
+    </div>
+    <div class="card">
+      <div class="top"><h3>MCP server</h3><p>Generate, edit and vary images and video from any MCP client. OAuth sign-in, no keys to paste.</p></div>
+      <div class="chat">
+        <div class="u">A drop of indigo ink hitting still water, macro, backlit, blooming in slow motion.</div>
+        <div class="tool">FLUX · <b>Generating a 5s clip at 16:9 with audio…</b></div>
+        <video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/6a66e4fbf54ec65b69c8b945cb4d99232f161f16.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/81562ee5ae8cbf2a7baad958e9db71edd475c199-1280x704.jpg?w=900&q=75&auto=format"></video>
+      </div>
+      <div class="clients"><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Codex</span><span>Devin</span></div>
+    </div>
+  </div>
+  <div class="devrow">
+    <div><h4>Documentation</h4><p>Guides, cookbooks and the full API reference.</p><a class="link" href="https://docs.bfl.ai">Read the docs →</a></div>
+    <div><h4>Open weights</h4><p>Run FLUX models on your own hardware, from Hugging Face.</p><a class="link" href="https://huggingface.co/black-forest-labs">Hugging Face →</a></div>
+    <div><h4>Dashboard</h4><p>API keys, credits and team projects in one place.</p><a class="link" href="https://dashboard.bfl.ai">Get an API key →</a></div>
+  </div>
+</div></section>
+
+<!-- 6 · ROBOTICS -->
+<section class="s" id="robotics"><div class="wrap">
+  <div class="head"><h2>Autonomy for unstructured industrial work</h2><p>World action models, dexterous hands and a deployment harness, from one partner responsible for performance in production.</p></div>
+  <div class="rhero"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/d16d85fc3645216df38671a117429ed9f698aff9.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/97d3a980565203d9f8813ba5760838591c4eee9d-1440x900.jpg?w=1400&q=75&auto=format"></video><div class="cap"><span>Video generation</span><span>Real robot execution</span></div></div>
+  <div class="rstats">
+    <div><b>#1</b><span>On Google DeepMind’s Physics-IQ</span></div>
+    <div><b>#1</b><span>Real-time model on NVIDIA RoboLab</span></div>
+    <div><b>10×</b><span>The sample efficiency of VLA recipes</span></div>
+  </div>
+  <div class="rgrid">
+    <div><span class="n">01</span><h3>World Action Models</h3><p>Models that predict the next action a robot should take, reacting to changing positions, soft bodies, disturbances and edge cases.</p><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/49db76deadd28356c93a676e094702d5621c1d69.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/7adcbfa57c7724ef4d6a9e0837ace067e5c58ae4-1440x926.jpg?w=1400&q=75&auto=format"></video></div></div>
+    <div><span class="n">02</span><h3>Learns a new task in seconds</h3><p>In-context learning from simple human examples. Fast deployment without task-specific engineering.</p><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/21871c59753f7ab395dc42dcc5a899c4f1961555.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/9dcb13cee95e1d436ad7cc6bc14fb7c913ccbdd9-1440x810.jpg?w=1400&q=75&auto=format"></video></div></div>
+    <div><span class="n">03</span><h3>Dexterous hands, industrial grade</h3><p>High-precision sensing, impact absorbing, built for continuous industrial operation.</p><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/c7e4a74046ac23856863076182e8d9a21cd5c7ac.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/463110cc80a5b5bda3b5c63ce3adff42df426891-1440x810.jpg?w=1400&q=75&auto=format"></video></div></div>
+    <div><span class="n">04</span><h3>Models that run on your robot</h3><p>Cross-embodiment skills that bring autonomous manipulation to the hardware you already use.</p><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/948cf6b80fca468e6f4fa770ac5dd4de304876a5.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/a1f72eb27bd078b36381d747d6a9a1f1a2846fca-1440x926.jpg?w=1400&q=75&auto=format"></video></div></div>
+  </div>
+  <div class="rtasks">
+    <div><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/d7ce8d8518f1d43fbcea9c58d22447c50bf703b1.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/37d450b9ed1d34d392baa2605b27932b9f603eea-1080x810.jpg?w=1400&q=75&auto=format"></video></div><h4><span>01</span>Assembly and kitting</h4></div>
+    <div><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/35e1893c0835656cdbaf976b253d4ed32eca4a79.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/0921b9be14412d04c524f7a887ee2b9e9bc49eb7-1080x810.jpg?w=1400&q=75&auto=format"></video></div><h4><span>02</span>Packaging and sorting</h4></div>
+    <div><div class="im"><video muted playsinline loop preload="none" data-auto src="https://cdn.sanity.io/files/2gpum2i6/production/4c0e25e9f3ebfbccd1867a2be174de81e9287387.mp4" poster="https://cdn.sanity.io/images/2gpum2i6/production/5925676451af079a35c0ee0d5f3229d4a1194ee8-1080x810.jpg?w=1400&q=75&auto=format"></video></div><h4><span>03</span>Complex manual tasks</h4></div>
+  </div>
+  <div class="rfor">
+    <div><h3>For manufacturers</h3><p>Full-stack robotic systems from model to hardware, with one partner responsible for performance in production.</p><a class="btn" href="https://bfl.ai/contact">Discuss a task</a></div>
+    <div><h3>For robotics builders</h3><p>FLUX 3 Action through open weights, API, or integration support from our team.</p><a class="btn ghost" href="https://bfl.ai/models/flux-3-action">Explore action models</a></div>
+  </div>
+</div></section>
+
+<!-- 7 · ENTERPRISE -->
+<section class="s" id="enterprise"><div class="wrap">
+  <div class="head"><h2>Built for serious production</h2><p>License the weights, run them where you need, or build a custom model with our engineers.</p></div>
+  <div class="cols3">
+    <div><svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 9h14M9 2c2 2 3 4.3 3 7s-1 5-3 7c-2-2-3-4.3-3-7s1-5 3-7z"/><circle cx="9" cy="9" r="7"/></svg><h3>Managed API</h3><p>Zero data retention and auto-scaling infrastructure. Fastest to production.</p>
+      <ul><li>Every new FLUX model on release day</li><li>Multi-region and private endpoints</li><li>FLUX Tools as production endpoints</li></ul></div>
+    <div><svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3" width="13" height="5" rx="1"/><rect x="2.5" y="10" width="13" height="5" rx="1"/><path d="M5 5.5h.01M5 12.5h.01"/></svg><h3>Self-hosted open weights</h3><p>Full data sovereignty. Your data stays inside your network.</p>
+      <ul><li>Private cloud or on-premises</li><li>Fine-tune to your brand and style</li><li>No external calls</li></ul></div>
+    <div><svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="6.5" r="2.5"/><circle cx="12.5" cy="6.5" r="2.5"/><path d="M1.5 15c.5-2.5 2.3-4 4.5-4s4 1.5 4.5 4M10 11.3c.8-.2 1.6-.3 2.5-.3 2.2 0 4 1.5 4.5 4"/></svg><h3>Co-development</h3><p>Our engineers build custom models, infrastructure and workflows with your team.</p>
+      <ul><li>Fine-tuning on your brand assets</li><li>Dedicated, isolated instances</li><li>White-labeled Studio with SSO</li></ul></div>
+  </div>
+  <div class="cols4">
+    <div><h4><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5l5 2v4c0 3-2.2 5.6-5 7-2.8-1.4-5-4-5-7v-4z"/></svg>SOC 2 Type II</h4><p>Audited security, availability and confidentiality.</p></div>
+    <div><h4><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>ISO 27001</h4><p>Information security management, certified.</p></div>
+    <div><h4><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l1.8 1.8L10.8 6"/></svg>GDPR</h4><p>Compliant data processing as standard.</p></div>
+    <div><h4><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 12.5h8a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.6 1A2.5 2.5 0 0 0 4 12.5z"/></svg>Azure AI Foundry</h4><p>Also available with Microsoft-backed SLAs.</p></div>
+  </div>
+</div></section>
+
+<!-- 8 · NEWS -->
+<section class="s"><div class="wrap">
+  <div class="head"><h2>Latest from the lab</h2><a class="link" href="https://bfl.ai/blog">All news →</a></div>
+  <div class="news">
+    <a class="ncard" href="https://bfl.ai/blog/flux-3-1-video"><div class="img"><img src="https://cdn.sanity.io/images/2gpum2i6/production/e1fb7931efc1f69f0ba35a076a65dfbf2c37075f-2400x1260.webp?w=1200&q=75" alt=""></div><span class="date">Blog · Dec 9, 2026</span><h3>Introducing FLUX 3.1 Video</h3><p>The #1-ranked and fastest model for high-quality reference-to-video.</p></a>
+    <a class="ncard" href="https://bfl.ai/models/flux-3-action"><div class="img"><img src="https://cdn.sanity.io/images/2gpum2i6/production/5d1162fd9054afebda62bf61cbb72ae13777be92-2400x1350.webp?w=1200&q=75" alt=""></div><span class="date">Research · Sep 22, 2026</span><h3>FLUX 3 Action</h3><p>Transferring large-scale visual learning to robot control.</p></a>
+  </div>
+</div></section>
+
+<!-- 9 · CLOSE -->
+<div class="wrap">
+  <section class="close">
+    <div class="bgimg"></div><div class="shade"></div>
+    <div class="z">
+      <div><h2>Made in the Black Forest</h2><p>Freiburg · San Francisco</p></div>
+      <div class="ctas"><a class="btn ghost" href="https://bfl.ai/contact">Talk to sales</a><a class="btn" href="https://dashboard.bfl.ai">Try FLUX</a></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><svg viewBox="0 0 146 30"><use href="#bfl-logo"/></svg></div>
+    <div><h4>Models</h4><a href="https://bfl.ai/blog/flux-3-1-video">FLUX 3.1 Video</a><a href="https://bfl.ai/blog/flux-3-1">FLUX 3.1 Image</a><a href="https://bfl.ai/models/flux-3-image-klein">FLUX 3 Image Klein</a><a href="https://bfl.ai/models/flux-3-action">FLUX 3 Action</a><a href="https://bfl.ai/models/flux-tools">FLUX Tools</a></div>
+    <div><h4>Company</h4><a href="https://bfl.ai/about">About us</a><a href="https://bfl.ai/careers">Careers</a><a href="https://bfl.ai/blog">Blog</a><a href="https://bfl.ai/brand">Brand</a></div>
+    <div><h4>Enterprise</h4><a href="https://bfl.ai/enterprise">Overview</a><a href="https://bfl.ai/commercial-weights">Custom models</a><a href="https://bfl.ai/robotics">Robotics</a><a href="https://bfl.ai/contact">Contact sales</a></div>
+    <div><h4>Legal</h4><a href="https://bfl.ai/legal/terms-of-service">Terms of service</a><a href="https://bfl.ai/legal/privacy-policy">Privacy policy</a><a href="https://bfl.ai/legal/usage-policy">Usage policy</a><a href="https://bfl.ai/legal/imprint">Imprint</a></div>
+  </div>
+  <div class="base"><span>© 2026 Black Forest Labs</span><span>Concept · not the official site</span></div>
+</div></footer>
+</main>
+
+<script>
+const D = {"hero": [{"tag": "Multi-shot + music", "title": "Four images and a music track, cut into five shots", "prompt": "Format: 2.39:1, 4K, 48fps, colour, 12 seconds, 5 cuts. 0.0–2.4  Macro on the lipstick from image 2, turning slowly, the gold collar catching one hard light, the bullet itself still untouched; cut. 2.4–4.4  The black silk from image 4 fills the frame and moves once, gold thread flashing across it; cut. 4.4–6.8  The compact from image 3 opens in a woman's fingers, the powder surface smooth as skin, the hinge throwing a single glint; cut. 6.8–9.6  The model from image 1 tips her chin up and draws the bullet across her lower lip in one stroke, red going on wet over pink; cut. 9.6–11.0  Her eyes, half closed, catching the key light; cut. 11.0–12.0  The finished mouth, one small press of the lips, red on red. Locked-off macro and one slow push, f/2.8, single warm key against black, gold and deep red, no fill, skin left as skin, fine grain, piano and strings and nothing else.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/89bbdfeb2b4299ee28f0a04a40c89b7e8574e0a4-1280x1922.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.666}, {"k": "image", "label": "Image 2", "src": "https://cdn.sanity.io/images/2gpum2i6/production/48c811a288db13b630b845a80daf405c204f66c5-1280x1428.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.896}, {"k": "image", "label": "Image 3", "src": "https://cdn.sanity.io/images/2gpum2i6/production/7dd625aa031e01d71fd0f24c633f965fc188f970-1280x1460.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.877}, {"k": "image", "label": "Image 4", "src": "https://cdn.sanity.io/images/2gpum2i6/production/85d84a71491936d50e1f34bf827f55fb264b2214-1920x1440.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 1.333}, {"k": "audio", "label": "Audio 1", "src": null, "poster": null, "ar": 1}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/a6a285a00599e6c57815c5094abe1fad36009a02.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/d23a72c761ce7eb9d2bd633e448b4cca6690298d-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Replace people", "title": "Two people replaced from portraits, motion kept", "prompt": "Replace both women in the original video with the two women from the reference portraits. Use the red-haired woman in the red period gown, including her jeweled tiara and matching jewelry, for the woman on the left. Use the brunette woman in the elegant white lace Victorian dress and pearl earrings for the woman on the right. Preserve their facial features, hairstyles, outfits and accessories exactly as shown in their respective references. Maintain the original video’s poses, gestures, interactions, champagne glasses, seating positions, camera framing, lighting and ornate interior. Ensure both women remain visually consistent throughout the entire video, with natural movements and seamless integration.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/8bb75e42557d801e997cfcfe436b70b43f08dfa2-736x1288.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.571}, {"k": "image", "label": "Image 2", "src": "https://cdn.sanity.io/images/2gpum2i6/production/1fdddda633e883cedae15bc385ec8b823788d9c8-736x1104.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.667}, {"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/b08a8b9178fe1058fe1d2e3989a1aa95bf04a1b1.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/3377b6e3ae61bebe55ba4f27f19210f1f8b7aa88-480x254.webp?w=1280&q=75&fm=webp", "ar": 1.896}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/8856ad305c0518e8788d6cc455393dd533d7912e.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/87a9bb6fb4c72897053f238027110c4c29877f9a-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Motion transfer", "title": "Santa takes the rooftop jump from a reference clip", "prompt": "Use the motion from video 1. Santa Claus from image 1 carries a large red sack over one shoulder as he sprints across the snowy rooftops of an American suburb toward a large brick chimney on the next house. He leaps the gap between the two houses, matching the timing of his takeoff and landing to video 1, then keeps running straight toward the chimney. The sack bounces against his back with each stride. A handheld camera follows close behind him, keeping the chimney in view ahead. Christmas lights trace the eaves, and warm light glows from the windows below.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/0a55725446da6ebdf30cce5ac812f98de1826f32-4480x6720.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.667}, {"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/9f15fa26ed4f4443e84684145ce2a3ed17be2dde.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/abbf78a049f3571dd21105a656ed46c887929d0c-480x270.webp?w=1280&q=75&fm=webp", "ar": 1.778}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/b636eded7f9a280ddcf7e716efe2dd3e3f05bd68.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/9087b81553ce7d5dc92efcc72428a5ad12751e9a-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Recolor + score", "title": "Input video recolored, with an attached music track", "prompt": "Keep Video 1 exactly as it is, with the same woman, movements, timing, camera and framing. Change all the colors of the scene to warm yellow and orange tones.  The whole background is a smooth gradient of golden yellow and warm orange. The band of light across her eyes is a soft warm yellow-orange, lighting her skin, lashes and eyes in that warm tone. Her eyeshadow is a soft peachy orange.  The shadows on her face and her features stay the same throughout. Use the attached audio as background audio.", "inputs": [{"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/0402d0634b969ab5f3056ec072fdd93585beb4e9.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/c131a1c9064d0b07d9306794b89f796a6af14cc7-480x254.webp?w=1280&q=75&fm=webp", "ar": 1.896}, {"k": "audio", "label": "Audio 1", "src": null, "poster": null, "ar": 1}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/d0e536f93b2d6249f60cd387754d8b6a2edefbc6.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/c417ea754fa3621b58ddabd8da3d847ebf404d34-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Three references", "title": "Two people and a room from three references", "prompt": "The stylish woman from the first reference and the woman in the yellow-and-green outfit meet inside the colourful lounge. They exchange friendly greetings and have a relaxed, lively conversation, taking turns speaking and listening with natural hand gestures, smiles and spontaneous expressions. One briefly gestures toward the room as they chat. Keep both women clearly visible, preserve their distinctive outfits and appearances, and make the interaction feel natural and unscripted.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/b4447eaac993448b04c8ea1ef2bdba902ed070a5-1200x1794.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.669}, {"k": "image", "label": "Image 2", "src": "https://cdn.sanity.io/images/2gpum2i6/production/f7f781cd6586c3182bb75285fade84ac8f920427-1200x1500.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.8}, {"k": "image", "label": "Image 3", "src": "https://cdn.sanity.io/images/2gpum2i6/production/e49b6fbe77d3d258389f37603cbc06fae34fb632-736x920.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 0.8}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/b50410685327ca9cc6551f7fcbc541acc8343873.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/3c21ef9b5dd5414fbf8038676f39ebd810bba314-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}], "video": [{"tag": "Two references", "title": "Person from one image, aurora shoreline from another", "prompt": "Image 1 is the woman. Image 2 is the shore and the sky. The woman from image 1, in her white fur coat, races a black snowmobile along the snowy shore of image 2 under the green aurora, a plume of snow behind her; the camera flies alongside", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/67a2443dc5d6acd7fcb66fdd1b498d23b83044d4-2048x1366.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 1.499}, {"k": "image", "label": "Image 2", "src": "https://cdn.sanity.io/images/2gpum2i6/production/06e58827c06b3e61b2260a39c54bd51309aea08e-2048x1292.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 1.585}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/93e4d7a8d0543bfc6f9388139cc0ead98eb27258.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/cc080e9759dec59c0c39815551c2bc94c7c20746-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Fashion", "title": "Sequin dress from image 2 on the model from image 1", "prompt": "The model slowly turns under the light, making the sequins on her dress shimmer with every movement.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/bd6ba0fd355abff1b093842d48dc5faaa98a69fb-1920x2560.png?w=800&q=75&fm=webp", "poster": null, "ar": 0.75}, {"k": "image", "label": "Image 2", "src": "https://cdn.sanity.io/images/2gpum2i6/production/3bf207d3743ac53e2ef25041f9123c3690bcdec5-1500x1500.png?w=800&q=75&fm=webp", "poster": null, "ar": 1}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/1acbf319fe379e2cb6c54d9df198488ea9b64b43.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/04ef33c4a2c03f3bd67b75251cf4b27cf8248255-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Character sheet", "title": "Character sheet plus driving video: a chrome knight breakdancing", "prompt": "Use the motion of video 1. The chrome knight from image 1 breakdances  on the flagstones of a castle courtyard, his plume whipping around. Same fisheye low angle as video 1. Audio: armor clanking on stone, a drum break.", "inputs": [{"k": "image", "label": "Image 1", "src": "https://cdn.sanity.io/images/2gpum2i6/production/89561c71a9b4b9a472b1cc628655b0e013d7a9ab-1344x752.jpg?w=800&q=75&fm=webp", "poster": null, "ar": 1.787}, {"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/f80f45680d5269752f93e9993ff31039a0f3fd52.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/964a8381978eb2da2da31129efa51060de4e0e8e-480x854.webp?w=1280&q=75&fm=webp", "ar": 0.562}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/e900c319754d9d3d304ace8e0fde4342a06854be.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/f0df5353af76f438367df574566151541b516372-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Edit a clip", "title": "Replace the man with a grey alien", "prompt": "replace the man with a grey alien", "inputs": [{"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/2b380ec3e266a402c1f22c53d8479312e239fefe.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/36e69a133efb3fbe27311257ac985e75ecb8775b-480x270.webp?w=1280&q=75&fm=webp", "ar": 1.778}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/0e4549e4cac2af4d8effb7fe3a32c5e75c7e5561.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/2202c23058522a9aff41ad5b83b043eda90f0efc-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}, {"tag": "Reframe", "title": "Reframe a clip into a new camera move", "prompt": "Use video for the cave opening, falling water, and daylight contrast. Reframe away from the people. Create one continuous 8-second lateral move from inside the cave. Start with the waterfall blocking most of the view. A slow sideways slide clears the edge of the falling water, revealing a green valley in a clean opening to the right. End with the white curtain still in the left third and the valley clearly visible. Use a stabilized 28mm lens, fixed exposure, and natural parallax between wet rock, water, and distant terrain. No cut, camera crossing through the water, or added people.", "inputs": [{"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/3d0b6b794f36fc0dbf15ab5defe103b8fd493f9e.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/b92bc74f1f8413ec06110d0568ed82f5f9324e26-480x254.webp?w=1280&q=75&fm=webp", "ar": 1.896}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/cdd9925894e54342342174068333504d83359652.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/b58f01141cd2e45113aa1639ef4e87e7487f72e7-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}], "image": [{"tag": "Six references", "title": "Two chickens on a knit cushion in a straw house on stacked firewood, with eggs beside them.", "prompt": "Create a house for the chickens from image 1 using materials from images 2, 3, 4, and 5…", "inputs": [{"k": "image", "label": "Image 1", "alt": "Two chickens in a blue box.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_1.png"}, {"k": "image", "label": "Image 2", "alt": "Golden straw.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_2.png"}, {"k": "image", "label": "Image 3", "alt": "A gray knit.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_3.png"}, {"k": "image", "label": "Image 4", "alt": "Dry hay.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_4.png"}, {"k": "image", "label": "Image 5", "alt": "Stacked firewood.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_5.png"}, {"k": "image", "label": "Image 6", "alt": "Two brown eggs.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce-input_image_6.png"}], "out": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/0f310851-8d47-453c-ad21-53678113a9ce/0f310851-8d47-453c-ad21-53678113a9ce.png", "ar": 1.5}, {"tag": "Compose", "title": "The four birds side by side on one wire under a bright sky.", "prompt": "Place the birds from the four images together on a single wire…", "inputs": [{"k": "image", "label": "Image 1", "alt": "A blue jay on a branch.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/bac639a5-1822-44bf-ab61-40505a98f788/bac639a5-1822-44bf-ab61-40505a98f788-input_image_1.jpg"}, {"k": "image", "label": "Image 2", "alt": "A green parrot on a branch.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/bac639a5-1822-44bf-ab61-40505a98f788/bac639a5-1822-44bf-ab61-40505a98f788-input_image_2.jpg"}, {"k": "image", "label": "Image 3", "alt": "A kingfisher on a branch.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/bac639a5-1822-44bf-ab61-40505a98f788/bac639a5-1822-44bf-ab61-40505a98f788-input_image_3.jpg"}, {"k": "image", "label": "Image 4", "alt": "A robin on a branch.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/bac639a5-1822-44bf-ab61-40505a98f788/bac639a5-1822-44bf-ab61-40505a98f788-input_image_4.jpg"}], "out": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/bac639a5-1822-44bf-ab61-40505a98f788/bac639a5-1822-44bf-ab61-40505a98f788.png", "ar": 0.908}, {"tag": "Place", "title": "An alpaca in the bubble-filled clawfoot tub with a rubber duck on its head.", "prompt": "Take the animal from image 2 and place it naturally inside the bathtub from image 1. Fill the tub with water and bubbles, and add a rubber duck on the animal’s head.", "inputs": [{"k": "image", "label": "Image 1", "alt": "An empty bathroom with a clawfoot tub and a patterned rug.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/b1b2fcad-8c73-406c-86b8-7d852b0ce571/b1b2fcad-8c73-406c-86b8-7d852b0ce571-input_image_1.jpg"}, {"k": "image", "label": "Image 2", "alt": "Two alpacas in a field.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/b1b2fcad-8c73-406c-86b8-7d852b0ce571/b1b2fcad-8c73-406c-86b8-7d852b0ce571-input_image_2.jpg"}], "out": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/b1b2fcad-8c73-406c-86b8-7d852b0ce571/b1b2fcad-8c73-406c-86b8-7d852b0ce571.png", "ar": 1.5}, {"tag": "Style transfer", "title": "The autumn road rendered in thick, swirling post-impressionist oil brushwork.", "prompt": "Render image 1 in the style of image 2.", "inputs": [{"k": "image", "label": "Image 1", "alt": "A straight road lined with autumn trees.", "src": "/_next/image"}, {"k": "image", "label": "Image 2", "alt": "A post-impressionist oil painting of trees with swirling brushwork.", "src": "/_next/image"}], "out": "/_next/image", "ar": 1.5}, {"tag": "Detail edit", "title": "The same coffee with a loading spinner in its foam.", "prompt": "Change the dots on the coffee so they match the symbol from the second image.", "inputs": [{"k": "image", "label": "Image 1", "alt": "A cup of coffee on a saucer against red, seen from above.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/1a8d0b09-559f-4220-979c-4b1dbdc78209/1a8d0b09-559f-4220-979c-4b1dbdc78209-input_image_1.png"}, {"k": "image", "label": "Image 2", "alt": "A gray loading spinner.", "src": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/1a8d0b09-559f-4220-979c-4b1dbdc78209/1a8d0b09-559f-4220-979c-4b1dbdc78209-input_image_2.png"}], "out": "https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/1a8d0b09-559f-4220-979c-4b1dbdc78209/1a8d0b09-559f-4220-979c-4b1dbdc78209.png", "ar": 1.0}], "language": {"tag": "Language", "title": "Change words inside the shot", "prompt": "Change the word \"AND\" to \"BUT\", And the word \"WILL\" to \"WONT\"", "inputs": [{"k": "video", "label": "Video 1", "src": "https://cdn.sanity.io/files/2gpum2i6/production/d655f6f6c90eff2a6a9aaa76ce5abdd4cf7f3ffb.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/723136de8d0242f5517a0a35b374925d148b9564-480x270.webp?w=1280&q=75&fm=webp", "ar": 1.778}], "out": "https://cdn.sanity.io/files/2gpum2i6/production/2c3ff88a129d52caaed8907e4380cb21f4c22e28.mp4", "poster": "https://cdn.sanity.io/images/2gpum2i6/production/2c6e02a9efb737ad3760f82d8c05ee268a4688c7-1280x704.webp?w=1280&q=75&fm=webp", "ar": 1.818}};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const refs = s => esc(s).replace(/\b(image|video|audio)\s?(\d)\b/gi, '<span class="ref">$&</span>');
+const SAN = 'https://cdn.sanity.io/images/2gpum2i6/production/';
+const FILE = 'https://cdn.sanity.io/files/2gpum2i6/production/';
+const sb = (src, w) => src.includes('supabase') ? `${src}?width=${w}&resize=contain&quality=75&format=webp` : src;
+const short = (s, n = 150) => s.length > n ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : s;
+const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .2 });
+const watch = root => root.querySelectorAll('video[data-auto]').forEach(v => io.observe(v));
+
+/* 1 · hero tabs switch the window */
+const HTABS = [
+  { name: 'Image', model: 'FLUX 3.1 Image', ex: D.image[2], img: true },
+  { name: 'Video', model: 'FLUX 3.1 Video', ex: D.video[1] },
+  { name: 'Language', model: 'FLUX 3.1 Video · Edit', ex: D.language },
+  { name: 'Action', model: 'FLUX 3 Action', action: true },
+];
+(() => {
+  const view = $('#win-view'), tabs = $('#htabs');
+  view.innerHTML = HTABS.map(t => {
+    if (t.action) return `<div class="pane"><video muted playsinline loop preload="none" src="${FILE}a40ac6d8959f847fa93be530cc8f2862775ae74c.mp4" poster="${SAN}b0dcc25d3346ebe9e07a88004cf83d4399c3a8ee-1280x800.jpg?w=1400&q=75&auto=format"></video>
+      <div class="ask"><div class="q">Pick the part from the tray and seat it in the fixture.</div><div class="ft"><span>FLUX 3 Action</span><span class="go">↑</span></div></div></div>`;
+    const ex = t.ex, files = ex.inputs.filter(x => x.k !== 'audio').slice(0, 6).map(x => `<div>${x.k === 'video' ? `<video muted playsinline preload="metadata" src="${x.src}#t=0.5"></video>` : `<img src="${sb(x.src, 120)}" alt="">`}</div>`).join('');
+    const media = t.img ? `<img src="${sb(ex.out, 1600)}" alt="${esc(ex.title)}">` : `<video muted playsinline loop preload="none" src="${ex.out}" poster="${ex.poster}"></video>`;
+    return `<div class="pane">${media}<div class="ask"><div class="q">${esc(short(ex.prompt))}</div><div class="files">${files}</div><div class="ft"><span>${t.model}</span><span class="go">↑</span></div></div></div>`;
+  }).join('');
+  tabs.innerHTML = HTABS.map((t, i) => `<button data-i="${i}">${t.name}</button>`).join('');
+  const panes = [...view.children]; let cur = 0, timer;
+  function go(i) {
+    cur = i;
+    panes.forEach((p, j) => { p.classList.toggle('on', j === i); const v = p.querySelector(':scope > video'); if (v) { if (j === i) { v.preload = 'auto'; v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); } });
+    tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
+    clearTimeout(timer); timer = setTimeout(() => go((cur + 1) % HTABS.length), 7000);
+  }
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  go(0);
+})();
+
+/* 2 · logos */
+const LOGOS = [['78ff3883d4f1ef0d069c016d09e16bd2e25ab41b-348x88.png','Adobe'],['c7bea2cf905f12d6a85b71207cca2f487aff4d08-412x88.png','Microsoft'],['194fa2161eccf10f5f5af629b219cef3df051cd7-1000x353.svg','Audi'],['d6495577dd400eb0b3c766313fbf3041579362c4-322x168.png','BMW Group'],['b37dca7ed4c5204f697f494eaadfb42310420872-558x88.png','Mistral AI'],['727d62b6cbeaa3dc118a4fd14ed13ca665c49cee-383x88.png','Picsart']];
+const logoSrc = f => SAN + f + (f.endsWith('.png') ? '?h=60' : '');
+$('#logos').innerHTML = [...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS].map(([f, a]) => `<div><img src="${logoSrc(f)}" alt="${a}"${a === 'BMW Group' ? ' class="tall"' : ''}></div>`).join('');
+
+/* 3 · trusted in production: real quotes and reported results only (bfl.ai/robotics, /industries, home) */
+const vid = (f, po) => `<video muted playsinline loop preload="none" src="${FILE}${f}.mp4"${po ? ` poster="${SAN}${po}?w=1200&q=75&auto=format"` : ''}></video>`;
+const STEPS = [
+  ['Audi', '<q>These robots solve complex soft-body manipulation work that would have been simply impossible with conventional robotics.</q><span class="by">Christoph Schneider, Audi Production Lab</span>', vid('0997bda5f29e6dae0c6c31a5bab7fc2f6ad92393', 'bd543533077cc5a399b99d7008f1e598509c66ed-1600x1000.jpg')],
+  ['BMW Group', '<q>Robotic foundation models help us to address totally new use cases in our manufacturing.</q><span class="by">Patrick Lanners, Innovation and AI Lead, BMW Group</span>', vid('49eb42f9ef542119ee747dcd999f480deef87e0b', '8be1028a6ec9ff910b897f7cf8c64001c209169f-1280x720.jpg')],
+  ['Martin Scorsese', '<q>Now, with this tool, I can share what I’m visualizing more clearly and efficiently to my creative team.</q><span class="by">Martin Scorsese, Advisor to Black Forest Labs</span>', vid('1f54a102a31fda3812db7b02bd5850cd84e2dace', '30099a24a8e2fa9df336c21cc28ba216fd61a295-2160x1350.jpg')],
+  ['Graswald AI', '<q>An industry milestone that will have a huge, transformative effect on how fashion brands think about AI at scale.</q><span class="by">Julius Harling, Founder and CEO, Graswald AI</span>', `<video muted playsinline loop preload="none" src="${D.video[1].out}" poster="${D.video[1].poster}"></video>`],
+  ['Luxury brand', '<span class="num">100×</span>Images per season at a world-leading luxury brand, from 1K to 100K+.', vid('05ca65f374015cde7036516378b5b877040e0994')],
+  ['US retailer', '<span class="num">52% <small>→</small> 98%</span>Asset pass rate at a large US retailer after customizing FLUX to their catalog.', `<img src="${sb('https://hjezlzicetbqrliviugj.supabase.co/storage/v1/render/image/public/bfl-images/alpha-channel/image2image-f31final/3efda951-0bf0-46e0-a514-b48f2dab6a94/3efda951-0bf0-46e0-a514-b48f2dab6a94.png', 1200)}" alt="">`],
+];
+(() => {
+  const vis = $('#step-vis'), list = $('#step-list'), desc = $('#step-desc');
+  vis.innerHTML = STEPS.map(s => s[2]).join('');
+  list.innerHTML = STEPS.map((s, i) => `<button data-i="${i}" aria-label="${s[0]}"><i></i></button>`).join('');
+  const items = [...vis.children], segs = [...list.children]; let cur = 0, t0 = 0, raf = 0, visible = false; const DUR = 7000;
+  function go(i) {
+    cur = i; t0 = performance.now();
+    items.forEach((x, j) => { x.classList.toggle('on', j === i); if (x.tagName === 'VIDEO') { if (j === i && visible) { x.preload = 'auto'; x.currentTime = 0; x.play().catch(() => {}); } else x.pause(); } });
+    segs.forEach((b, j) => { b.classList.toggle('on', j === i); b.firstChild.style.width = '0' });
+    desc.classList.add('out');
+    setTimeout(() => { desc.innerHTML = `<span class="who">${STEPS[i][0]}</span>${STEPS[i][1]}`; desc.classList.remove('out'); }, 180);
+  }
+  function tick(now) { const p = Math.min(1, (now - t0) / DUR); segs[cur].firstChild.style.width = (p * 100) + '%'; if (p >= 1) go((cur + 1) % STEPS.length); raf = requestAnimationFrame(tick); }
+  list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible) { go(cur); raf = requestAnimationFrame(tick); } else items.forEach(x => x.pause?.()); }, { threshold: .3 }).observe($('#stepper'));
+  go(0);
+})();
+
+/* 5 · create: cards scroll, the input panel stays */
+function wave(seed, n = 56) { let x = seed * 9301 + 49297, b = ''; for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; const h = 3 + (x / 233280) * 22 * (.45 + .55 * Math.sin(i / n * Math.PI)); b += `<rect x="${i * 4}" y="${14 - h / 2}" width="2" height="${h}" rx="1"/>`; } return `<svg viewBox="0 0 ${n * 4} 28" preserveAspectRatio="none">${b}</svg>`; }
+const kindsOf = ex => { const c = {}; ex.inputs.forEach(i => c[i.k] = (c[i.k] || 0) + 1); return Object.entries(c).map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', '); };
+const res = ar => ar >= 1 ? `1280 × ${Math.round(1280 / ar / 2) * 2}` : `${Math.round(1280 * ar / 2) * 2} × 1280`;
+const fit = (ar, w, h) => w / h > ar ? { w: h * ar, h } : { w, h: w / ar };
+function tile(i, n) {
+  if (i.k === 'audio') return `<div class="tile audio"><div class="im">${wave(n + 3)}</div><small>${esc(i.label)}</small></div>`;
+  const m = i.k === 'video' ? `<video muted playsinline loop preload="metadata" data-auto src="${i.src}"></video>` : `<img src="${sb(i.src, 480)}" alt="" loading="lazy">`;
+  return `<div class="tile" style="--ar:${i.ar || 1}"><div class="im">${m}</div><small>${esc(i.label)}</small></div>`;
+}
+const thumb = i => i.k === 'audio' ? `<div class="t au"><svg><use href="#wave"/></svg></div>` : `<div class="t">${i.k === 'video' ? `<video muted playsinline preload="metadata" src="${i.src}#t=0.5"></video>` : `<img src="${sb(i.src, 120)}" alt="" loading="lazy">`}</div>`;
+function stage(ex, video) {
+  return `<div class="stage"><div class="out"><div class="frame" data-ar="${ex.ar}"><div class="media">${video ? `<video muted playsinline loop preload="metadata" data-auto src="${ex.out}" poster="${ex.poster}"></video>` : `<img src="${sb(ex.out, 1400)}" alt="${esc(ex.title)}">`}</div><small><span>Output</span><span>${res(ex.ar)}</span></small></div></div></div>`;
+}
+const vEx = D.video[0], iEx = D.image[0], eEx = D.hero[1], mEx = D.hero[0];
+const CARDS = [
+  { title: 'Direct a shot from references', text: 'Images, clips and sound in. One directed shot out, with every reference kept.', model: 'FLUX 3.1 Video', ex: vEx, body: stage(vEx, true) },
+  { title: 'Compose with up to six references', text: 'Bring the objects, rooms and styles. FLUX 3.1 Image puts them together as one photograph.', model: 'FLUX 3.1 Image', ex: iEx, body: stage(iEx, false) },
+  { title: 'Edit a clip, keep the motion', text: 'Swap people, products or worlds inside footage you already have. Timing and camera stay.', model: 'FLUX 3.1 Video', ex: eEx, body: stage(eEx, true) },
+  { title: 'Cut to music', text: 'Four references and a track become five shots, cut on the beat, in one generation.', model: 'FLUX 3.1 Video', ex: mEx, body: stage(mEx, true) },
+];
+$('#cards').innerHTML = CARDS.map((c, i) => `<div class="fcard" data-i="${i}">${c.body}<div class="cap"><div><h3>${c.title}</h3><p>${c.text}</p></div><a class="link" href="${c.api ? 'https://docs.bfl.ai' : 'https://dashboard.bfl.ai'}">${c.api ? 'Read the docs' : 'Open in Studio'} →</a></div></div>`).join('');
+watch($('#cards'));
+const follow = m => `<div class="follow"><div class="ph">Add follow up…</div><div class="ft"><span>${m}</span><span class="go">↑</span></div></div>`;
+function sidePanel(c) {
+  const ex = c.ex;
+  if (c.api) return `<div class="bubble"><div class="txt">POST /v1/flux-3.1-video</div></div><div class="thinking">Polling…</div>
+    <div class="changes"><div class="h">Response<span>200</span></div><div class="r">status<b>Ready</b></div><div class="r">model<b>flux-3.1-video</b></div></div>
+    <div class="result"><video muted playsinline loop preload="metadata" data-auto src="${ex.out}" poster="${ex.poster}"></video></div>${follow(c.model)}`;
+  return `<div class="bubble"><div class="thumbs">${ex.inputs.map(thumb).join('')}</div><div class="txt">${refs(ex.prompt)}</div></div>
+    <div class="thinking">Generating…</div>${follow(c.model)}`;
+}
+const DEV = {
+  curl: `curl https://api.bfl.ai/v1/flux-3.1-video \\
+  -H <span class="s">"x-key: $BFL_API_KEY"</span> \\
+  -d <span class="s">'{
+    "prompt": "The woman from image 1 walks the aurora shore from image 2. Slow tracking shot.",
+    "references": [
+      { "type": "image", "url": "https://…/woman.jpg" },
+      { "type": "image", "url": "https://…/aurora_shore.jpg" }
+    ]
+  }'</span>
+
+<span class="c"># → { "id": "…", "polling_url": "…" }</span>`,
+  py: `<span class="k">import</span> requests, time
+
+task = requests.post(
+    <span class="s">"https://api.bfl.ai/v1/flux-3.1-video"</span>,
+    headers={<span class="s">"x-key"</span>: API_KEY},
+    json={
+        <span class="s">"prompt"</span>: <span class="s">"The woman from image 1 walks the aurora shore from image 2."</span>,
+        <span class="s">"references"</span>: [
+            {<span class="s">"type"</span>: <span class="s">"image"</span>, <span class="s">"url"</span>: woman_url},
+            {<span class="s">"type"</span>: <span class="s">"image"</span>, <span class="s">"url"</span>: shore_url},
+        ],
+    },
+).json()
+
+<span class="k">while</span> (r := requests.get(task[<span class="s">"polling_url"</span>], headers={<span class="s">"x-key"</span>: API_KEY}).json())[<span class="s">"status"</span>] != <span class="s">"Ready"</span>:
+    time.sleep(<span class="s">5</span>)
+video_url = r[<span class="s">"result"</span>][<span class="s">"sample"</span>]`,
+};
+$('#devcode').innerHTML = DEV.curl;
+$('#devtabs').addEventListener('click', e => { const t = e.target.closest('span'); if (!t) return; $('#devtabs').querySelectorAll('span').forEach(x => x.classList.toggle('on', x === t)); $('#devcode').innerHTML = DEV[t.dataset.l]; });
+let active = -1;
+function activate(i) {
+  if (i === active) return; active = i;
+  const inner = $('#side-inner'); inner.classList.add('out');
+  setTimeout(() => { inner.innerHTML = sidePanel(CARDS[i]); watch(inner); inner.classList.remove('out'); }, 200);
+}
+const cardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) activate(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
+document.querySelectorAll('.fcard[data-i]').forEach(f => cardIO.observe(f));
+activate(0);
+function sizeStages() {
+  document.querySelectorAll('#cards .stage').forEach(st => {
+    const out = $('.out', st), fr = $('.frame', out); if (!fr) return;
+    const r = out.getBoundingClientRect(), s = fit(+fr.dataset.ar, r.width, r.height);
+    fr.style.width = s.w + 'px'; $('.media', fr).style.height = s.h + 'px';
+  });
+}
+sizeStages(); addEventListener('load', sizeStages); addEventListener('resize', sizeStages);
+
+watch(document);
+</script>
+</body>
+</html>

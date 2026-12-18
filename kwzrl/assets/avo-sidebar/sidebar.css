@@ -1,0 +1,56 @@
+:host { --ground: #ffffff; --ink: #0e0e10; --strong: #0e0f11e6; --muted: #0e0f1199; --scroll: #0e0f112b; --hover: #0e0f110f; --edge: #0e0f110b; --bar: #0e0f1106; --heading: #0e0f1109; --content: #f1f1f0; display: block; position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font: 400 12.5px/1.5 AvoGeist, sans-serif; text-align: left; color-scheme: light; -webkit-user-select: auto; user-select: auto; }
+* { box-sizing: border-box; }
+button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button { border: 0; cursor: pointer; }
+a { text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+.sidebar { position: relative; z-index: 1; width: 232px; height: 100%; display: flex; flex-direction: column; padding: 20px 16px 16px; background: var(--ground); }
+.header { height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.logo { margin-left: 4px; padding: 0; background: none; font: 300 22px/1 AvoNohemi, sans-serif; letter-spacing: -.55px; color: var(--strong); }
+.sound { display: grid; grid-template-columns: repeat(3, 2px); gap: 2px; padding: 8px; margin-right: -4px; background: none; }
+.sound i { width: 2px; height: 2px; border-radius: 50%; background: currentColor; opacity: .35; }
+.sound[aria-pressed=true] i { animation: pulse 900ms ease-in-out infinite alternate; }
+.sound i:nth-child(3n+2) { animation-delay: -400ms; }
+.sound i:nth-child(3n+3) { animation-delay: -700ms; }
+@keyframes pulse { to { opacity: 1; } }
+nav { position: relative; margin-top: 28px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+.group { margin-left: 4px; }
+.group + .group { margin-top: 12px; }
+.row { display: flex; position: relative; align-items: center; width: 100%; padding: 4px 8px; min-height: 26.75px; border-radius: 6px; gap: 6px; background: none; color: var(--muted); text-align: left; transition: color 200ms, transform 150ms; }
+.row:hover, .row:focus-visible { color: var(--strong); }
+.row:active { transform: scale(.97); }
+.row[aria-current=page] { color: var(--ink); }
+.mark { width: 14px; height: 14px; flex-shrink: 0; position: relative; }
+.mark svg { position: absolute; inset: 0; transition: opacity 250ms 120ms; }
+.mark svg + svg { opacity: 0; }
+.row[aria-current=page] .mark svg:first-child { opacity: 0; }
+.row[aria-current=page] .mark svg + svg { opacity: 1; }
+.children { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 280ms cubic-bezier(.32,.72,.28,1), opacity 280ms; }
+.group.open .children { grid-template-rows: 1fr; opacity: 1; }
+.children-inner { overflow: hidden; min-height: 0; }
+.children-rows { padding-top: 2px; margin-left: 20px; display: grid; gap: 2px; }
+.hover { position: absolute; pointer-events: none; background: var(--hover); border-radius: 6px; opacity: 0; transition: top 300ms ease-out, left 300ms ease-out, width 300ms ease-out, opacity 150ms; }
+/* The one coloured thing in a port that is otherwise all ink: the stripe
+   that slides to the row you are on. It is already the only element here
+   whose whole job is to say "this one", so it is the honest place to spend
+   the accent — the label beside it still goes to full ink, and the row is
+   still marked twice. */
+.stripe { position: absolute; pointer-events: none; width: 2px; border-radius: 2px; background: var(--accent); opacity: 0; transition: top 240ms ease-out, left 240ms ease-out, opacity 180ms; }
+.profile { margin-top: 12px; flex-shrink: 0; }
+.profile:disabled { cursor: default; color: var(--muted); transform: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .row { min-height: 36px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* Quiet, clipped content cues keep the navigation in focus. */
+.content-preview { position: absolute; left: 240px; top: 8px; bottom: 8px; width: 720px; overflow: hidden; border-radius: 12px; background: var(--content); box-shadow: inset 1px 1px var(--edge); pointer-events: none; }
+.content-preview-inner { padding: 42px 32px; }
+.content-bar { width: 520px; height: 7px; border-radius: 3px; background: var(--bar); }
+.content-bar--short { width: 64px; height: 5px; margin-bottom: 36px; }
+.content-bar--heading { width: 360px; height: 13px; margin-bottom: 12px; background: var(--heading); }
+.content-bar--heading-end { width: 260px; height: 13px; background: var(--heading); }
+.content-lines { display: grid; gap: 13px; margin-top: 44px; }
+.content-bar--line-end { width: 320px; }
+
+:host(.dark) { --ground: #121214; --ink: #faf7f2; --strong: #faf7f2e6; --muted: #faf7f299; --scroll: #faf7f22b; --hover: #faf7f20f; --edge: #faf7f20b; --bar: #ffffff06; --heading: #ffffff09; --content: #0b0b0c; color-scheme: dark; }
+.header-actions { display: flex; align-items: center; gap: 4px; }

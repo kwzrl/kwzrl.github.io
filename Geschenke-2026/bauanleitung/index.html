@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Macropad · Bauanleitung</title>
+  <link rel="icon" type="image/svg+xml" href="zeichen.svg">
+  <link rel="stylesheet" href="stil.css">
+  <script defer src="teile.js"></script>
+  <script defer src="schritte.js"></script>
+  <script defer src="anleitung.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#schritt-1" aria-label="Macropad · Zum Anfang">
+      <img src="zeichen.svg" width="48" height="28" alt="">
+      <strong>Macropad</strong><span>Bauanleitung</span>
+    </a>
+    <div class="tools">
+      <div class="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle id="progress" cx="12" cy="12" r="9" pathLength="13"/></svg>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <button id="menu" aria-haspopup="dialog" aria-label="Alle Schritte">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></svg><span>Alle Schritte</span>
+      </button>
+    </div>
+  </header>
+  <main aria-label="Bauanleitung" tabindex="-1">
+    <noscript>Bitte aktiviere JavaScript in deinem Browser, um die Anleitung zu öffnen.</noscript>
+  </main>
+  <footer>
+    <nav id="timeline" aria-label="Schritte"></nav>
+    <div class="controls">
+      <button id="done" aria-pressed="false" aria-label="Schritt erledigt">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+        Schritt erledigt
+      </button>
+      <div class="nav">
+        <span id="position" aria-live="polite"></span>
+        <button id="prev" aria-label="Zurück" title="Zurück (←)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <button id="next" aria-label="Weiter" title="Weiter (→)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="modal-heading">
+    <div class="dialog-body"></div>
+    <button class="close" aria-label="Schließen" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg>
+    </button>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

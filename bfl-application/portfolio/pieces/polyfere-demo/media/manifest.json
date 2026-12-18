@@ -1,0 +1,14 @@
+{
+  "source": "../../../../../polyfere-website/dist/video/launch-16x9.mp4",
+  "bytes": 25693998,
+  "sha256": "0b6663873f307febbe54e7ca35e585d9c0bcec1c9ee6f264fad9e4aead654749",
+  "parts": [
+    "launch-0.bin",
+    "launch-1.bin",
+    "launch-2.bin",
+    "launch-3.bin",
+    "launch-4.bin",
+    "launch-5.bin",
+    "launch-6.bin"
+  ]
+}

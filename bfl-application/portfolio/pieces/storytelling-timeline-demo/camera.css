@@ -1,0 +1,11 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+#screen{position:absolute;left:50%;top:50%;width:1440px;height:900px;overflow:hidden;isolation:isolate;transform:translate(-50%,-50%) scale(var(--fit,1));background:#000;pointer-events:none}
+#page{position:absolute;left:0;top:0;width:1440px;height:1000px;border:0;background:#000;transform-origin:0 0;will-change:transform;opacity:0;pointer-events:none}
+#screen.ready #page{opacity:1}
+#lens{position:absolute;inset:0;z-index:3;--axis:174deg;--focus:53%;--optics:1;pointer-events:none;opacity:var(--optics)}
+#lens::before,#lens::after,.vignette{content:"";position:absolute;inset:-22px}
+#lens::before{backdrop-filter:blur(2.2px);mask-image:linear-gradient(var(--axis),#000 2%,transparent calc(var(--focus) - 25%),transparent calc(var(--focus) + 24%),#000 97%)}
+#lens::after{backdrop-filter:blur(6px);mask-image:linear-gradient(var(--axis),#000,transparent calc(var(--focus) - 38%),transparent calc(var(--focus) + 37%),#000)}
+.vignette{background:radial-gradient(ellipse 81% 83% at 50% 49%,transparent 40%,#0002 76%,#000a)}
+.shutter{position:absolute;inset:0;z-index:5;background:#000;opacity:0}

@@ -1,0 +1,91 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #141519;
+  background: #f3f4f6;
+  font: 400 48px/1.065 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  letter-spacing: -.045em;
+  -webkit-font-smoothing: antialiased;
+}
+
+#screen {
+  position: absolute;
+  width: 1440px;
+  height: 900px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 78% at 39% 37%, #fff 10%, #f6f7fa77 61%, transparent 100%),
+    linear-gradient(148deg, #d5dbe3, #fcfcfd 52%, #b4bcc9);
+}
+#story { border: 0; position: absolute; inset: 0; width: 100%; height: 100% }
+/* Same crop as the first camera key while the studio loads. */
+#first {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.025);
+  filter: brightness(1.115) contrast(1.133);
+}
+#screen.ready #first { display: none }
+#screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 73%, transparent 57%, #0c193013 100%);
+}
+
+/* Diffuse just the portions outside the focal plane. Studio illumination
+   is behind the image so the highlights and shadow detail stay intact. */
+#lens { position: absolute; inset: 0; pointer-events: none }
+#lens::before, #lens::after { content: ''; position: absolute; inset: -18px }
+#lens::before {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(var(--axis), #000 calc(var(--point) - var(--band) - 18%),
+    transparent calc(var(--point) - var(--band)), transparent calc(var(--point) + var(--band)),
+    #000 calc(var(--point) + var(--band) + 18%));
+}
+#lens::after {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(var(--axis), #000 calc(var(--point) - var(--band) - 35%),
+    transparent calc(var(--point) - var(--band) - 13%), transparent calc(var(--point) + var(--band) + 13%),
+    #000 calc(var(--point) + var(--band) + 35%));
+}
+#caption, #screen h1 {
+  position: absolute;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+  text-wrap: balance;
+}
+#caption {
+  font-size: 44px;
+  transform: translateY(-50%);
+}
+#caption small {
+  display: block;
+  margin-top: 13px;
+  font-size: 27px;
+  color: #55595f;
+  letter-spacing: -.022em;
+}
+#screen h1 {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 80px;
+  letter-spacing: -.053em;
+  opacity: 0;
+}
+#screen h1 span { display: inline-block; white-space: pre; padding-block: .1em }

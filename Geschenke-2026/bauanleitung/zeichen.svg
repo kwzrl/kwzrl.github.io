@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 28" fill="none" stroke="#18181a" stroke-width="1.5" stroke-linejoin="round">
+ <defs>
+   <g id="key">
+     <path d="M2 5 9 2l9 3.6.7 6.4-7.5 3.6L1 11.5Z" fill="white"/>
+     <path d="m2 5 9.2 3.8L18 5.6M11.2 8.8v6.8"/>
+   </g>
+ </defs>
+ <use href="#key" x="31.5" y=".3"/><use href="#key" x="21" y="4.3"/><use href="#key" x="10.5" y="8.3"/>
+ <path d="m2 17.3 7-3 9 3.6.7 6.4-7.5 3.1L1 23.8Z" stroke="#184bf4" fill="#184bf4" transform="translate(0 -.5)"/>
+ <path d="m2.8 17.2 8.4 3.5 6-2.8m-6 2.8v5.5" stroke="white" stroke-width="1.2"/>
+</svg>

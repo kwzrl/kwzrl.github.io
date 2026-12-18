@@ -1,0 +1,319 @@
+* { box-sizing: border-box; }
+
+body { margin: 0; background: #33312f; }
+main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(ellipse at 18% -15%, #c3b9a6 0%, #8e887e 34%, transparent 66%),
+    linear-gradient(128deg, #79756f 0%, #504d49 50%, #303033 100%);
+}
+
+/* Fine grain on the desk keeps the highlights continuous with the render. */
+main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E");
+  opacity: .13;
+}
+
+/* The original product plates have eight pixels per millimetre. Keep that
+   coordinate system through the whole stack and fit it to the iframe once. */
+#mount {
+  position: absolute;
+  width: 1600px;
+  height: 1000px;
+  left: 50%;
+  top: 50%;
+  margin: -500px 0 0 -800px;
+}
+
+#device {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+#shadow, .underside, .face, .lighting {
+  position: absolute;
+  inset: 76px 144px;
+  border-radius: 80px;
+  pointer-events: none;
+}
+
+#shadow {
+  background: #161411;
+  box-shadow:
+    0 8px 11px 3px #100f0ecc,
+    9px 23px 26px 4px #0e0d0b96,
+    49px 55px 79px 13px #0e0e10a6;
+  will-change: transform;
+}
+
+.underside {
+  background: linear-gradient(110deg, #bdb7a8, #807b71 10%, #605d56 38%, #373837);
+  transform: translate3d(1px, 11px, -22px);
+  box-shadow: inset 0 -3px 4px #201d19a8, 0 2px 2px #191919;
+}
+
+.face {
+  background: url(rest.jpg) -144px -76px;
+  box-shadow: 0 3px 3px #1e1b178c;
+}
+
+/* In the portfolio the parent surface shows through the entire iframe. */
+html.embed, .embed body, .embed main { background: transparent; }
+.embed main::before { content: none; }
+.embed #device, .embed #shadow { transform: scale(0); } /* Until the first fit. */
+
+/* Cut two pixels inside the photographed edge, keeping all the controls
+   registered to the original plate. Key 8 carries its own lower-right edge. */
+.embed .face, .embed .lighting, .embed .underside {
+  inset: 78px 146px;
+  border-radius: 78px;
+}
+.embed .face {
+  background-position: -146px -78px;
+  box-shadow: 0 2px 3px rgb(52 47 39 / 32%);
+}
+.embed .key:last-child .cast {
+  width: 162px;
+  height: 250px;
+  border-bottom-right-radius: 78px;
+}
+
+/* Close contact follows the tilted shell. The broader shadows stay on
+   the desk, offset away from the light at the top left of the render. */
+.embed .underside {
+  background: linear-gradient(110deg, #d6d2c8, #aaa69b 10%, #868279 72%, #66645f);
+  box-shadow:
+    inset 0 -2px 4px rgb(41 37 31 / 34%),
+    0 3px 5px -1px rgb(42 37 30 / 36%),
+    2px 10px 15px -5px rgb(37 34 29 / 24%);
+}
+.embed #shadow {
+  /* Keep the hollow centre of each outer shadow inside the tilted body. */
+  inset: 116px 184px;
+  border-radius: 40px;
+  background: transparent;
+  box-shadow:
+    9px 13px 28px 32px rgb(48 43 34 / 20%),
+    31px 37px 60px 22px rgb(43 39 34 / 20%),
+    49px 46px 86px 12px rgb(36 34 29 / 13%);
+}
+
+.lighting { overflow: hidden; }
+#reflection, #tint {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+#reflection {
+  width: 1480px;
+  height: 1280px;
+  left: -84px;
+  top: -216px;
+  background:
+    radial-gradient(ellipse 29% 42% at 50% 50%, #fffef9b0, #fffcf242 56%, transparent),
+    linear-gradient(115deg, transparent 30%, #fff8df55 49%, transparent 59%);
+  opacity: .11;
+}
+
+#tint {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 78% 39%, #ff73314d, #ff90362e 34%, transparent 70%),
+    linear-gradient(18deg, #ffb45224, transparent 55%);
+  opacity: .1;
+}
+
+/* The two interleaved rows have the same 2.65 mm pitch as the metal grille. */
+#speaker {
+  position: absolute;
+  width: 376px;
+  height: 376px;
+  left: 228px;
+  top: 152px;
+  background: url(rest.jpg) -228px -152px;
+  border-radius: 50%;
+  mask-image: radial-gradient(circle closest-side, #000 97%, transparent 100%);
+  pointer-events: none;
+}
+
+#driver {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, #ffcca3, #f56930 5.7px, transparent 7.4px),
+    radial-gradient(circle, #ffcca3, #f56930 5.7px, transparent 7.4px);
+  background-size: 21.2px 36.72px;
+  background-position: center, calc(50% + 10.6px) calc(50% + 18.36px);
+  mask-image: radial-gradient(circle closest-side, #000 12%, #000a 58%, transparent 94%);
+  opacity: 0;
+}
+
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+button:focus-visible, .dial:focus-visible {
+  outline: 4px solid #b53b0e;
+  outline-offset: 7px;
+}
+
+/* Recessed transport with a short, sprung travel below its bezel. */
+#play {
+  position: absolute;
+  left: 179px;
+  top: 111px;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  background: #1d1b19;
+  box-shadow: inset 0 4px 8px #111, 0 2px 2px #ffffffe0, 0 -2px 2px #57504680;
+}
+
+#play span {
+  position: absolute;
+  inset: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #504e49, #31302e 44%, #242423);
+  color: #f5f0e2;
+  box-shadow:
+    inset 2px 3px 3px #ffffff42, inset -2px -3px 2px #10100ed4,
+    2px 4px 5px #100e0cd1, 10px 12px 12px #231f1c52;
+}
+#play svg { width: 40px; fill: currentColor; }
+#play rect, #play[aria-pressed=true] path { display: none; }
+#play[aria-pressed=true] rect { display: block; }
+#play[aria-pressed=true] svg {
+  color: #ffb354;
+  filter: drop-shadow(0 0 6px #ff5b00);
+}
+#play:hover span { color: white; }
+
+/* Each face stays under the same light. The milled lip and the recessed
+   index rotate together, separately from the highlight on the metal. */
+#decay { --x: 752px; --y: 260px; }
+#space { --x: 752px; --y: 508px; }
+#wheel { --x: 1152px; --y: 364px; --r: 192px; --ribs: 112; }
+
+.dial {
+  --r: 80px;
+  --ribs: 76;
+  position: absolute;
+  left: calc(var(--x) - var(--r));
+  top: calc(var(--y) - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  border-radius: 50%;
+  background: url(rest.jpg) calc(var(--r) - var(--x)) calc(var(--r) - var(--y));
+  box-shadow: 1px 3px 4px #0f0d0bbb;
+  cursor: grab;
+  touch-action: none;
+}
+.dial.dragging { cursor: grabbing; }
+.rotor, .glint, .rotor::before, .dial svg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.rotor { will-change: transform; }
+.rotor::before {
+  content: "";
+  --rib: calc(1turn / var(--ribs));
+  background: repeating-conic-gradient(#2816085c 0deg, #ffffff35 calc(var(--rib) * .54), #2816085c var(--rib));
+  mask-image: radial-gradient(circle closest-side, transparent 95.5%, #000 99.3%, transparent);
+}
+.dial svg { width: 100%; height: 100%; }
+.glint {
+  background: conic-gradient(transparent 8%, #fffdf6aa 20%, transparent 28%, transparent 60%, #fffdf6b3 70%, transparent 79%);
+  opacity: .15;
+}
+#wheel .glint {
+  background: radial-gradient(ellipse 60% 48% at 38% 13%, #ffd1aaca, transparent 86%);
+}
+
+/* Each 148px column in keys.png contains the lit lens, depressed key,
+   displaced cast shadow and dim scanning lens, in that order. */
+#keys { position: absolute; left: 208px; top: 672px; display: flex; }
+.key {
+  position: relative;
+  width: 148px;
+  height: 200px;
+  border-radius: 18px;
+}
+.key > span, .cap::after, .lamp::after {
+  position: absolute;
+  pointer-events: none;
+}
+.key::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 16px;
+  background: #121210;
+}
+.cap {
+  inset: 5px;
+  border-radius: 16px;
+  background: url(rest.jpg) calc(var(--tile) - 213px) -677px;
+  transform-origin: 50% 70%;
+}
+.cap::after, .cast, .lamp, .scan {
+  content: "";
+  background-image: url(keys.png);
+  background-position: var(--tile) 0;
+  opacity: 0;
+}
+.cap::after {
+  inset: 0;
+  border-radius: inherit;
+  background-position: calc(var(--tile) - 5px) -61px;
+  opacity: var(--press, 0);
+}
+.cast {
+  left: 48px;
+  top: 200px;
+  width: 148px;
+  height: 48px;
+  background-position-y: -256px;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+/* The last key also throws a shadow to the right of the keybed. */
+.key:last-child .cast {
+  top: 0;
+  width: 164px;
+  height: 252px;
+  border-bottom-right-radius: 80px;
+  background-position: -1184px 0;
+  clip-path: polygon(100px 0, 100% 0, 100% 100%, 0 100%, 0 200px, 100px 200px);
+  mask-image: linear-gradient(90deg, transparent, black 12%);
+}
+.lamp, .scan {
+  left: 0;
+  top: -56px;
+  width: 148px;
+  height: 56px;
+}
+.scan { background-position-y: -304px; }
+.lamp::after {
+  content: "";
+  inset: -10px 20px -18px;
+  background: radial-gradient(circle, #ffb34755 8%, #ff6a0029 24%, transparent 66%);
+}
+.key:focus-visible { outline-offset: -6px; }

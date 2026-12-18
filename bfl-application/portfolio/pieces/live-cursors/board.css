@@ -1,0 +1,218 @@
+* { box-sizing: border-box; }
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  color: #242426;
+  background: #fafaf9;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { margin: 0; }
+
+main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image: radial-gradient(circle closest-side, rgb(45 46 50 / 10%) 7.8%, transparent 10%);
+  background-size: 36px 36px;
+  background-position: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main.tracking { cursor: none; }
+}
+
+/* The board and the pointer positions share a 1440 by 900 coordinate system. */
+#board {
+  position: absolute;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.definitions { position: absolute; }
+
+.mara  { --ink: #ff6a5f; --text: #290f0b; }
+.jonas { --ink: #46c2a0; --text: #07261c; }
+.noor  { --ink: #9c8cfb; --text: #1b123b; }
+#you   { --ink: #1c1c1e; --text: white; z-index: 3; opacity: 0; }
+
+.presence {
+  position: absolute;
+  top: 46px;
+  right: 52px;
+  display: flex;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 8%));
+}
+
+.presence span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 4px solid white;
+  border-radius: 50%;
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 4%);
+}
+
+.presence span + span { margin-left: -16px; }
+
+h1 {
+  position: absolute;
+  left: 177px;
+  top: 147px;
+  margin: 0;
+  font-size: 54px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.12;
+}
+
+.frame {
+  position: absolute;
+  will-change: transform;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 4%),
+    0 1px 3px rgb(30 28 24 / 8%),
+    0 5px 10px -3px rgb(30 28 24 / 7%),
+    0 18px 34px -12px rgb(30 28 24 / 13%);
+}
+
+#warm {
+  left: 173px;
+  top: 285px;
+  width: 556px;
+  height: 378px;
+  rotate: -3deg;
+  background:
+    linear-gradient(28deg, rgb(139 124 108 / 28%), transparent 58%),
+    linear-gradient(126deg, #d6cec3 2%, #f5f2ed 36%, #e8e2d9 48%, #b8afa3 74%, #cbc4b9);
+}
+
+#cool {
+  left: 836px;
+  top: 169px;
+  width: 375px;
+  height: 479px;
+  rotate: 4.5deg;
+  background:
+    linear-gradient(152deg, #b2b9c1, transparent 45%),
+    linear-gradient(35deg, #a5acb4 4%, #d2d7dc 36%, #eef0f1 54%, #cbd1d7 78%, #b8bfc7);
+}
+
+.selection {
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--ink);
+  opacity: 0;
+}
+
+.selection i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.selection i:nth-child(odd) { left: -10.5px; }
+.selection i:nth-child(even) { right: -10.5px; }
+.selection i:nth-child(-n+2) { top: -10.5px; }
+.selection i:nth-child(n+3) { bottom: -10.5px; }
+
+.note {
+  position: absolute;
+  left: 684px;
+  top: 526px;
+  width: 266px;
+  height: 253px;
+  padding: 31px 28px;
+  border-radius: 6px 6px 10px 6px;
+  rotate: -5deg;
+  color: #423916;
+  background: linear-gradient(159deg, #fff4ad, #ffed90 74%, #ffef9e);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 54%),
+    0 1px 2px rgb(88 72 16 / 13%),
+    0 4px 8px rgb(59 39 5 / 8%),
+    0 15px 23px -8px rgb(59 41 13 / 16%);
+  font-size: 41px;
+  font-weight: 500;
+  line-height: 46px;
+  letter-spacing: -.017em;
+}
+
+/* The next drafts occupy the same space. Typing reveals one glyph at a time. */
+#copy { position: relative; }
+.draft { position: absolute; inset: 0 0 auto; isolation: isolate; white-space: pre; }
+.draft div { position: relative; width: fit-content; }
+.draft div::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  z-index: -1;
+  background: rgb(156 140 251 / 38%);
+  opacity: 0;
+}
+.draft.selected div::before { opacity: 1; }
+
+#caret {
+  position: absolute;
+  top: 33px;
+  left: 28px;
+  width: 4px;
+  height: 44px;
+  border-radius: 3px;
+  background: var(--ink);
+  opacity: 0;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  will-change: transform;
+}
+
+.cursor svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  transform-origin: 0 0;
+  fill: var(--ink);
+  stroke: none; filter: drop-shadow(0 1px 2px #00000040);
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 2px 2px rgb(15 15 18 / 22%)) drop-shadow(0 4px 6px rgb(15 15 18 / 10%));
+}
+
+.cursor span {
+  position: absolute;
+  left: 32px;
+  top: 43px;
+  padding: 10px 21px 11px;
+  border-radius: 999px;
+  font-size: 28px;
+  font-weight: 570;
+  line-height: 32px;
+  letter-spacing: -.005em;
+  color: var(--text);
+  background: var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 19%),
+    0 1px 2px rgb(0 0 0 / 7%),
+    0 5px 12px -3px rgb(0 0 0 / 16%);
+  will-change: opacity;
+}

@@ -1,0 +1,65 @@
+/* Round 1 measure, type and spacing; the shared site owns its font and greys. */
+.home-v2 { overflow-x: clip; }
+.home-v2::before, .home-v2::after { content: none; }
+.home-page {
+    width: min(540px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 120px 0 128px;
+    position: relative;
+    z-index: 1;
+}
+.home-header { margin: 0 0 88px; }
+.signature-anchor { width: 150px; height: 167px; margin-bottom: 24px; color: var(--ink-bright); }
+.signature-fallback { display: block; position: relative; top: 20%; width: 80%; height: 80%; }
+[data-home-canvas] .signature-fallback, .home-opening .signature-fallback { visibility: hidden; }
+.home-signature-canvas { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
+.home-title-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.home-name { margin: 0; font-size: 18px; line-height: 26px; font-weight: 550; letter-spacing: -.025em; color: var(--ink-bright); }
+.home-name span { display: inline-block; }
+.home-page p { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 430; letter-spacing: -.015em; }
+.home-page .home-intro { font-size: 24px; line-height: 1.28; font-weight: 450; letter-spacing: -.035em; color: var(--ink-bright); text-wrap: pretty; }
+.home-intro a { color: inherit; text-decoration-line: underline; text-decoration-color: color-mix(in srgb, var(--ink-bright) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.home-intro a:hover { text-decoration-color: var(--accent); }
+.home-section { margin-top: 104px; }
+.home-section h2 { margin: 0 0 24px; color: var(--ink-quiet); font-size: 14px; line-height: 22px; font-weight: 450; letter-spacing: -.012em; }
+.home-company { display: block; color: var(--ink-bright); text-decoration: none; }
+.company-tile { display: grid; place-items: center; height: 212px; border-radius: 7px; background: color-mix(in srgb, var(--ink-bright) 3.1%, var(--page)); transition: background .3s; }
+.company-mark { display: block; width: 130px; height: auto; }
+.home-company:hover .company-tile { background: color-mix(in srgb, var(--ink-bright) 5%, var(--page)); }
+.home-page .company-caption { display: flex; align-items: baseline; gap: 7px; margin-top: 14px; font-size: 14px; line-height: 22px; letter-spacing: -.015em; }
+.company-caption span + span { color: var(--ink-quiet); }
+
+.home-projects { list-style: none; margin: -4px 0 0; }
+.home-projects a { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 10px 0; color: var(--ink-bright); font-size: 16px; font-weight: 450; letter-spacing: -.018em; line-height: 24px; text-decoration: none; }
+.home-projects time { flex: none; font-size: 14px; font-weight: 400; color: var(--ink-quiet); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.home-projects a:hover > span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.home-page .github { margin: 0; }
+.home-page .github--inline .github__graph { margin-top: 0 !important; background: none; border-radius: 0; }
+.home-page .github--inline .github__total { margin-top: 12px !important; }
+.home-opening .home-heading { opacity: var(--home-heading, 0); }
+.home-opening .home-after { opacity: var(--home-copy, 0); }
+.home-v2 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 2px; }
+/* Work’s wide preference capsule stays fixed at the bottom left. */
+.home-v2 .palette { top: auto; right: auto; bottom: calc(100% + 14px); left: -62px; transform-origin: 62px bottom; }
+@media (max-width: 760px) {
+    .home-page { padding-top: 144px; padding-bottom: 96px; }
+    .home-header { margin-bottom: 72px; }
+    .home-page .home-intro { font-size: 22px; line-height: 1.32; letter-spacing: -.03em; }
+    .home-section { margin-top: 80px; }
+    .company-tile { height: 192px; }
+    .home-section h2 { margin-bottom: 20px; }
+    .home-v2 .tabs { left: 16px; }
+}
+@media (max-width: 380px) {
+    .home-v2 .tabs { left: 12px; gap: 0; }
+    .home-v2 .tabs a { padding-inline: .45em; font-size: 13.5px; }
+    .home-page { width: calc(100% - 40px); }
+    .home-name { font-size: 17px; }
+    .home-title-row { gap: 10px; }
+    .home-projects a { gap: 16px; }
+    .home-page .company-caption { flex-wrap: wrap; gap: 0 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-opening .home-heading, .home-opening .home-after { opacity: 1; }
+    .home-company *, .home-intro a { transition: none; }
+}

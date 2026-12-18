@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "alt": "Yapcam app icon",
+  "static": {
+    "64": "yapcam-icon-64.png",
+    "256": "yapcam-icon-256.png",
+    "512": "yapcam-icon-512.png",
+    "1024": "yapcam-icon-1024.png"
+  },
+  "interactive": "yapcam-icon.js"
+}

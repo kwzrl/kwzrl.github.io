@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How we tell stories</title>
+<style>
+:root{color-scheme:dark;--dim:#8d8c88;--ink:#f1eee8}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+#sky,#night{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#night{animation:rise 2.4s .1s both}
+main{position:relative}
+header,.story,footer{padding-left:44vw;padding-right:4vw}
+header{padding:20vh 4vw 0;height:260vh;text-align:center;animation:rise 1.6s .9s both}
+@keyframes rise{from{opacity:0}}@keyframes pour{from{clip-path:inset(0 0 72% 0)}to{clip-path:inset(0)}}
+#sky{animation:pour 2.8s cubic-bezier(.5,0,.2,1) .2s both}
+h1{font-weight:500;font-size:22px;line-height:1.3;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+#title{position:sticky;top:20vh}
+header p{color:#9b9993;max-width:46ch;margin:0 auto;font-size:16px;text-wrap:pretty}
+#ask{height:150vh;margin-top:-40vh;padding:0 4vw;text-align:center}#ask p{position:sticky;top:46vh;margin:0;font-weight:500;font-size:22px;line-height:1.3;letter-spacing:-.01em}
+#dusk{position:fixed;left:0;top:0;width:100%;pointer-events:none;opacity:0}
+#river{position:relative;padding-bottom:70vh}
+#river>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#river polyline,#river rect{stroke:var(--c);stroke-width:1;fill:none;transition:opacity .25s}
+#river polyline{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1),opacity .25s}
+#river polyline.on{stroke-dashoffset:0}#river rect{opacity:0}#river rect.on{opacity:1}
+.row{margin:0 0 12vh}
+.ev{min-width:0;opacity:0;transition:opacity .9s .2s}.ev.on{opacity:1}
+.ev>.spot,.ev>p{transform:translateY(24px);transition:transform 1.2s .2s cubic-bezier(.2,.7,.2,1)}.ev.on>.spot,.ev.on>p{transform:none}   /* not the title: layout() measures it */
+.ev figure>*{transform:scale(1.04);transition:transform 1.8s .2s cubic-bezier(.2,.7,.2,1)}.ev.on figure>*{transform:none}
+.spot{position:relative;margin:0 0 32px;aspect-ratio:16/10;width:min(100%,560px)}
+.ev figure{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center;margin:0;background:#161616;overflow:hidden}
+.ev img,.ev video{display:block;width:auto;height:80%;max-width:86%;max-height:80%;min-width:0;min-height:0;object-fit:contain}
+.ev video[src*=melies]{filter:brightness(.62) contrast(1.9)}
+.hours{display:grid;grid-template-columns:repeat(60,1fr);gap:22%;gap:clamp(2px,.35vw,6px);width:80%}.hours i{aspect-ratio:1;background:#2b2b2b}.hours i.y{background:var(--c)}
+.hours+b{position:absolute;right:10%;bottom:8%;font-weight:400;font-size:clamp(18px,2vw,30px);line-height:1;letter-spacing:-.04em}
+.ev canvas{width:100%;height:100%;touch-action:none;cursor:crosshair;background:#000;outline-offset:-3px}
+.num{font-size:clamp(32px,3.6vw,56px);line-height:1;letter-spacing:-.045em;text-align:center;padding:0 24px;text-wrap:balance}
+.ev h3{margin:0 0 12px;font:inherit}
+.bd{display:inline-flex;align-items:baseline;gap:10px;border:0;background:none;font:500 16px/1.3 Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.005em;padding:0;color:var(--ink);margin:0;text-align:left;cursor:pointer}
+.bd::before{content:"";flex:none;width:11px;height:11px;background:var(--c)}.bd strong{flex:none;font-weight:500;color:var(--c);font-variant-numeric:tabular-nums}
+.ev p{margin:0;color:#9b9993;font-size:16px;line-height:1.5;max-width:52ch;text-wrap:pretty}
+.ref{color:var(--dim);font-size:13px;text-decoration:none;margin-left:4px;vertical-align:2px}.ref:hover{color:#fff;text-decoration:underline}
+.gap{height:150vh;margin-bottom:10vh}.gap>div{position:sticky;top:36vh}
+.gap strong{display:block;font-weight:400;font-size:clamp(34px,3.4vw,54px);line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}.gap strong small{font-size:.3em;letter-spacing:-.01em;margin-left:.3em;color:#b5b3ad}
+.gap h3{font-weight:500;font-size:16px;margin:14px 0 6px}.gap p{margin:0;color:#9b9993;font-size:16px;max-width:40ch}
+#tip{position:fixed;z-index:4;left:0;top:0;pointer-events:none;font-size:14px;line-height:1.35;background:#151515;padding:8px 12px;border-radius:6px;opacity:0;transition:opacity .2s;white-space:nowrap}#tip b{font-weight:500;display:block}#tip span{color:#b5b3ad}
+#ruler line{stroke:#262626}#ruler text{fill:#4d4d4d;font:11px Inter,system-ui,-apple-system,sans-serif}
+#sources{padding-left:1.6em;columns:2;column-gap:32px;font-size:13px}#sources li{margin:0 0 6px;break-inside:avoid}#sources a{color:inherit}#sources li:target{color:#fff}
+.act{position:absolute;left:14px;bottom:14px;border:0;border-radius:6px;background:#fff;color:#000;font:500 15px/1 Inter,system-ui,-apple-system,sans-serif;padding:13px 16px;cursor:pointer}.act:hover{background:#ddd}
+.off{opacity:.12!important}
+#year{position:fixed;z-index:3;left:0;top:50%;transform:translateY(-50%);font-size:15px;font-weight:500;line-height:1.25;color:var(--ink);background:#000;padding:6px 10px 6px 26px;opacity:0;transition:opacity .3s;font-variant-numeric:tabular-nums}
+#hear{position:fixed;z-index:5;right:16px;bottom:16px;border:0;border-radius:6px;background:#151515;color:#b5b3ad;font:500 13px/1 Inter,system-ui,-apple-system,sans-serif;padding:10px 12px;cursor:pointer;animation:rise 1.6s 1.4s both}#hear:hover,#hear[aria-pressed=true]{color:var(--ink)}
+#year::before{content:"";position:absolute;left:0;top:50%;width:18px;border-top:1px solid #f1eee8}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+footer{padding-top:14vh;padding-bottom:20vh;color:var(--dim);font-size:14px}footer p{max-width:60ch}
+@media(max-width:820px){.story{padding-left:34vw;padding-right:16px}header{padding:14vh 20px 0}#title{top:14vh}#ask{padding:0 20px}header p{font-size:15px}.bd{flex-wrap:wrap;row-gap:2px}.spot{margin-bottom:24px;aspect-ratio:4/4.4}.bd{font-size:15px}.ev img,.ev video{height:auto}.ev p{font-size:15px}#ruler{display:none}.gap strong{font-size:34px}#sources{columns:1}#year{top:auto;bottom:16px;left:12px;transform:none;padding:8px 10px;border-radius:6px;background:#151515}#year::before{display:none}footer{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#sky{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="night" aria-hidden="true"></canvas><canvas id="dusk" aria-hidden="true"></canvas>
+<main>
+<section id="river" aria-label="Timeline of storytelling"><svg aria-hidden="true"></svg><svg id="ruler" aria-hidden="true"></svg>
+<header><div id="title"><h1>Someone told a story, and we never stopped</h1>
+<p>70,000 years, from the first voice to the feed. We always spent our days with stories. What changed is how we tell them and how we take them in.</p></div></header>
+</section><div id="ask"><p>What comes next?</p></div>
+<footer><p>The width of a strand is its share of the time people spend with stories. The river as a whole grows as the media multiply; that growth is our picture, not a measurement. For the years around 2025 the shares come from surveys of the minutes a day, mostly of people online. Everything before that is our estimate. The surveys overlap, since music plays while we do other things.</p><p>Time is not to scale. Click the label above a title to follow one form down the page.</p><h3 style="color:#f1eee8;font-weight:500;font-size:16px;margin:40px 0 12px">Sources</h3><ol id="sources"></ol><p id="credits"></p></footer>
+</main>
+<button id="hear" aria-pressed="false">Sound</button><div id="year" aria-hidden="true"></div><div id="tip" aria-hidden="true"></div>
+<script src="data.js"></script><script src="credits.js"></script><script src="spacewar.js"></script><script src="night.js"></script><script src="sound.js"></script>
+<script>
+const { strands: ST } = TIMELINE, N = ST.length, ROWS = 4096
+const LIST = ST.flatMap((s, b) => s.events.map((e) => ({ s, b, e }))).sort((p, q) => p.e[0] - q.e[0])
+let RH = 1, scale = [[-70000, 0], [2026, 1]]               // year -> px down the page; follows where the pictures stand
+const $ = (s) => document.querySelector(s)
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const lerpIn = (pts, x, a = 0, b = 1) => {
+  if (x <= pts[0][a]) return pts[0][b]
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][a]) { const p = pts[i - 1], q = pts[i]; return p[b] + (q[b] - p[b]) * (x - p[a]) / (q[a] - p[a]) }
+  return pts.at(-1)[b]
+}
+const pos = (year) => lerpIn(scale, year) / RH            // year -> 0..1 down the river
+const yearAt = (v) => lerpIn(scale, v * RH, 1, 0)
+const fmt = (y) => y <= -10000 ? `${(Math.round(-y / 100) * 100).toLocaleString('en')} years ago` : y < 0 ? `${Math.abs(Math.round(y))} BC` : String(Math.round(y))
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random())
+
+// --- the shape: each form's share of story time, stacked around a wandering middle. The whole river grows with the media and breathes ---
+const VOICE = ST.findIndex((s) => s.id === 'voice')
+const GROWS = [[-70000, 0.34], [-3000, 0.42], [1450, 0.52], [1900, 0.68], [1960, 0.82], [2026, 1.0]]   // year -> width of the whole river
+function shape() {
+  const top = Math.max(...Array.from({ length: 60 }, (_, k) => ST.reduce((a, s) => a + lerpIn(s.watch, yearAt(k / 59)), 0)))
+  const R = Math.max(2, Math.round(90 / RH * ROWS)), py = (r) => r / (ROWS - 1) * RH
+  const raw = ST.map((s, b) => {
+    const pts = s.watch.map(([y, r]) => [pos(y), r]), born = pos(s.watch[0][0]) - (b === VOICE ? 0 : 260 / RH)
+    let w = Float32Array.from({ length: ROWS }, (_, r) => {
+      const v = r / (ROWS - 1), y = py(r)
+      return v < born ? 0 : lerpIn(pts, v) * (1 + 0.36 * Math.sin(y * 0.0026 + b * 2.1) + 0.22 * Math.sin(y * 0.0058 + b * 4.7)) + top * 0.0045
+    })
+    for (let k = 0; k < 3; k++) { const o = new Float32Array(ROWS), g = (r) => w[Math.min(ROWS - 1, Math.max(0, r))]; let a = 0; for (let d = -R; d <= R; d++) a += g(d); for (let r = 0; r < ROWS; r++) { o[r] = a / (2 * R + 1); a += g(r + R + 1) - g(r - R) } w = o }
+    return w
+  })
+  const edge = new Float32Array((N + 1) * ROWS), share = ST.map(() => new Float32Array(ROWS))
+  for (let r = 0; r < ROWS; r++) {
+    const y = py(r), sum = raw.reduce((a, w) => a + w[r], 0) || 1
+    const open = Math.min(1, Math.max(0, (y - innerHeight * 2.4) / (innerHeight * 0.45))), pour = open * open * (3 - 2 * open)   // it opens at the tip
+    const whole = pour * lerpIn(GROWS, yearAt(r / (ROWS - 1))) * (0.92 + 0.05 * Math.sin(y * 0.0011 + 0.6) + 0.03 * Math.sin(y * 0.0031 + 2))   // grows with the media, and breathes
+    let x = -whole / 2 + (0.085 * Math.sin(y * 0.0023) + 0.036 * Math.sin(y * 0.0051 + 1)) * (1 - 0.6 * whole)
+    for (let b = 0; b <= N; b++) { edge[r * (N + 1) + b] = x; if (b < N) { share[b][r] = raw[b][r] / sum; x += share[b][r] * whole } }
+  }
+  const life = new Float32Array((N + 1) * ROWS).fill(1)
+  ST.forEach((s, b) => { let best = 0; for (let r = 0; r < ROWS; r++) { const m = lerpIn(s.watch, yearAt(r / (ROWS - 1))); best = Math.max(best, m); if (best > 0.2) life[r * (N + 1) + b] = m / best } })
+  return { edge, life, peak: share.map((w) => Math.max(...w)) }
+}
+let SH                                                            // the river: edges and life per row
+const at = (e, v, b) => e[Math.min(ROWS - 1, Math.max(0, Math.round(v * (ROWS - 1)))) * (N + 1) + b]
+const at2 = at, E = (v, b) => at(SH.edge, v, b)
+const mid = (v, b) => (E(v, b) + E(v, b + 1)) / 2
+let geo
+const measure = () => { const w = innerWidth, small = w <= 820; geo = { w, small, river: small ? w * 0.27 : w * 0.33, cx: small ? w * 0.145 : w * 0.24 } }
+const X = (e) => geo.cx + e * geo.river
+
+const cv = $('#sky'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+const first = new Uint32Array(ROWS + 1)
+let uni, progs, count = 0, tex, pick = null
+function upload() {
+  if (!gl) return
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex ??= gl.createTexture())
+  const two = new Float32Array(SH.edge.length * 2); for (let k = 0; k < SH.edge.length; k++) { two[k * 2] = SH.edge[k]; two[k * 2 + 1] = SH.life[k] }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, N + 1, ROWS, 0, gl.RG, gl.FLOAT, two)
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)
+}
+// --- the words and pictures ---
+const river = $('#river'), svg = $('#river svg'), M = '../media/timeline/'
+const evs = [], gaps = [], SRC = new Map()
+function card({ s, b, e: [year, , title, text, src, when, pic] }) {
+  const c = CREDITS[pic], clip = c?.clip?.ext === 'mp4'
+  if (src && !SRC.has(src)) SRC.set(src, title)
+  const no = src ? [...SRC.keys()].indexOf(src) + 1 : 0
+  const d = document.createElement('article')
+  const stat = /^[\d$]/.test(title) && !c
+  const day = stat && s.id === 'feed'                     // the feed's minutes, drawn as a day of 1,440
+  d.className = 'ev'; d.dataset.id = s.id; d.style.setProperty('--c', s.color)
+  const size = c ? `width="${c.w}" height="${c.h}"` : ''
+  const see = !c ? (stat ? day ? `<div class="hours" role="img" aria-label="A day as 1,440 small squares, one per minute. 159 are filled.">${'<i class="y"></i>'.repeat(159)}${'<i></i>'.repeat(1281)}</div><b>${title}</b>` : `<div class="num">${title}</div>` : '') : clip ? `<video src="${M}${pic}.mp4" ${size} muted loop playsinline preload="none" aria-label="${title}" ${still ? 'controls' : ''}></video>` : `<img src="${M}${pic}.jpg" ${size} alt="" loading="lazy" decoding="async">`
+  const act = pic === 'spacewar' ? '<button class="act" data-do="play">Play Spacewar!</button>' : c?.clip?.ext === 'm4a' ? '<button class="act" data-do="hear">Hear Edison</button>' : ''
+  d.innerHTML = `${see ? `<div class="spot"><figure>${see}${act}</figure></div>` : ''}<h3><button class="bd" aria-label="${title}. Follow ${s.name}"><strong>${when ?? fmt(year)}</strong>${stat ? s.name : title}</button></h3><p>${text}${no ? `<a class="ref" href="#source-${no}" aria-label="Source ${no}">[${no}]</a>` : ''}</p>`
+  const g = ['polyline', 'rect'].map((n) => { const x = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', n)); x.dataset.id = s.id; x.style.setProperty('--c', s.color); return x })
+  g[0].setAttribute('pathLength', 1)
+  evs.push({ b, s, d, g, year, grow: 0 })
+  return d
+}
+{
+  const sec = document.createElement('section'); sec.className = 'story'
+  for (let i = 0; i < LIST.length; i++) {
+    const row = document.createElement('div'); row.className = 'row'; sec.append(row); row.append(card(LIST[i]))
+    const gap = TIMELINE.gaps.find((x) => x.after === LIST[i].e[0])
+    if (gap) { const n = document.createElement('div'); n.className = 'gap'; n.innerHTML = `<div><strong></strong><h3>${gap.title}</h3><p>${gap.text}</p></div>`; sec.append(n); gaps.push({ ...gap, d: n, out: n.querySelector('strong') }) }
+  }
+  river.appendChild(sec)
+}
+// lines and frames draw themselves, and films play, while their card is on screen
+const seen = new IntersectionObserver((es) => { for (const x of es) { const e = evs.find((q) => q.d === x.target), v = e.d.querySelector('video'); if (x.isIntersecting) for (const n of [e.d, ...e.g]) n.classList.add('on'); if (v && !still) x.isIntersecting ? v.play().catch(() => {}) : v.pause() } }, { rootMargin: '0px 0px -12% 0px' })
+for (const e of evs) seen.observe(e.d)
+const sound = new Audio(M + 'phonograph.m4a'); sound.preload = 'none'
+river.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return
+  if (b.dataset.do === 'hear') { const on = sound.paused; on ? sound.play() : sound.pause(); if (!on) sound.currentTime = 0; b.textContent = on ? 'Stop' : 'Hear Edison'; sound.onended = () => { b.textContent = 'Hear Edison' } }
+  else if (b.dataset.do === 'play') {
+    const f = b.parentNode, old = [...f.children], c = document.createElement('canvas'); c.setAttribute('aria-label', 'Spacewar! Arrow keys fly, space shoots, escape ends the game')
+    f.replaceChildren(c); spacewar(c, () => { f.replaceChildren(...old); layout() }); layout()
+    const p = f.closest('.ev').querySelector('p'); p.textContent = 'Press where you want to fly and shoot, or use the arrow keys and space.'
+  } else if (b.classList.contains('bd')) { const id = b.closest('.ev').dataset.id; pick = pick === id ? null : id; applyPick() }
+})
+for (const [u, t] of TIMELINE.surveys) if (!SRC.has(u)) SRC.set(u, t)
+$('#sources').innerHTML = [...SRC].map(([u, t], i) => `<li id="source-${i + 1}"><a href="${u}" target="_blank" rel="noreferrer">${t}</a>, ${new URL(u).hostname.replace('www.', '')}</li>`).join('')
+const set = (n, o) => { for (const k in o) n.setAttribute(k, o[k]) }
+let form = 0, pinned = 0, shown = 1, shaped = '', quality = 1, slow = 0, last = 0, seenFrames = 0
+function layout() {
+  measure()
+  const { small } = geo, zero = river.getBoundingClientRect(), at = (n) => {
+    const r = n.getBoundingClientRect()
+    return { x: r.left, y: r.top - zero.top + pinned, w: r.width, h: r.height }   // as if not held by the pin
+  }
+  RH = river.offsetHeight
+  for (const e of evs) { e.box = at(e.d.querySelector('.bd')); }
+  scale = [[-70000, innerHeight * 2.5]]                        // time starts where the river opens, below the night sky
+  const stops = evs.map((e) => [e.year, e.box.y])
+  for (const g of gaps) { const r = at(g.d); stops.push([g.after + 1, r.y], [g.to - 1, r.y + r.h]) }
+  stops.sort((a, b) => a[0] - b[0])
+  for (const [year, y] of stops) { const [y0, p0] = scale.at(-1); if (year > y0 && y > p0) scale.push([year, y]) }
+  scale.push([2026.5, RH])
+  const key = geo.w + ':' + RH; if (key !== shaped) { shaped = key; SH = shape(); upload() }
+  for (const e of evs) {
+    // the line ends at the square before the year
+    const t = e.box, ty = t.y + Math.min(small ? 9.5 : 10.5, t.h / 2), tx = t.x, y = ty - (small ? 40 : 120), v = y / RH, x = X(mid(v, e.b)), R = small ? 12 : 46
+    const turn = -Math.atan2(X(mid(v + 60 / RH, e.b)) - X(mid(v - 60 / RH, e.b)), 120)
+    e.lens = { x, y, R, turn, b: e.b }
+    set(e.g[1], { x: x - R, y: y - R, width: 2 * R, height: 2 * R, transform: `rotate(${turn * 57.3} ${x} ${y})` })
+    const c = R * Math.SQRT2, a = turn + Math.PI / 4, fx = x + c * Math.cos(a), fy = y + c * Math.sin(a)
+    set(e.g[0], { points: `${fx},${fy} ${Math.min(tx - 6, fx + Math.abs(ty - fy))},${ty} ${tx},${ty}` })
+  }
+    // the ruler: round years, as dense as there is room
+  let tick = ''
+  const nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+  for (let i = 1; i < scale.length; i++) {
+    const [y0, p0] = scale[i - 1], [y1, p1] = scale[i], per = (p1 - p0) / (y1 - y0), big = nice.find((n) => n * per > 120) ?? 10000, small = nice.find((n) => n * per > 11 && big % n === 0) ?? big
+    for (let y = Math.ceil(y0 / small) * small; y < y1; y += small) {
+      const py = p0 + (y - y0) * per, main = y % big === 0
+      tick += `<line x1="0" x2="${main ? 14 : 5}" y1="${py}" y2="${py}"/>` + (main && y !== 0 ? `<text x="22" y="${py + 4}">${y <= -10000 ? -y / 1000 + 'k ago' : fmt(y)}</text>` : '')
+    }
+  }
+  $('#ruler').innerHTML = tick
+  const d = Math.min(1.5, devicePixelRatio) * quality; cv.width = innerWidth * d; cv.height = innerHeight * d
+  if (gl) gl.viewport(0, 0, cv.width, cv.height)
+  applyPick()
+}
+
+const pale = new Float32Array(N).fill(1)
+function applyPick() { for (const n of river.querySelectorAll('[data-id]')) n.classList.toggle('off', !!pick && n.dataset.id !== pick) }
+layout()
+// --- the particles ---
+if (gl) {
+  const vs = `#version 300 es
+  precision highp float; precision highp sampler2D;
+  layout(location=0) in vec4 a; // v, band, q, filament
+  layout(location=1) in vec3 s; // seed, size, glow
+  uniform sampler2D uE; uniform vec4 uG; // cx, river, riverTop, riverHeight (css px)
+  uniform vec2 uR; uniform float uT, uD; uniform vec3 uC[${N}]; uniform float uF[${N}];
+  uniform vec4 uL[6]; uniform float uA[6]; uniform vec3 uP; uniform float uForm; out vec4 c;
+  float one(sampler2D t,float r,int b){int i=int(r);return mix(texelFetch(t,ivec2(b,i),0).r,texelFetch(t,ivec2(b,min(i+1,${ROWS - 1})),0).r,fract(r));}
+  float E(float v,int b){return one(uE,clamp(v,0.,1.)*float(${ROWS - 1}),b);}
+  void main(){
+    float life=fract(uT*.035+s.x), v=a.x+(life-.5)*.012; int b=int(a.y);
+    float l=E(v,b), w=E(v,b+1)-l, y=v*uG.w;
+    float wob=sin(y*.0052+a.w*7.3)*.5+sin(y*.0117+a.w*13.1+uT*.12)*.3;
+    float life1=texelFetch(uE,ivec2(b,int(clamp(v,0.,1.)*float(${ROWS - 1}))),0).g;
+    float q=clamp(a.z+(a.w>0.?wob*.055:0.),0.,1.)+(fract(s.x*91.7)-.5)*(1.-life1)*min(2.2,14./max(w*uG.y,4.));
+    float x=uG.x+(l+w*q)*uG.y;
+    vec2 p=vec2(x,y+uG.z);
+    vec2 cd=p-uP.xy; float cg=exp(-dot(cd,cd)/12000.)*uP.z; p+=cd*cg*.5;
+    float run=a.w>0.?.35+.65*smoothstep(-.5,1.,sin(y*.0034+a.w*21.)+.5*sin(y*.009+a.w*5.)):1.;
+    float dust=.45+.55*smoothstep(-.6,.8,sin(x*.021+y*.006)+sin(y*.013-x*.011));
+    float al=s.z*run*(a.w>0.?1.:dust)*sin(life*3.1416)*smoothstep(0.,.004,w)*uF[b]*smoothstep(uG.w,uG.w-uR.y*.6,y);   // fades out at today, as the body does
+    al*=mix(.4,1.,life1)*(1.+cg*.5);
+    float fr=uForm*1.4-clamp((y-uR.y*2.4)/(uR.y*.8),0.,1.)-.06-(sin(x*.013)+sin(x*.031+1.7))*.03; al*=step(.001,uForm)*smoothstep(0.,.3,fr)*(1.+2.*exp(-fr*fr*90.)*(1.-uForm));   // it appears from the tip down
+    for(int i=0;i<6;i++){vec2 d=p-uL[i].xy;float cs=cos(uA[i]),sn=sin(uA[i]);d=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn);if(max(abs(d.x),abs(d.y))<uL[i].z)al*=1.-smoothstep(.55,1.,uForm);}
+    
+    vec3 col=mix(uC[b],vec3(1.),clamp(s.z*run-.55,0.,.55));
+    c=vec4(col*al*1.25,1.);
+    gl_PointSize=max(1.7,s.y*1.35*uD);
+    gl_Position=al<.004||p.y<-20.||p.y>uR.y+20.?vec4(2.,2.,2.,1.):vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);
+  }`
+  const fs = `#version 300 es
+  precision mediump float; in vec4 c; out vec4 o;
+  void main(){float d=length(gl_PointCoord-.5); o=vec4(c.rgb*smoothstep(.62,.1,d),1.);}`
+  const pr = gl.createProgram()
+  for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, src); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h) }
+  gl.linkProgram(pr); gl.useProgram(pr)
+  uni = Object.fromEntries(['uE', 'uG', 'uR', 'uT', 'uD', 'uC', 'uF'].map((n) => [n, gl.getUniformLocation(pr, n)]))
+  const bodyVs = `#version 300 es
+  void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`
+  const bodyFs = `#version 300 es
+  precision highp float; precision highp sampler2D;
+  uniform sampler2D uE; uniform vec4 uG; uniform vec2 uR; uniform float uT,uD; uniform vec3 uC[${N}]; uniform float uF[${N}],uK[${N}];
+  out vec4 o;
+  float one(sampler2D t,float r,int b){int i=int(r);return mix(texelFetch(t,ivec2(b,i),0).r,texelFetch(t,ivec2(b,min(i+1,${ROWS - 1})),0).r,fract(r));}
+  float E(float r,int b){return one(uE,r,b);}
+  float h(float n){return fract(sin(n*127.1)*43758.5453);}
+  float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+  uniform vec4 uL[6]; uniform float uA[6]; uniform vec3 uP; uniform float uForm;
+  float h2(vec2 v){v=mod(v,vec2(289.));return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){
+    vec2 p=vec2(gl_FragCoord.x/uD,uR.y-gl_FragCoord.y/uD);
+    float glow=0., la=0.; vec3 lc=vec3(0.);
+    for(int i=0;i<6;i++){
+      vec2 d=p-uL[i].xy;float cs=cos(uA[i]),sn=sin(uA[i]);vec2 k=vec2(d.x*cs+d.y*sn,d.y*cs-d.x*sn)/max(uL[i].z,.01);
+      if(max(abs(k.x),abs(k.y))<1.){
+        float r2=dot(k,k),t=uT*.35,sd=uL[i].w*2.3,ed=max(abs(k.x),abs(k.y)),rim=smoothstep(.8,1.,ed);
+        vec2 q=k*(.62+.2*r2)*(1.+.35*rim),u=q*1.75+sd;                                   // flat in the middle, bent towards the corners
+        for(int j=1;j<5;j++){float w=float(j);u+=.62/w*sin(u.yx*(w*.95+.5)+vec2(t,-t*.8)*(.7+.3*w)+sd);}
+        float f=.5+.5*sin(u.x*1.5+u.y*1.1),fold=.5+.5*sin(u.y*1.9-u.x*.9+f*2.4);
+        vec3 c=uC[int(uL[i].w)],c2=c*c*c*1.3;                                     // deeper in the shadows
+        vec3 v=mix(vec3(.012),mix(c2,c,fold)*.6,smoothstep(.08,.62,f));
+        v=mix(v,c*1.15,smoothstep(.45,.88,f)*(.45+.55*fold));
+        v+=(c*.55+.45)*pow(f*fold,5.)*1.1;                                              // light on the crest of a fold
+        v*=1.-.35*rim; v+=mix(c,vec3(1.),.6)*rim*(.06+.5*pow(max(0.,dot(normalize(k+1e-4),vec2(-.7,-.7))),3.)+.18*pow(max(0.,dot(normalize(k+1e-4),vec2(.7,.7))),4.));
+        v+=(h2(floor(gl_FragCoord.xy))-.5)*.05;
+        lc=max(v,0.); la=smoothstep(.55,1.,uForm); if(la>.999){o=vec4(lc,1.);return;} break;   // the lens comes last, over the river
+      }
+    }
+    {vec2 d=p-uP.xy;glow=exp(-dot(d,d)/12000.)*uP.z;p-=d*glow*.42;}
+    float y=p.y-uG.z, v=y/uG.w; o=vec4(0.,0.,0.,1.);
+    if(v<0.||v>1.)return;
+    float r=v*float(${ROWS - 1}), x=(p.x-uG.x)/uG.y; vec3 col=vec3(0.);
+    float e0=E(r,0);
+    for(int b=0;b<${N};b++){
+      float l=e0,e=E(r,b+1),w=e-l; e0=e; if(w<.0004||x<l||x>e)continue;
+      float q=(x-l)/w, k=uK[b], fb=float(b);
+      float wob=(n1(y*.0038+fb*9.)-.5)*2.6+(n1(y*.0105+fb*4.+uT*.05)-.5)*.7;
+      float bend=sin(q*3.1416);                        // strands stay inside their band
+      float a=0.;
+      for(int s=0;s<2;s++){
+        float kk=s==0?k:k*2.7, u=q*kk+wob*bend*(s==0?1.6:2.6)+float(s)*.37, id=floor(u), d=abs(fract(u)-.5);
+        float px=kk/(w*uG.y);                          // strand units per pixel
+        float seed=h(id+fb*31.+float(s)*57.);
+        float run=.15+.85*smoothstep(.35,.8,n1(y*.0042+seed*80.));
+        float core=smoothstep(px*(s==0?1.7:1.1),0.,d), halo=exp(-d*d*(s==0?26.:40.));
+        float thin=min(1.,.28/px);
+        a+=thin*(s==0?(core*(.35+1.05*step(.62,seed))+halo*.2)*run:(core*.22+halo*.06)*run);
+      }
+      float edgeGlow=exp(-min(q,1.-q)*w*uG.y*.35)*.22*min(1.,w*uG.y/12.)+.12*smoothstep(12.,3.,w*uG.y);
+      float grain=.55+.9*h2(floor(gl_FragCoord.xy));
+      float smoke=.35+.65*smoothstep(.2,.8,n1(y*.006+q*3.+fb*5.));
+      float life=texelFetch(uE,ivec2(b,int(r)),0).g, wp=w*uG.y;
+      float crumble=smoothstep(-.12,.2,life*1.2-n1(y*.07+q*wp*.12)*.95);
+      a*=crumble;
+      vec3 c=uC[b]*mix(.45,1.,life)*(1.+glow*.45);
+      col+=(c*(.10*smoke+edgeGlow+a*.6)+vec3(1.,.97,.92)*max(0.,a-.7)*.85)*grain*uF[b];
+    }
+    // it appears from the tip down, the way dawn comes over water: a soft front with a glow on its edge, slightly wavering
+    float fr=uForm*1.4-clamp((y-uR.y*2.4)/(uR.y*.8),0.,1.)-.06-(sin(p.x*.013)+sin(p.x*.031+1.7))*.03;
+    col*=step(.001,uForm)*smoothstep(0.,.3,fr)*(1.+1.6*exp(-fr*fr*90.)*(1.-uForm));
+    o=vec4(mix(col*smoothstep(uG.w,uG.w-uR.y*.6,y),lc,la),1.);  // it fades out at today
+  }`
+  const body = gl.createProgram()
+  for (const [t, src] of [[gl.VERTEX_SHADER, bodyVs], [gl.FRAGMENT_SHADER, bodyFs]]) { const h = gl.createShader(t); gl.shaderSource(h, src); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(body, h) }
+  gl.linkProgram(body)
+  progs = [body, pr].map((g) => ({ g, u: Object.fromEntries(['uE', 'uL', 'uA', 'uP', 'uG', 'uR', 'uT', 'uD', 'uF', 'uForm'].map((n) => [n, gl.getUniformLocation(g, n)])) }))
+  const total = innerWidth <= 820 ? 450000 : 1900000, A = new Float32Array(total * 4), B = new Float32Array(total * 3)
+  const K = SH.peak.map((w) => Math.max(3, Math.round(w * 110)))
+  // row by row from the top, so that what is on screen is one slice of the buffer
+  const rowSpan = Float32Array.from({ length: ROWS }, (_, r) => Math.max(0.02, at(SH.edge, r / (ROWS - 1), N) - at(SH.edge, r / (ROWS - 1), 0))), all = rowSpan.reduce((x, y) => x + y)
+  for (let r = 0; r < ROWS; r++) for (let left = (first[r] = count, Math.floor(total * rowSpan[r] / all)); left > 0; left--) {
+    const v = Math.min(1, (r + Math.random() - 0.5) / (ROWS - 1)), l = E(v, 0), span = E(v, N) - l
+    const x = l + Math.random() * span; let b = 0; while (b < N - 1 && x > SH.edge[r * (N + 1) + b + 1]) b++
+    const i = count++, kind = Math.random()
+    let q = Math.random(), f = 0, size = 1 + Math.random() * 0.7, glow = 0.1 + Math.random() * 0.3
+    if (kind > 0.9993) { q = Math.round(q); size = 3.4 + Math.random() * 1.6; glow = 1.1 }            // stars on the seams
+    else if (kind > 0.3) {
+      const k = Math.floor(Math.random() * K[b]), hot = (k * 7 + b * 3) % 5 === 0
+      f = (k + 1) * 0.618 + b; q = (k + 0.5) / K[b] + gauss() * (hot ? 0.07 : 0.13) / K[b]
+      size = 1 + Math.random() * (hot ? 1 : 0.6); glow = hot ? 0.75 : 0.32
+    }
+    A.set([v, b, Math.min(1, Math.max(0, q)), f], i * 4); B.set([Math.random(), size, glow], i * 3)
+  }
+  first[ROWS] = count
+  for (const [loc, n, d] of [[0, 4, A], [1, 3, B]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0) }
+  gl.uniform3fv(uni.uC, ST.flatMap((s) => [1, 3, 5].map((i) => parseInt(s.color.slice(i, i + 2), 16) / 255)))
+  gl.useProgram(progs[0].g)
+  gl.uniform3fv(gl.getUniformLocation(progs[0].g, 'uC'), ST.flatMap((s) => [1, 3, 5].map((i) => parseInt(s.color.slice(i, i + 2), 16) / 255)))
+  gl.uniform1fv(gl.getUniformLocation(progs[0].g, 'uK'), ST.map((s, b) => Math.max(1, Math.round(SH.peak[b] * 60))))
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE)
+}
+
+if (globalThis.CREDITS) $('#credits').innerHTML = 'Pictures from Wikimedia Commons, some of them cropped: ' + Object.entries(CREDITS).flatMap(([k, c]) => [...(c.page ? [[k, c]] : []), ...(c.clip ? [[k + (c.clip.ext === 'mp4' ? ' film' : ' sound'), c.clip]] : [])]).map(([k, c]) => `<a style="color:inherit" href="${c.page}" target="_blank" rel="noreferrer">${k}</a> (${c.licenseUrl ? `<a style="color:inherit" href="${c.licenseUrl}" target="_blank" rel="noreferrer">${c.license}</a>` : c.license}${/CC BY/.test(c.license) ? ', ' + c.artist : ''})`).join(', ') + '.'
+addEventListener('resize', layout); document.fonts?.ready.then(layout)
+
+const lens = new Float32Array(24), turns = new Float32Array(6), tip = $('#tip'), hand = { x: -999, y: -999, sx: -999, sy: -999, z: 0, on: false }
+addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; if (hand.sx < -900) { hand.sx = e.clientX; hand.sy = e.clientY } hand.x = e.clientX; hand.y = e.clientY; hand.on = true })
+document.documentElement.addEventListener('pointerleave', () => { hand.on = false })
+const hear = ambience($('#hear')), yr = $('#year'), title = $('#title'), ask = $('#ask'), dusk = $('#dusk'), foot = $('footer')
+// the end: stars come out again over the place where the river ran out, as at the start
+let duskW = 0
+function stars() {   // drawn once per width, as tall as the screen can get, so a phone's moving address bar does not redraw it
+  if (innerWidth === duskW) return; duskW = innerWidth
+  const d = Math.min(2, devicePixelRatio, Math.sqrt(8e6 / (innerWidth * Math.max(innerHeight, screen.height)))), c = dusk.getContext('2d')
+  dusk.width = innerWidth * d; dusk.height = Math.max(innerHeight, screen.height) * d; dusk.style.height = dusk.height / d + 'px'
+  let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647)
+  for (let i = 0, n = Math.round(innerWidth * innerHeight / 700); i < n; i++) {
+    const b = Math.pow(rnd(), 6), x = rnd() * dusk.width, y = rnd() * dusk.height, s = (0.5 + b * 1.4) * d
+    c.fillStyle = `rgba(${rnd() < 0.15 ? '190,210,255' : rnd() < 0.1 ? '255,220,180' : '235,238,255'},${0.25 + b * 0.75})`
+    c.beginPath(); c.arc(x, y, s, 0, 6.2832); c.fill()
+  }
+}
+stars(); addEventListener('resize', stars)
+function frame(ms) {
+  { const a = ask.getBoundingClientRect().top, vh = innerHeight; const near = Math.max(0, Math.min(1, (vh * 0.9 - a) / (vh * 0.8))), end = a > vh ? 0 : Math.max(0, Math.min(near, (foot.getBoundingClientRect().top - vh * 0.3) / (vh * 0.5))); dusk.style.opacity = end; hear(1 - form, form * (1 - near), end) }
+  title.style.opacity = Math.max(0, 1 - scrollY / (innerHeight * 0.3)) ** 2    // the title stays where it is and fades
+  const at = river.getBoundingClientRect().top, vh = innerHeight
+  // the river does not scroll in: it stands under the stars with its tip a third down the screen while the night goes out and it appears
+  const lift = at + vh * 2.4 - vh * 0.32, w = vh * 0.35, hold = lift > w ? lift : lift < -w ? 0 : (lift + w) ** 2 / (4 * w), top = at - hold, v = (vh / 2 - top) / RH   // it eases into the scroll, no jolt
+  const seen = Math.max(0, Math.min(1, form * 2 - 1)) ** 2                                        // and appear with it
+  if (Math.abs(hold - pinned) > 0.25 || Math.abs(seen - shown) > 0.01 || (hold === 0) !== (pinned === 0) || (seen === 1) !== (shown === 1)) { pinned = hold; shown = seen; for (const n of river.children) if (n.tagName !== 'HEADER') { n.style.transform = hold ? `translateY(${-hold}px)` : ''; n.style.opacity = seen < 1 ? seen : '' } }   // lines, ruler and pictures stand with it
+  yr.style.opacity = -at > vh * 2.05 && at + RH > vh * 0.6 ? 1 : 0; yr.textContent = fmt(yearAt(Math.min(1, Math.max(0, v))))
+  for (const g of gaps) { const r = g.d.getBoundingClientRect(); if (r.bottom > -vh && r.top < vh * 2) { const y = Math.min(g.to, Math.max(g.after, yearAt(v))); g.out.innerHTML = y <= -10000 ? `${Math.round(-y).toLocaleString('en')}<small>years ago</small>` : `${Math.abs(Math.round(y))}<small>${y < 0 ? 'BC' : 'AD'}</small>` } }
+  // the lenses on screen, and the cursor
+  lens.fill(0); let li = 0
+  for (const e of evs) if (e.lens && li < 6) { const y = e.lens.y + top; if (y > -80 && y < vh + 80 && e.d.classList.contains('on')) { e.grow += (1 - e.grow) * (still ? 1 : 0.08); turns[li] = e.lens.turn; lens.set([e.lens.x, y, e.lens.R * e.grow, e.lens.b], li++ * 4) } }
+  hand.z += ((hand.on ? 1 : 0) - hand.z) * 0.1; hand.sx += (hand.x - hand.sx) * 0.18; hand.sy += (hand.y - hand.sy) * 0.18
+  let over = -1
+  if (hand.on && form > 0.5) { const hv = (hand.y - top) / RH, ex = (hand.x - geo.cx) / geo.river; if (hv > 0 && hv < 1) for (let b = 0; b < N; b++) if (ex >= E(hv, b) && ex <= E(hv, b + 1)) { over = b; const m = lerpIn(ST[b].watch, yearAt(hv)); tip.innerHTML = `<b>${ST[b].name}</b><span>${m < 1 ? 'less than a minute' : (Math.round(m) === 1 ? 'about a minute' : 'about ' + Math.round(m) + ' minutes')} a day</span>`; tip.style.transform = `translate(${hand.x + 18}px,${hand.y + 18}px)` } }
+  tip.style.opacity = over < 0 ? 0 : 1
+  if (gl) {
+    ST.forEach((s, b) => { const to = (!pick || pick === s.id ? 1 : 0.1) * (over === b ? 1.3 : 1); pale[b] += (to - pale[b]) * 0.12 })
+    gl.clearColor(0, 0, 0, 1); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT)
+    const draw = top < innerHeight && top + RH > 0, dpr = cv.width / innerWidth
+    const rowAt = (y) => Math.min(ROWS, Math.max(0, Math.floor((y - top) / RH * ROWS))), slack = 0.007 * RH, p0 = first[rowAt(-slack)], p1 = first[rowAt(vh + slack)]
+    let x0 = 1e4, x1 = -1e4; for (let k = 0; k <= 24; k++) { const q = (vh * k / 24 - top) / RH; x0 = Math.min(x0, at2(SH.edge, q, 0)); x1 = Math.max(x1, at2(SH.edge, q, N)) }
+    for (let k = 0; k < li; k++) { x0 = Math.min(x0, (lens[k * 4] - 75 - geo.cx) / geo.river); x1 = Math.max(x1, (lens[k * 4] + 75 - geo.cx) / geo.river) }
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor((X(x0) - 60) * dpr), 0, Math.ceil(((x1 - x0) * geo.river + 120) * dpr), cv.height)
+    if (draw) progs.forEach(({ g, u }, i) => {
+      gl.useProgram(g)
+      gl.uniform1i(u.uE, 0); gl.uniform4fv(u.uL, lens); gl.uniform1fv(u.uA, turns); gl.uniform3f(u.uP, hand.sx, hand.sy, still ? 0 : hand.z)
+      gl.uniform4f(u.uG, geo.cx, geo.river, top, RH); gl.uniform2f(u.uR, innerWidth, innerHeight)
+      gl.uniform1f(u.uT, still ? 4 : ms / 1000); gl.uniform1f(u.uD, dpr); gl.uniform1fv(u.uF, pale); gl.uniform1f(u.uForm, form)
+      i ? gl.drawArrays(gl.POINTS, p0, p1 - p0) : gl.drawArrays(gl.TRIANGLES, 0, 3)
+    })
+  }
+  { const f = sky(ms, Math.min(1, Math.max(0, -at / (vh * 2.4))))
+    form = Math.min(1, Math.max(0, (f - 0.5) / 0.2)) }   // whole by the time it lets go and scrolls on
+  // on a slow machine: fewer pixels
+  const dt = ms - last; last = ms; if (dt < 250 && ++seenFrames > 60) { slow = slow * 0.97 + dt * 0.03; if (slow > 24 && quality > 0.5) { quality *= 0.8; slow = 0; seenFrames = 0; layout() } }
+  requestAnimationFrame(frame)
+}
+const sky = night($('#night'), still)
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

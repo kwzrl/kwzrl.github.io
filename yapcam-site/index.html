@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yapcam · Free, open source screen recorder for Mac</title>
+  <meta name="description" content="Yapcam is a free, open source screen recorder for Mac. It records your screen, zooms in where you click and smooths your cursor, then exports MP4, MOV or GIF. No account, no watermark.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://yapcam.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yapcam">
+  <meta property="og:url" content="https://yapcam.app/">
+  <meta property="og:title" content="Yapcam · Free, open source screen recorder for Mac">
+  <meta property="og:description" content="Record your screen and Yapcam zooms in where you click and smooths the cursor. Trim it, then export MP4, MOV or GIF. Runs locally on your Mac: no account, no watermark, no paid tier. Apache 2.0. macOS 15+, Apple Silicon.">
+  <meta property="og:image" content="https://yapcam.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Yapcam app icon. Beautiful screen recordings in minutes. Free and open source, macOS 15 or later on Apple Silicon.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yapcam · Free, open source screen recorder for Mac">
+  <meta name="twitter:description" content="Record your screen and Yapcam zooms in where you click and smooths the cursor. Trim it, then export MP4, MOV or GIF. Runs locally on your Mac: no account, no watermark, no paid tier. Apache 2.0. macOS 15+, Apple Silicon.">
+  <meta name="twitter:image" content="https://yapcam.app/og.png">
+  <link rel="icon" href="/assets/icon/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon-180.png">
+  <link rel="preload" href="/fonts/InterDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Inter and JetBrains Mono load without blocking the first paint; the headline font is self-hosted and preloaded -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <!-- Krea-layout sections (src/k) first, the live site's own styles win for everything above them -->
+  <script type="module" crossorigin src="/assets/index-bzPFJGJ2.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DJ1_LeWW.css">
+  <link rel="preload" as="image" href="/media/loop-poster-d32a57f6.jpg" fetchpriority="high">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Chrome gradient for the feature icons (pen.dev style metal) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44">
+        <stop offset="0" style="stop-color: var(--chrome-a)"/>
+        <stop offset=".46" style="stop-color: var(--chrome-b)"/>
+        <stop offset=".54" style="stop-color: var(--chrome-c)"/>
+        <stop offset="1" style="stop-color: var(--chrome-b)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="nav" data-nav>
+      <div class="nav__end">
+        <a class="nav__gh" href="https://github.com/kwzrl/yapcam" rel="noopener" data-star><span>Star on GitHub</span></a>
+      </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero ---------------------------------------------------------------- -->
+    <section class="hero hero--sv" id="top" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero__icon"><yapcam-icon size="168"></yapcam-icon></div>
+        <h1 class="sv__h kh" id="hero-title">Screen recorder for Mac <span class="sv__nb kh__dim">Free and open source</span></h1>
+        <div class="sv__btns">
+          <a class="pill sv__btn" href="https://github.com/kwzrl/yapcam/releases/latest/download/Yapcam.dmg" data-download rel="noopener">Download for Mac</a>
+        </div>
+        <p class="sv__trust" data-release-line>Version 0.11.0 · 8.1 MB · macOS 15 or later on Apple Silicon</p>
+      </div>
+
+      <!-- savee.com style: the take grows with the scroll, its own colours glow behind it -->
+      <div class="sv__stage" data-sv>
+        <div class="sv__glow sv__glow--media" aria-hidden="true" style="background-image: url(/media/loop-poster-d32a57f6.jpg)"></div>
+        <div class="sv__card">
+          <video class="sv__media" poster="/media/loop-poster-d32a57f6.jpg" width="1186" height="720" autoplay muted loop playsinline preload="metadata" aria-label="A screen recording made with Yapcam: Google Sheets zooms in as the revenue column is formatted as currency."><source src="/media/loop-1280-10442df8.webm" type="video/webm"><source src="/media/loop-1280-3fd2fa73.mp4" type="video/mp4"></video><div class="cam" aria-hidden="true"><video src="/assets/cam/cam.mp4" poster="/assets/cam/cam.jpg" autoplay muted loop playsinline></video></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Close-up (pen.dev "Never start from scratch" layout) -->
+    <section class="sec" id="closeup" aria-labelledby="closeup-title">
+      <div class="wrap">
+        <div class="sec__head sec__head--center">
+          <!-- the intro sentence with live chips (src/k/sections/headline.css), in place of the close-up's own line -->
+          <h2 class="kin__p rv" id="closeup-title">
+            <span class="k-dim">Hit record and Yapcam</span> zooms in where you <span class="kin__w">click<span class="kin__chip kin__chip--zoom" aria-hidden="true"><i class="kin__mini"><b></b><u></u></i></span><span class="k-dim">,</span></span>
+            smooths your <span class="kin__w">cursor<span class="kin__chip kin__chip--cursor" aria-hidden="true"><svg viewBox="0 0 56 40"><path class="raw" d="M8 30c4-3 5-9 9-8s3 6 7 4 4-10 8-9 4 7 8 5 5-8 8-9"/><path class="smooth" d="M8 30C18 26 22 16 30 16s14-4 18-9"/></svg></span></span><span><span class="k-dim">,</span>
+            keeps your face in the <span class="kin__w">corner<span class="kin__chip kin__chip--cam" aria-hidden="true"><video src="/assets/cam/cam.mp4" poster="/assets/cam/cam.jpg" autoplay muted loop playsinline></video></span></span></span>
+            <span class="k-dim">and costs</span> <span class="kin__w"><span class="kin__chip kin__chip--price">$0</span><span class="k-dim">.</span></span>
+          </h2>
+        </div>
+        <div class="zc rv" data-closeup role="img" aria-label="A zoomed in recording: someone types github.com/kwzrl/yapcam into the browser bar.">
+          <div class="zc__in">
+            <div class="zc__sky"></div>
+            <div class="zc__bar">
+              <svg class="zc__ic" viewBox="0 0 48 48"><path d="M8 30V12a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v8"/><path d="M24 22l14 6-6 2.5-2.5 6.5z"/></svg>
+              <svg class="zc__ic" viewBox="0 0 48 48"><path d="M40 24H8M20 12 8 24l12 12"/></svg>
+              <svg class="zc__ic" viewBox="0 0 48 48"><path d="M8 24h32M28 12l12 12-12 12"/></svg>
+              <div class="zc__url">
+                <svg class="zc__tabs" viewBox="0 0 48 48"><rect x="7" y="18" width="34" height="24" rx="5"/><path d="M11 12h26M15 6h18"/></svg>
+                <span class="zc__text" data-type></span><i class="zc__caret"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Made with Yapcam (pen.dev "Made in pen.dev" gallery) -->
+
+    <!-- Toolbar on the stone -->
+    <section class="sec" id="bar" aria-labelledby="bar-title">
+      <div class="wrap">
+        <div class="sec__head sec__head--center">
+          <h2 class="h h--center kh kh--c rv" id="bar-title"><span class="kh__l">One bar</span> <span class="kh__l">Every source</span></h2>
+          <p class="kh-lede kh-lede--c rv">Display, window or area, with camera, mic and system audio. <b>Pick what goes in, then record.</b></p>
+
+        </div>
+      </div>
+      <div class="rock rv" data-bar>
+        <div class="rock__stone" aria-hidden="true">
+          <div class="crys"><picture>
+            <source srcset="/assets/stage/cluster-cut.webp" type="image/webp">
+            <img src="/assets/stage/cluster-cut.png" alt="" width="1163" height="890" loading="lazy" decoding="async">
+          </picture></div>
+          <div class="crys crys--refl"><picture>
+            <source srcset="/assets/stage/cluster-cut.webp" type="image/webp">
+            <img src="/assets/stage/cluster-cut.png" alt="" width="1163" height="890" loading="lazy" decoding="async">
+          </picture></div>
+        </div>
+        <div class="rock__ui" data-bar-ui></div>
+      </div>
+    </section>
+
+    <!-- Zoom ----------------------------------------------------------------- -->
+    <div data-k="regional"></div>
+    <div data-k="pixel-diff"></div>
+    <div data-k="references"></div>
+    <div data-k="hex-colors"></div>
+    <!-- results: Krea "Ein Modell / Jedes Briefing" carousel (replaced the live "Made" rail, Kilian 12:40) -->
+    <div data-k="use-cases"></div>
+    <div data-k="native-2k"></div>
+    <div data-k="plugins"></div>
+    <div data-k="compare"></div>
+    <div data-k="faq"></div>
+
+    <section class="close" aria-labelledby="close-title">
+      <div class="wrap">
+        <yapcam-icon size="132"></yapcam-icon>
+        <h2 class="h h--end h--center kh" id="close-title">What will you record first?</h2>
+        <div class="hero__cta">
+          <div class="hero__btns">
+            <a class="pill" href="https://github.com/kwzrl/yapcam/releases/latest/download/Yapcam.dmg" data-download rel="noopener">Download for Mac</a>
+            <a class="pill pill--ghost" href="https://github.com/kwzrl/yapcam" rel="noopener" data-star>Star on GitHub</a>
+          </div>
+          <p class="hero__req" data-release-line>Version 0.11.0 · 8.1 MB · macOS 15 or later on Apple Silicon</p>
+          <p class="hero__req">Early and moving fast. Expect rough edges and frequent updates.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <span>Yapcam is open source under the <a href="https://github.com/kwzrl/yapcam/blob/main/LICENSE" rel="noopener">Apache License 2.0</a>.</span>
+      <span><a href="https://github.com/kwzrl/yapcam" rel="noopener">GitHub</a> · <a href="https://github.com/kwzrl/yapcam/releases" rel="noopener">Releases</a> · <a href="https://github.com/kwzrl/yapcam/issues" rel="noopener">Help and feedback</a> · <a href="#faq">FAQ</a> · <a href="#privacy">Privacy</a></span>
+    </div>
+  </footer>
+  <!-- Krea's dock: section tabs and the one call to action, shown once the hero is gone -->
+  <nav class="k-dock" aria-label="Sections">
+    <div class="k-dock__tabs">
+      <a href="#bar" data-dock="features">Features</a>
+      <a href="#use-cases" data-dock="use-cases">Use cases</a>
+      <a href="#compare" data-dock="price">Price</a>
+      <a href="#faq" data-dock="faq">FAQ</a>
+    </div>
+    <a class="k-btn k-btn--accent" href="https://github.com/kwzrl/yapcam/releases/latest/download/Yapcam.dmg" data-download>Download for free</a>
+  </nav>
+</body>
+</html>

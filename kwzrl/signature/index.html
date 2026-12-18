@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kilian Weinzierl’s signature</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url("../fonts/InterVariable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #fafafa;
+    }
+
+    main {
+      display: grid;
+      gap: 40px;
+      padding: 24px 0;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      outline-offset: 6px;
+      font: 520 13px/1.5 Inter, system-ui, sans-serif;
+      color: #111;
+    }
+
+    object {
+      display: block;
+      width: min(360px, 84vw);
+      max-height: max(240px, 50svh - 84px);
+      aspect-ratio: 1012 / 880;
+      pointer-events: none;
+    }
+
+    .caption {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      margin-top: 16px;
+    }
+
+    .replay {
+      display: flex;
+      align-items: center;
+      font-weight: 420;
+      color: #666;
+      text-underline-offset: 3px;
+    }
+
+    .replay::before {
+      content: "";
+      width: 1px;
+      height: 12px;
+      margin: 0 14px;
+      background: #d3d3d3;
+    }
+
+    button:is(:hover, :focus-visible) .replay {
+      color: #111;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <button type="button" aria-label="Replay Ink signature">
+      <object data="signature.svg" type="image/svg+xml" aria-hidden="true" tabindex="-1"></object>
+      <span class="caption">Ink <span class="replay">Replay</span></span>
+    </button>
+    <button type="button" aria-label="Replay Polished signature">
+      <object data="signature-polished.svg" type="image/svg+xml" aria-hidden="true" tabindex="-1"></object>
+      <span class="caption">Polished <span class="replay">Replay</span></span>
+    </button>
+    <button id="kwzrl" type="button" aria-label="Replay KWzrl signature">
+      <object data="signature-kwzrl.svg" type="image/svg+xml" aria-hidden="true" tabindex="-1"></object>
+      <span class="caption">KWzrl <span class="replay">Replay</span></span>
+    </button>
+  </main>
+  <script type="module">
+    // Local files cannot reliably import modules or access another document.
+    const controls = location.protocol === 'file:' ? null : await import('./signature.js');
+    for (const button of document.querySelectorAll('button')) {
+      const art = button.querySelector('object');
+      button.onclick = () => {
+        if (controls) {
+          const svg = art.contentDocument?.documentElement;
+          if (svg?.setCurrentTime) controls.play(svg);
+        } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          art.data = art.data;
+        }
+      };
+    }
+  </script>
+</body>
+</html>

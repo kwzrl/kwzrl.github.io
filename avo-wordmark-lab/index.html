@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avo Wordmark Lab: directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root { --page: #d9d9d5; --ink: #111; --muted: #6b6b66; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 13px/1.5 "IBM Plex Mono", ui-monospace, monospace; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 14px 40px; background: #111; color: #eee; }
+  .top b { font-weight: 500; letter-spacing: .08em; }
+  .top .sp { flex: 1; }
+  .top label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #bbb; }
+  .top input[type=range] { width: 140px; accent-color: #eee; }
+  .top button { font: inherit; border: 1px solid #555; background: transparent; color: #eee; padding: 5px 12px; cursor: pointer; }
+  .top button:hover { border-color: #eee; }
+  nav.jump { display: flex; gap: 14px; }
+  nav.jump a { color: #bbb; text-decoration: none; }
+  nav.jump a:hover { color: #fff; }
+
+  section.dir { padding: 56px 40px 64px; border-top: 1px solid #0002; }
+  .dir-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 20px; }
+  .dir-head .no { font-size: 12px; color: var(--muted); }
+  .dir-head h2 { margin: 0; font: 500 15px "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .dir-head p { margin: 0; color: var(--muted); max-width: 760px; }
+  .ctx { display: flex; flex-direction: column; gap: 6px; }
+  .ctx .lbl { font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .ctx svg { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px #0001; }
+  .row { display: grid; gap: 22px; margin-top: 22px; }
+  .row.r2 { grid-template-columns: 3fr 1fr 1fr 1fr; align-items: end; }
+  .ctx.round svg { border-radius: 50%; }
+  .ctx.square svg { border-radius: 12%; }
+  .ctx.icon svg { border-radius: 22.5%; }
+  .note { padding: 28px 40px 60px; color: var(--muted); max-width: 900px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>AVO WORDMARK LAB</b>
+  <nav class="jump"><a href="#A">A</a><a href="#B">B</a><a href="#C">C</a><a href="#D">D</a><a href="#E">E</a></nav>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="guides" checked> Construction</label>
+  <label>Weight <input type="range" id="weight" min="400" max="900" step="10" value="600"></label>
+  <button id="invert">Invert B/W</button>
+</div>
+
+<div id="dirs"></div>
+
+<p class="note">Directions only, nothing final. A, C and D start from Bodoni Moda (Google Fonts, SIL Open Font License). B and E are drawn from geometric primitives in code, no font. The A24 wordmark is GrandArmy's custom work and is only the mood reference here, not a template.</p>
+
+<script>
+const S = { guides: true, weight: 600, invert: false };
+const SERIF = '"Bodoni Moda"', MONO = '"IBM Plex Mono"';
+let uid = 0;
+
+/* ---------- text metrics (tight, via canvas) ---------- */
+const mc = document.createElement("canvas").getContext("2d");
+function measure(str, size) {
+  mc.font = `${S.weight} ${size}px ${SERIF}`;
+  const m = mc.measureText(str);
+  return { adv: m.width, left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent };
+}
+// Fit a string into a box centred on (cx, cy). Returns size, origin and per-glyph boxes.
+function fitText(str, cx, cy, bw, bh) {
+  const m0 = measure(str, 100);
+  const size = 100 * Math.min(bw / (m0.left + m0.right), bh / (m0.asc + m0.desc));
+  const m = measure(str, size);
+  const x = cx - (m.right - m.left) / 2, y = cy + (m.asc - m.desc) / 2;
+  const glyphs = [...str].map((ch, i) => {
+    // Glyph start = width of the string up to and including it, minus its own advance (keeps pair kerning right).
+    const g = measure(ch, size), off = measure(str.slice(0, i + 1), size).adv - g.adv;
+    return { ch, x0: x + off - g.left, x1: x + off + g.right, top: y - g.asc, bot: y + g.desc };
+  });
+  return { size, x, y, m, glyphs, x0: x - m.left, x1: x + m.right, top: y - m.asc, bot: y + m.desc };
+}
+const textEl = (t, str, fill, extra = "") =>
+  `<text x="${t.x}" y="${t.y}" font-family='${SERIF}' font-weight="${S.weight}" font-size="${t.size}" fill="${fill}" style="font-optical-sizing:auto" ${extra}>${str}</text>`;
+const mono = (x, y, size, fill, str, anchor = "start", extra = "") =>
+  `<text x="${x}" y="${y}" font-family='${MONO}' font-size="${size}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${size * 0.12}" ${extra}>${str}</text>`;
+const hl = (x1, y1, x2, y2, c, w, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+const cross = (x, y, r, c, w) => hl(x - r, y, x + r, y, c, w) + hl(x, y - r, x, y + r, c, w);
+
+/* ---------- geometric glyphs for B and E (units, baseline y = 0) ---------- */
+const GB = {
+  A: { w: [-50, 600], polys: [
+      [[-6, 0], [8, 0], [286, -700], [272, -700]],
+      [[262, -700], [312, -700], [560, 0], [430, 0]],
+      [[88, -232], [380, -232], [380, -220], [88, -220]],
+      [[-50, -12], [62, -12], [62, 0], [-50, 0]],
+      [[400, -12], [600, -12], [600, 0], [400, 0]] ] },
+  v: { w: [-40, 470], polys: [
+      [[0, -470], [118, -470], [232, 0], [200, 0]],
+      [[408, -470], [420, -470], [226, 0], [214, 0]],
+      [[-40, -470], [150, -470], [150, -458], [-40, -458]],
+      [[360, -470], [470, -470], [470, -458], [360, -458]] ] },
+  o: { w: [0, 450], ring: { cx: 225, cy: -240, rx: 225, ry: 250, irx: 142, iry: 236 } },
+};
+const ADV = { A: 610, v: 480, o: 470 };
+function layoutUnits(str) {
+  let x = 0; const items = [];
+  for (const ch of str) { items.push({ ch, x }); x += ADV[ch]; }
+  const first = GB[str[0]], last = GB[str[str.length - 1]];
+  return { items, x0: first.w[0], x1: items[items.length - 1].x + last.w[1], top: -700, bot: 12 };
+}
+const ellipsePath = (cx, cy, rx, ry) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${rx * 2},0 a${rx},${ry} 0 1,0 ${-rx * 2},0 Z`;
+function fitUnits(str, cx, cy, bw, bh) {
+  const L = layoutUnits(str), W = L.x1 - L.x0, H = L.bot - L.top;
+  const k = Math.min(bw / W, bh / H);
+  const tx = cx - (L.x0 + W / 2) * k, ty = cy - (L.top + H / 2) * k;
+  return { L, k, tx, ty, P: (x, y) => [tx + x * k, ty + y * k] };
+}
+
+/* ---------- directions ---------- */
+const DIRS = [
+{ id: "A", name: "Blueprint Didone", desc: "Didone contrast with its construction drawing left visible: cap and x-height lines, the o's circle, dimensions. The letters are the result, the drawing is the brand.",
+  draw(c) {
+    const t = fitText(c.str, c.cx, c.cy, c.bw, c.bh);
+    let g = "";
+    if (S.guides && c.detail !== "none") {
+      const gc = c.fg, op = `opacity="${c.detail === "full" ? .45 : .35}"`, lw = c.lw;
+      const cap = t.glyphs[0].top, xh = (t.glyphs.find(q => q.ch === "o") || t.glyphs[0]).top;
+      const ext = c.detail === "full" ? c.w * 0.06 : c.w * 0.03;
+      g += `<g ${op}>` + hl(t.x0 - ext, t.y, t.x1 + ext, t.y, gc, lw);
+      if (c.detail !== "low") {
+        g += hl(t.x0 - ext, cap, t.x1 + ext, cap, gc, lw) + hl(t.x0 - ext, xh, t.x1 + ext, xh, gc, lw, `stroke-dasharray="${lw * 6} ${lw * 4}"`);
+        const o = t.glyphs.find(q => q.ch === "o");
+        if (o) {
+          const ocx = (o.x0 + o.x1) / 2, ocy = (o.top + o.bot) / 2, r = Math.max(o.x1 - o.x0, o.bot - o.top) / 2;
+          g += `<circle cx="${ocx}" cy="${ocy}" r="${r}" fill="none" stroke="${gc}" stroke-width="${lw}"/>` + cross(ocx, ocy, r * 0.18, gc, lw);
+        }
+        const a = t.glyphs[0];
+        g += cross((a.x0 + a.x1) / 2, a.top, t.size * 0.05, gc, lw);
+      }
+      if (c.detail === "full") {
+        const fs = c.h * 0.022, dy = t.y + t.size * 0.16;
+        g += hl(t.x0, dy, t.x1, dy, gc, lw) + hl(t.x0, dy - fs * .5, t.x0, dy + fs * .5, gc, lw) + hl(t.x1, dy - fs * .5, t.x1, dy + fs * .5, gc, lw);
+        g += mono((t.x0 + t.x1) / 2, dy + fs * 1.6, fs, gc, `W ${((t.x1 - t.x0) / t.size).toFixed(3)} EM`, "middle");
+        g += mono(t.x0 - ext, cap - fs * .5, fs, gc, `CAP ${((t.y - cap) / t.size).toFixed(3)}`);
+        g += mono(t.x0 - ext, xh - fs * .5, fs, gc, `X ${((t.y - xh) / t.size).toFixed(3)}`);
+        g += mono(t.x0 - ext, t.y - fs * .5, fs, gc, `BASE 0`);
+        const m = c.w * 0.03, ml = c.w * 0.02;
+        for (const [x, y, sx, sy] of [[m, m, 1, 1], [c.w - m, m, -1, 1], [m, c.h - m, 1, -1], [c.w - m, c.h - m, -1, -1]])
+          g += hl(x, y, x + ml * sx, y, gc, lw) + hl(x, y, x, y + ml * sy, gc, lw);
+      }
+      g += `</g>`;
+    }
+    return g + textEl(t, c.str, c.fg);
+  } },
+
+{ id: "B", name: "Built from primitives", desc: "No font. Every letter is polygons and ellipses with Didone contrast, and the anchor points stay visible like in a vector editor. Says: we are the tool the forms are made with.",
+  draw(c) {
+    const f = fitUnits(c.str, c.cx, c.cy, c.bw, c.bh);
+    let shapes = "", handles = "", guides = "";
+    const hs = Math.max(c.lw * 3.2, 3);
+    for (const it of f.L.items) {
+      const G = GB[it.ch];
+      if (G.polys) for (const p of G.polys) {
+        const pts = p.map(([x, y]) => f.P(it.x + x, y));
+        shapes += `<polygon points="${pts.map(q => q.join(",")).join(" ")}" fill="${c.fg}"/>`;
+        if (c.detail === "full") for (const [x, y] of pts) handles += `<rect x="${x - hs / 2}" y="${y - hs / 2}" width="${hs}" height="${hs}" fill="${c.bg}" stroke="${c.fg}" stroke-width="${c.lw}"/>`;
+      }
+      if (G.ring) {
+        const R = G.ring, [cx, cy] = f.P(it.x + R.cx, R.cy);
+        shapes += `<path fill-rule="evenodd" fill="${c.fg}" d="${ellipsePath(cx, cy, R.rx * f.k, R.ry * f.k)} ${ellipsePath(cx, cy, R.irx * f.k, R.iry * f.k)}"/>`;
+        if (c.detail === "full") {
+          for (const [x, y] of [[cx - R.rx * f.k, cy], [cx + R.rx * f.k, cy], [cx, cy - R.ry * f.k], [cx, cy + R.ry * f.k], [cx - R.irx * f.k, cy], [cx + R.irx * f.k, cy]])
+            handles += `<rect x="${x - hs / 2}" y="${y - hs / 2}" width="${hs}" height="${hs}" fill="${c.bg}" stroke="${c.fg}" stroke-width="${c.lw}"/>`;
+          guides += cross(cx, cy, R.rx * f.k * 0.15, c.fg, c.lw);
+        }
+        if (c.detail !== "low" && c.detail !== "none") guides += `<ellipse cx="${cx}" cy="${cy}" rx="${R.rx * f.k * 1.12}" ry="${R.ry * f.k * 1.12}" fill="none" stroke="${c.fg}" stroke-width="${c.lw}" stroke-dasharray="${c.lw * 5} ${c.lw * 4}" opacity=".45"/>`;
+      }
+    }
+    if (c.detail === "full") {
+      const [, by] = f.P(0, 0), [, ty] = f.P(0, -700);
+      guides += `<g opacity=".35">${hl(c.w * 0.04, by, c.w * 0.96, by, c.fg, c.lw)}${hl(c.w * 0.04, ty, c.w * 0.96, ty, c.fg, c.lw)}</g>`;
+    }
+    return (S.guides ? guides : "") + shapes + (S.guides ? handles : "");
+  } },
+
+{ id: "C", name: "Didone + Mono", desc: "The wordmark stays a pure Didone; the technical side comes from a monospace system around it: STUDIO, coordinates, version, rules. Like a spec sheet next to a film title.",
+  draw(c) {
+    let g = "";
+    if (c.kind === "header") {
+      const t = fitText(c.str, c.cx, c.cy, c.bw, c.bh), fs = c.h * 0.17, x = t.x1 + c.h * 0.35;
+      g += textEl(t, c.str, c.fg) + hl(x, t.top, x, t.bot, c.fg, c.lw) + mono(x + c.h * 0.3, t.y, fs, c.fg, "STUDIO");
+      return g;
+    }
+    if (c.kind === "icon") {
+      const t = fitText(c.str, c.cx, c.cy, c.bw, c.bh), fs = c.h * 0.06;
+      return textEl(t, c.str, c.fg) + mono(c.w * 0.9, c.h * 0.13, fs, c.fg, "01", "end") + hl(c.w * 0.1, c.h * 0.87, c.w * 0.9, c.h * 0.87, c.fg, c.lw * 1.5);
+    }
+    const big = c.kind === "specimen" || c.kind === "banner";
+    const t = fitText(c.str, big ? c.w * 0.4 : c.cx, c.cy - (big ? 0 : c.h * 0.06), big ? c.bw * 0.82 : c.bw, c.bh);
+    g += textEl(t, c.str, c.fg);
+    if (big) {
+      const fs = c.h * 0.032, x = c.w * 0.72, top = t.top;
+      g += hl(x - c.w * 0.03, top, x - c.w * 0.03, t.y, c.fg, c.lw);
+      ["STUDIO", "FILM · AGENTS · CANVAS", "", "48.1372° N", "11.5756° E", "", "EST. 2026", "BUILD 0.1"].forEach((l, i) =>
+        g += mono(x, top + fs * 1 + i * fs * 1.7, fs, c.fg, l));
+      g += hl(c.w * 0.06, c.h * 0.88, c.w * 0.94, c.h * 0.88, c.fg, c.lw) + mono(c.w * 0.06, c.h * 0.94, fs * 0.85, c.fg, "AVO STUDIO — THE OPEN CANVAS FOR FILM") + mono(c.w * 0.94, c.h * 0.94, fs * 0.85, c.fg, "AVOGRAM.COM", "end");
+    } else {
+      const fs = c.h * 0.05;
+      g += mono(c.cx, t.bot + fs * 2.2, fs, c.fg, "STUDIO", "middle");
+    }
+    return g;
+  } },
+
+{ id: "D", name: "Cut / machined", desc: "Didone letters sliced once at half x-height and shifted, like a part off a milling machine. Registration ticks mark the cut line.",
+  draw(c) {
+    const t = fitText(c.str, c.cx, c.cy, c.bw, c.bh);
+    const o = t.glyphs.find(q => q.ch === "o") || t.glyphs[0];
+    const cutY = t.y - (t.y - o.top) * 0.5, gap = Math.max(t.size * 0.022, 1.5), shift = t.size * 0.035;
+    const id1 = "cA" + (++uid), id2 = "cB" + uid;
+    let g = `<defs><clipPath id="${id1}"><rect x="0" y="0" width="${c.w}" height="${cutY - gap / 2}"/></clipPath><clipPath id="${id2}"><rect x="0" y="${cutY + gap / 2}" width="${c.w}" height="${c.h}"/></clipPath></defs>`;
+    g += `<g clip-path="url(#${id1})"><g transform="translate(${shift},0)">${textEl(t, c.str, c.fg)}</g></g>`;
+    g += `<g clip-path="url(#${id2})">${textEl(t, c.str, c.fg)}</g>`;
+    if (S.guides && c.detail !== "none") {
+      const tk = c.detail === "full" ? c.w * 0.035 : c.w * 0.025, pad = c.w * 0.02;
+      g += `<g opacity=".6">${hl(t.x0 - pad - tk, cutY, t.x0 - pad, cutY, c.fg, c.lw)}${hl(t.x1 + shift + pad, cutY, t.x1 + shift + pad + tk, cutY, c.fg, c.lw)}</g>`;
+      if (c.detail === "full") {
+        const fs = c.h * 0.022;
+        g += mono(t.x1 + shift + pad + tk + fs * .6, cutY + fs * .35, fs, c.fg, `CUT ${((t.y - cutY) / t.size).toFixed(3)} / Δ ${(shift / t.size).toFixed(3)}`, "start", `opacity=".6"`);
+      }
+    }
+    return g;
+  } },
+
+{ id: "E", name: "Hairline system", desc: "Contrast taken apart: thick strokes become solid blocks, thin strokes become plotter hairlines, and they never touch. Reads as a system diagram of a Didone.",
+  draw(c) {
+    const f = fitUnits(c.str, c.cx, c.cy, c.bw, c.bh);
+    const hw = Math.max(c.lw * 1.4, c.h * 0.0045);
+    let g = "";
+    const poly = pts => `<polygon points="${pts.map(([x, y]) => f.P(x, y).join(",")).join(" ")}" fill="${c.fg}"/>`;
+    const line = (x1, y1, x2, y2) => { const [a, b] = f.P(x1, y1), [d, e] = f.P(x2, y2); return hl(a, b, d, e, c.fg, hw, `stroke-linecap="butt"`); };
+    for (const it of f.L.items) {
+      const X = it.x;
+      if (it.ch === "A") {
+        g += line(X + 0, 0, X + 262, -672);
+        g += poly([[X + 300, -700], [X + 346, -700], [X + 560, 0], [X + 440, 0]]);
+        g += line(X + 102, -226, X + 362, -226);
+      }
+      if (it.ch === "v") {
+        g += poly([[X + 0, -470], [X + 118, -470], [X + 228, 0], [X + 186, 0]]);
+        g += line(X + 420, -470, X + 252, -28);
+      }
+      if (it.ch === "o") {
+        const R = GB.o.ring, [cx, cy] = f.P(X + R.cx, R.cy), id = "eo" + (++uid);
+        const band = R.ry * f.k * 0.62;
+        g += `<defs><clipPath id="${id}"><rect x="${cx - R.rx * f.k - 2}" y="${cy - band}" width="${R.rx * f.k * 2 + 4}" height="${band * 2}"/></clipPath></defs>`;
+        g += `<path clip-path="url(#${id})" fill-rule="evenodd" fill="${c.fg}" d="${ellipsePath(cx, cy, R.rx * f.k, R.ry * f.k)} ${ellipsePath(cx, cy, R.irx * f.k, R.iry * f.k)}"/>`;
+        g += `<ellipse cx="${cx}" cy="${cy}" rx="${(R.rx + R.irx) / 2 * f.k}" ry="${(R.ry + R.iry) / 2 * f.k}" fill="none" stroke="${c.fg}" stroke-width="${hw}"/>`;
+      }
+    }
+    if (S.guides && c.detail === "full") {
+      const [, by] = f.P(0, 0), fs = c.h * 0.022;
+      g += `<g opacity=".4">${hl(c.w * 0.05, by + c.h * 0.08, c.w * 0.95, by + c.h * 0.08, c.fg, c.lw)}</g>`;
+      g += mono(c.w * 0.05, by + c.h * 0.08 + fs * 1.8, fs, c.fg, "BLOCK = STEM · LINE = HAIRLINE · GAP = 0.04 EM", "start", `opacity=".6"`);
+    }
+    return g;
+  } },
+];
+
+/* ---------- contexts ---------- */
+// colours: true = white on black, false = black on white (before invert)
+const CTX = [
+  { kind: "specimen", label: "Specimen", w: 1600, h: 640, dark: true, str: "Avo", box: [0.62, 0.42], detail: "full" },
+  { kind: "header", label: "Website header", w: 1600, h: 88, dark: false, str: "Avo", box: null, detail: "none" },
+  { kind: "banner", label: "X banner 1500×500", w: 1500, h: 500, dark: true, str: "Avo", box: [0.5, 0.36], detail: "mid" },
+  { kind: "avatar", label: "X avatar · round", w: 400, h: 400, dark: true, str: "Avo", box: [0.66, 0.28], detail: "low", cls: "round" },
+  { kind: "avatar", label: "X avatar · org (square)", w: 400, h: 400, dark: false, str: "Avo", box: [0.7, 0.3], detail: "low", cls: "square" },
+  { kind: "icon", label: "App icon", w: 1024, h: 1024, dark: true, str: "A", box: [0.5, 0.5], detail: "low", cls: "icon" },
+];
+
+function renderCtx(dir, X) {
+  const dark = X.dark !== S.invert, fg = dark ? "#f2f2ee" : "#0b0b0b", bg = dark ? "#0b0b0b" : "#f2f2ee";
+  const c = { ...X, fg, bg, lw: Math.max(1, X.h / 420) * (X.kind === "specimen" ? 1.1 : 1) };
+  if (X.kind === "header") { c.bw = X.h * 1.3; c.bh = X.h * 0.46; c.cx = 48 + c.bw / 2; c.cy = X.h / 2; c.lw = 1; }
+  else { c.bw = X.w * X.box[0]; c.bh = X.h * X.box[1]; c.cx = X.w / 2; c.cy = X.h / 2; }
+  let inner = dir.draw(c);
+  if (X.kind === "header") {
+    const fs = 15;
+    inner += mono(X.w - 48, X.h / 2 + fs * 0.35, fs, fg, "Studio&#160;&#160;&#160;&#160;&#160;Docs&#160;&#160;&#160;&#160;&#160;Pricing&#160;&#160;&#160;&#160;&#160;Request access →", "end", `xml:space="preserve"`);
+    inner += hl(0, X.h - 0.5, X.w, X.h - 0.5, fg, 1, `opacity=".15"`);
+  }
+  return `<svg viewBox="0 0 ${X.w} ${X.h}" xmlns="http://www.w3.org/2000/svg"><rect width="${X.w}" height="${X.h}" fill="${bg}"/>${inner}</svg>`;
+}
+
+function render() {
+  document.getElementById("dirs").innerHTML = DIRS.map((d, i) => {
+    const cell = X => `<div class="ctx ${X.cls || ""}"><span class="lbl">${X.label}</span>${renderCtx(d, X)}</div>`;
+    return `<section class="dir" id="${d.id}">
+      <div class="dir-head"><span class="no">${d.id} / ${DIRS.length}</span><h2>${d.name}</h2><p>${d.desc}</p></div>
+      ${cell(CTX[0])}
+      <div class="row">${cell(CTX[1])}</div>
+      <div class="row r2">${cell(CTX[2])}${cell(CTX[3])}${cell(CTX[4])}${cell(CTX[5])}</div>
+    </section>`;
+  }).join("");
+}
+
+document.getElementById("guides").onchange = e => { S.guides = e.target.checked; render(); };
+document.getElementById("weight").oninput = e => { S.weight = +e.target.value; render(); };
+document.getElementById("invert").onclick = () => { S.invert = !S.invert; render(); };
+
+// Metrics need the real fonts; wait for them before the first render.
+Promise.all([
+  document.fonts.load(`600 100px ${SERIF}`, "Avo"),
+  document.fonts.load(`400 20px ${MONO}`, "STUDIO"),
+]).then(() => document.fonts.ready).then(render, render);
+</script>
+</body>
+</html>

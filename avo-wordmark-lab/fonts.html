@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avo: type lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d9d5; color: #111; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 12px 40px; background: #111; color: #eee; }
+  .top b { font-weight: 600; letter-spacing: .08em; }
+  .top a { color: #888; text-decoration: none; } .top a:hover { color: #fff; }
+  .top .sp { flex: 1; }
+  .top input[type=text] { font: inherit; width: 120px; padding: 5px 8px; background: #000; color: #fff; border: 1px solid #555; }
+  .top label { display: flex; gap: 6px; align-items: center; color: #bbb; cursor: pointer; }
+  .top input[type=range] { width: 110px; accent-color: #eee; }
+  .top button { font: inherit; border: 1px solid #555; background: transparent; color: #eee; padding: 5px 12px; cursor: pointer; }
+  .top button.on { background: #eee; color: #111; }
+  main { padding: 28px 40px 80px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin: 34px 0 4px; }
+  h2:first-child { margin-top: 0; }
+  .sub { color: #6b6b66; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card, 380px), 1fr)); gap: 16px; }
+  .card { position: relative; background: var(--bg); color: var(--fg); aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; cursor: pointer; outline: 3px solid transparent; outline-offset: 3px; }
+  .card:hover { outline-color: #0003; }
+  .card.fav { outline-color: #111; }
+  .card .w { font-size: var(--size, 120px); line-height: 1; white-space: nowrap; padding-bottom: .08em; }
+  .card .meta { position: absolute; left: 12px; bottom: 9px; right: 12px; display: flex; justify-content: space-between; font-size: 11px; opacity: .55; }
+  .card .star { position: absolute; top: 8px; right: 12px; font-size: 18px; opacity: 0; }
+  .card.fav .star { opacity: 1; }
+  .card .av { position: absolute; top: 10px; left: 10px; width: 54px; height: 54px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; overflow: hidden; }
+  .card .av span { font-size: 22px; line-height: 1; padding-bottom: .06em; white-space: nowrap; }
+  .card.missing .w { font-family: ui-monospace, monospace !important; font-size: 14px; opacity: .5; }
+  body { --fg: #f2f2ee; --bg: #0b0b0b; }
+  body.inv { --fg: #0b0b0b; --bg: #f2f2ee; }
+  body.favonly .card:not(.fav) { display: none; }
+  body.favonly h2, body.favonly .sub { display: none; }
+</style>
+</head>
+<body>
+<div class="top">
+  <b>AVO · TYPE LAB</b>
+  <a href="sketches.html">← sketches</a>
+  <span class="sp"></span>
+  <label>Text <input type="text" id="txt" value="Avo"></label>
+  <label>Size <input type="range" id="size" min="60" max="220" value="130"></label>
+  <label><input type="checkbox" id="swsh"> Swashes</label>
+  <label><input type="checkbox" id="dlig"> Ligatures+</label>
+  <label><input type="checkbox" id="salt"> Alternates</label>
+  <button id="inv">Invert B/W</button>
+  <button id="fav">★ Favorites only</button>
+</div>
+<main id="app"></main>
+
+<script>
+// [label, Google Fonts family spec, CSS family, weight, style, extra CSS, note]
+const GROUPS = [
+  { title: "Deco & Didone · closest to A24", sub: "High contrast, art-deco or fashion-magazine feel. The A24 mark comes from this world.", fonts: [
+    ["Kalnia", "Kalnia:wght@100..700", "Kalnia", 600, "normal", "", "deco, very close in spirit"],
+    ["Kalnia Light", "Kalnia:wght@100..700", "Kalnia", 250, "normal", "", ""],
+    ["Bodoni Moda Black", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 900, "normal", "", ""],
+    ["Bodoni Moda Italic", "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", "Bodoni Moda", 600, "italic", "", ""],
+    ["Playfair Display Black", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 900, "normal", "", ""],
+    ["Playfair Display Italic", "Playfair+Display:ital,wght@0,400..900;1,400..900", "Playfair Display", 500, "italic", "", "curly v and o"],
+    ["Abril Fatface", "Abril+Fatface", "Abril Fatface", 400, "normal", "", ""],
+    ["Rozha One", "Rozha+One", "Rozha One", 400, "normal", "", ""],
+    ["Gloock", "Gloock", "Gloock", 400, "normal", "", ""],
+    ["DM Serif Display", "DM+Serif+Display:ital@0;1", "DM Serif Display", 400, "normal", "", ""],
+    ["DM Serif Display Italic", "DM+Serif+Display:ital@0;1", "DM Serif Display", 400, "italic", "", ""],
+    ["Yeseva One", "Yeseva+One", "Yeseva One", 400, "normal", "", ""],
+    ["Chonburi", "Chonburi", "Chonburi", 400, "normal", "", ""],
+    ["Limelight", "Limelight", "Limelight", 400, "normal", "", "pure 1930s deco"],
+    ["Federo", "Federo", "Federo", 400, "normal", "", "deco"],
+    ["Poiret One", "Poiret+One", "Poiret One", 400, "normal", "", "thin deco"],
+    ["Italiana", "Italiana", "Italiana", 400, "normal", "", ""],
+    ["Bellefair", "Bellefair", "Bellefair", 400, "normal", "", ""],
+  ] },
+  { title: "Characterful serifs · curves with a twist", sub: "Serifs with personality: wonky, soft or swashy details that are easy to make our own.", fonts: [
+    ["Fraunces Wonky Black", "Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1", "Fraunces", 900, "normal", "font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144", ""],
+    ["Fraunces Italic Soft", "Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1", "Fraunces", 400, "italic", "font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144", ""],
+    ["Fraunces Sharp Light", "Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1", "Fraunces", 200, "normal", "font-variation-settings:'SOFT' 0,'WONK' 0,'opsz' 144", ""],
+    ["Instrument Serif", "Instrument+Serif:ital@0;1", "Instrument Serif", 400, "normal", "", ""],
+    ["Instrument Serif Italic", "Instrument+Serif:ital@0;1", "Instrument Serif", 400, "italic", "", ""],
+    ["Young Serif", "Young+Serif", "Young Serif", 400, "normal", "", ""],
+    ["Della Respira", "Della+Respira", "Della Respira", 400, "normal", "", ""],
+    ["Cinzel Decorative", "Cinzel+Decorative:wght@400;700;900", "Cinzel Decorative", 700, "normal", "", "ornate caps"],
+    ["Elsie Swash Caps", "Elsie+Swash+Caps:wght@400;900", "Elsie Swash Caps", 900, "normal", "", "swash capitals"],
+    ["Cormorant Garamond Italic", "Cormorant+Garamond:ital,wght@1,300..700", "Cormorant Garamond", 500, "italic", "", ""],
+  ] },
+  { title: "Swash & script · maximum flourish", sub: "Pure Schnörkel. Usually too much as is, but a single swash from here (the A's entry stroke, the o's tail) can become our signature.", fonts: [
+    ["Pinyon Script", "Pinyon+Script", "Pinyon Script", 400, "normal", "", ""],
+    ["Parisienne", "Parisienne", "Parisienne", 400, "normal", "", ""],
+    ["Great Vibes", "Great+Vibes", "Great Vibes", 400, "normal", "", ""],
+    ["Monsieur La Doulaise", "Monsieur+La+Doulaise", "Monsieur La Doulaise", 400, "normal", "", ""],
+    ["Italianno", "Italianno", "Italianno", 400, "normal", "", ""],
+    ["Rouge Script", "Rouge+Script", "Rouge Script", 400, "normal", "", ""],
+    ["Playball", "Playball", "Playball", 400, "normal", "", ""],
+    ["Ballet", "Ballet:opsz@16..72", "Ballet", 400, "normal", "", ""],
+    ["Corinthia", "Corinthia:wght@400;700", "Corinthia", 400, "normal", "", ""],
+    ["Imperial Script", "Imperial+Script", "Imperial Script", 400, "normal", "", ""],
+    ["Ephesis", "Ephesis", "Ephesis", 400, "normal", "", ""],
+  ] },
+];
+
+// Load every family on its own: one bad family name would make a combined request fail.
+const specs = [...new Set(GROUPS.flatMap(g => g.fonts.map(f => f[1])))];
+const failed = new Set();
+const sheets = specs.map(s => new Promise(res => {
+  const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = `https://fonts.googleapis.com/css2?family=${s}&display=block`;
+  l.onload = res; l.onerror = () => { failed.add(s); res(); };
+  document.head.appendChild(l);
+}));
+
+let favs = new Set(JSON.parse(localStorage.getItem("typelab-favs") || "[]"));
+const ui = Object.assign({ txt: "Avo", size: 130, swsh: false, dlig: false, salt: false, inv: false, favonly: false }, JSON.parse(localStorage.getItem("typelab-ui") || "{}"));
+const saveUI = () => localStorage.setItem("typelab-ui", JSON.stringify(ui));
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function feat() {
+  const f = []; if (ui.swsh) f.push('"swsh" 1'); if (ui.dlig) f.push('"dlig" 1'); if (ui.salt) f.push('"salt" 1');
+  return f.length ? `font-feature-settings:${f.join(",")};` : "";
+}
+function render() {
+  const t = esc(ui.txt || "Avo");
+  document.body.classList.toggle("inv", ui.inv);
+  document.body.classList.toggle("favonly", ui.favonly);
+  document.body.style.setProperty("--size", ui.size + "px");
+  document.body.style.setProperty("--card", Math.round(ui.size * 2.9) + "px");
+  document.getElementById("app").innerHTML = GROUPS.map(g => `<h2>${g.title}</h2><p class="sub">${g.sub}</p><div class="grid">` +
+    g.fonts.map(([label, spec, fam, w, st, extra, note]) => {
+      const css = `font-family:'${fam}',serif;font-weight:${w};font-style:${st};${extra};${feat()}`;
+      const ok = !failed.has(spec);
+      return `<div class="card ${favs.has(label) ? "fav" : ""} ${ok ? "" : "missing"}" data-l="${esc(label)}">
+        <div class="av"><span style="${css}">${t}</span></div>
+        <div class="w" style="${css}">${ok ? t : "font did not load"}</div>
+        <span class="star">★</span>
+        <div class="meta"><span>${label}</span><span>${note}</span></div></div>`;
+    }).join("") + `</div>`).join("");
+}
+
+document.getElementById("app").addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  const l = c.dataset.l; favs.has(l) ? favs.delete(l) : favs.add(l);
+  localStorage.setItem("typelab-favs", JSON.stringify([...favs])); c.classList.toggle("fav");
+});
+const bind = (id, key, ev = "input", fn = el => el.value) => {
+  const el = document.getElementById(id);
+  if (el.type === "checkbox") el.checked = ui[key]; else el.value = ui[key];
+  el.addEventListener(ev, () => { ui[key] = el.type === "checkbox" ? el.checked : (key === "size" ? +el.value : el.value); saveUI(); render(); });
+};
+bind("txt", "txt"); bind("size", "size"); bind("swsh", "swsh", "change"); bind("dlig", "dlig", "change"); bind("salt", "salt", "change");
+document.getElementById("inv").onclick = () => { ui.inv = !ui.inv; saveUI(); render(); };
+const favBtn = document.getElementById("fav");
+favBtn.onclick = () => { ui.favonly = !ui.favonly; favBtn.classList.toggle("on", ui.favonly); saveUI(); render(); };
+favBtn.classList.toggle("on", ui.favonly);
+
+// Render once fonts are in (and again as late ones arrive).
+render();
+document.fonts.ready.then(render);
+document.fonts.onloadingdone = () => render();
+// Ask for every face so the browser actually downloads it.
+Promise.all(sheets).then(() => Promise.allSettled(GROUPS.flatMap(g => g.fonts.map(([, , fam, w, st]) => document.fonts.load(`${st} ${w} 40px '${fam}'`, "Avo"))))).then(render);
+</script>
+</body>
+</html>

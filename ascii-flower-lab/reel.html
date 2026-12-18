@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Blume, Reel</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .label { position: fixed; left: 0; right: 0; bottom: calc(4.5% + 22px); display: flex; justify-content: center; gap: 1.4em;
+           font: 12px/1 Menlo, "DejaVu Sans Mono", monospace; color: #9a9a9a; letter-spacing: .02em; transition: opacity .5s; }
+  .label i { color: #6a6a6a; }
+  .embed .bars { display: none; }
+  .embed .label { display: none; }
+  .bars { position: fixed; left: 0; right: 0; bottom: 4.5%; display: flex; justify-content: center; gap: 8px; }
+  .bars button { width: 40px; height: 14px; padding: 6px 0; border: 0; background: none; cursor: pointer; }
+  .bars button::before { content: ""; display: block; height: 3px; border-radius: 2px; background: #e4e4e4; }
+  .bars i { display: block; height: 3px; margin-top: -3px; border-radius: 2px; background: #1d1a24; transform-origin: left; transform: scaleX(0); }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="ASCII flowers, one after another"></canvas>
+<div class="label" id="label" aria-live="polite"><span id="no"></span><span id="de"></span><i id="la"></i></div>
+<nav class="bars" id="bars" aria-label="Flowers"></nav>
+<script src="engine.js"></script>
+<script src="kit.js"></script>
+<script src="scenes-a.js"></script>
+<script src="scenes-b.js"></script>
+<script>
+// The flowers of the lab, in Riso, one after another. Uses the lab's own engine,
+// scenes and Riso layer (same posterize and mis-registration as index.html).
+const V = [
+  { de: 'Sonnenblume', la: 'Helianthus annuus', fn: sSunflower, cols: 132, o: { base: .34, gamma: 1.1 } },
+  { de: 'Rose', la: 'Rosa × hybrida', fn: sRose, cols: 132, o: { base: .2, gamma: 1.25 } },
+  { de: 'Klatschmohn', la: 'Papaver rhoeas', fn: sPoppy, cols: 132 },
+  { de: 'Pusteblume', la: 'Taraxacum officinale', fn: sDandelion, cols: 140, o: { edge: .3 } },
+  ...(window.V_B || []),
+];
+const ART_W = 105, ART_H = 148, COLS = .8, INK = '#1d1a24';
+const NOISE = `.,:;'"^~-_=+*!|/\\()[]{}<>#%@&?$oO0xX8vVwW`;
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let dpr = 1, CW = 0, CH = 0;
+function size() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  CW = innerWidth; CH = innerHeight;
+  cv.width = CW * dpr; cv.height = CH * dpr;
+}
+addEventListener('resize', () => { size(); if (cur) layout(cur); });
+size();
+
+function riso(res) {                         // the lab's Riso layer, unchanged
+  const src = res.canvas, k = 2, w = src.width / k, h = src.height / k;
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const tg = t.getContext('2d'); tg.filter = 'blur(1.5px) saturate(1.4)'; tg.drawImage(src, 0, 0, w, h);
+  const id = tg.getImageData(0, 0, w, h), d = id.data;
+  for (let p = 0; p < d.length; p += 4) {
+    for (let c = 0; c < 3; c++) d[p + c] = Math.round(d[p + c] / 127.5) * 127.5;
+    d[p + 3] = d[p + 3] > 90 ? 255 : 0;
+  }
+  tg.putImageData(id, 0, 0);
+  return { img: t, w, h };
+}
+
+function prepare(i) {
+  const v = V[i];
+  if (!v.res) {
+    v.o = { ratio: ART_H / ART_W, ...(v.o || {}) };
+    v.res = render(v.fn, Math.round(v.cols * COLS), v.o);
+    v.riso = riso(v.res);
+    v.cells = [];
+    v.res.grid.forEach((row, r) => row.forEach((cell, k) => {
+      if (cell.ch === ' ') return;
+      v.cells.push({ r, k, ch: cell.ch, fixed: cell.fixed,
+        tin: (r / v.res.rows) * .78 + Math.random() * .22,   // top to bottom, a little ragged
+        tout: Math.random() });
+    }));
+  }
+  return v;
+}
+
+let cur = null, fs = 0, ox = 0, oy = 0, aw = 0;
+function layout(v) {
+  const { cols, rows } = v.res;
+  fs = Math.min(CH * .78 / rows, CW * .62 / (cols * .602));
+  aw = cols * .602 * fs;
+  ox = (CW - aw) / 2; oy = (CH - rows * fs) / 2 - CH * .03;
+}
+
+function draw(v, phase, p) {                 // phase: in, hold, out; p: 0..1
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, CW, CH);
+  const R = v.riso, sx = aw / R.w;
+  if (phase === 'in') {                      // the colour grows down with the characters
+    const f = Math.min(1, p / .9);
+    if (f > 0) { g.globalAlpha = .62; g.drawImage(R.img, 0, 0, R.w, R.h * f, ox + 5 * sx, oy + 3 * sx, aw, R.h * f * sx); }
+  } else {
+    g.globalAlpha = .62 * (phase === 'out' ? 1 - Math.min(1, p * 1.6) : 1);
+    g.drawImage(R.img, ox + 5 * sx, oy + 3 * sx, aw, R.h * sx);   // mis-registered like the print
+  }
+  g.globalAlpha = 1;
+  g.font = `bold ${fs}px Menlo, "DejaVu Sans Mono", "Courier New", monospace`;
+  g.textBaseline = 'top';
+  const tick = Math.floor(performance.now() / 70);
+  for (const c of v.cells) {
+    let ch = c.ch, a = 1, col = c.fixed ? '#3a3a3a' : INK;
+    if (phase === 'in') {
+      const q = (p - c.tin) / .12;           // settle window per cell
+      if (q < -1) continue;
+      if (q < 0) { ch = NOISE[(c.r * 31 + c.k * 17 + tick) % NOISE.length]; a = .45 + .5 * (1 + q); col = c.hex; }
+    } else if (phase === 'out') {
+      const q = (p - c.tout * .7) / .3;
+      if (q > 1) continue;
+      if (q > 0) { ch = NOISE[(c.r * 13 + c.k * 7 + tick) % NOISE.length]; a = 1 - q; col = c.hex; }
+    }
+    g.globalAlpha = a;
+    g.fillStyle = col;
+    g.fillText(ch, ox + c.k * .602 * fs, oy + c.r * fs);
+  }
+  g.globalAlpha = 1;
+}
+
+addEventListener('message', e => { if (e.data && Number.isInteger(e.data.reelGo)) go(e.data.reelGo); });
+// progress bars, one per flower, like stories
+const bars = $('bars');
+V.forEach((v, j) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', `Flower ${j + 1}: ${v.de}`);
+  b.innerHTML = '<i></i>';
+  b.onclick = () => go(j);
+  bars.appendChild(b);
+});
+function paintBars(i, f) {
+  if (EMBED) parent.postMessage({ reel: 1, i, f, n: V.length, de: V[i].de, la: V[i].la }, '*');
+  [...bars.children].forEach((b, j) => b.firstChild.style.transform = `scaleX(${j < i ? 1 : j === i ? f : 0})`);
+}
+
+const T_IN = 1800, T_HOLD = 3000, T_OUT = 900, T_ALL = T_IN + T_HOLD + T_OUT;
+let idx = 0, t0 = 0;
+function go(i) {
+  idx = i; const v = prepare(i); cur = v; layout(v);
+  for (const c of v.cells) if (!c.hex) { const cell = v.res.grid[c.r][c.k]; c.hex = cell.col ? toHex(cell.col, .6, 1.08) : INK; }
+  $('no').textContent = 'No. ' + String(i + 1).padStart(2, '0'); $('de').textContent = v.de; $('la').textContent = v.la;
+  $('label').style.opacity = 1;
+  t0 = performance.now();
+  setTimeout(() => prepare((i + 1) % V.length), T_IN + 200);   // render the next one while this one holds
+}
+function frame(now) {
+  const t = now - t0, v = cur;
+  if (reduce) { draw(v, 'hold', 0); if (t > 4500) go((idx + 1) % V.length); paintBars(idx, Math.min(1, t / 4500)); return requestAnimationFrame(frame); }
+  paintBars(idx, Math.min(1, t / T_ALL));
+  if (t < T_IN) draw(v, 'in', t / T_IN);
+  else if (t < T_IN + T_HOLD) draw(v, 'hold', 0);
+  else if (t < T_ALL) { $('label').style.opacity = 0; draw(v, 'out', (t - T_IN - T_HOLD) / T_OUT); }
+  else go((idx + 1) % V.length);
+  requestAnimationFrame(frame);
+}
+setTimeout(() => { go(0); requestAnimationFrame(frame); }, 30);
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluted Glass Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #161617;
+    --fg: #f5f3ef;
+    --fg-dim: rgba(245, 243, 239, .55);
+    --panel: #1d1d1f;
+    --line: rgba(255, 255, 255, .08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: "Inter Tight", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 300px; height: 100vh; overflow: hidden; }
+
+  /* ---------- stage ---------- */
+  main { display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 32px; gap: 24px; }
+  .stage-wrap { display: grid; place-items: center; min-height: 0; }
+  .stage { position: relative; border-radius: var(--radius, 20px); overflow: hidden; background: #000; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px var(--line); max-width: 100%; max-height: 100%; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  video { display: none; }
+
+  .reel { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: thin; }
+  .reel button { flex: 0 0 auto; width: 112px; aspect-ratio: 16/10; border-radius: 10px; border: 0; padding: 0; cursor: pointer; background: #000 center/cover; position: relative; opacity: .55; transition: opacity .2s, box-shadow .2s; box-shadow: 0 0 0 1px var(--line); }
+  .reel button:hover { opacity: .85; }
+  .reel button.on { opacity: 1; box-shadow: 0 0 0 2px var(--fg); }
+  .reel button span { position: absolute; left: 6px; bottom: 5px; right: 6px; font-family: "JetBrains Mono", monospace; font-size: 9px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reel .add { background: rgba(255,255,255,.04); color: var(--fg-dim); font: 500 12px "Inter Tight", sans-serif; opacity: 1; display: grid; place-items: center; }
+  .reel .add input { display: none; }
+
+  /* ---------- controls ---------- */
+  .panel { background: var(--panel); border-left: 1px solid var(--line); padding: 18px 18px 24px; overflow-y: auto; font-size: 12px; scrollbar-width: thin; }
+  .panel h3 { font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-dim); margin: 18px 0 8px; }
+  .panel h3:first-child { margin-top: 0; }
+  .row { display: grid; grid-template-columns: 100px 1fr 40px; gap: 8px; align-items: center; margin: 7px 0; }
+  .row label { color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row output { font-family: "JetBrains Mono", monospace; font-size: 11px; text-align: right; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 2px; background: rgba(255,255,255,.18); border-radius: 2px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--fg); cursor: pointer; }
+  .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 8px; padding: 2px; gap: 2px; grid-column: 2 / 4; }
+  .seg button { flex: 1; font: inherit; font-size: 11px; color: var(--fg-dim); background: transparent; border: 0; padding: 5px 0; border-radius: 6px; cursor: pointer; }
+  .seg button.on { background: rgba(255,255,255,.16); color: var(--fg); }
+  input[type=color] { grid-column: 2 / 4; width: 100%; height: 22px; border: 1px solid var(--line); border-radius: 6px; background: transparent; padding: 0 2px; cursor: pointer; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px; }
+  .grid3 button, .grid2 button { font: inherit; font-size: 11px; color: var(--fg); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 7px; padding: 6px 4px; cursor: pointer; }
+  .grid3 button:hover, .grid2 button:hover { background: rgba(255,255,255,.14); }
+  .drop { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; background: rgba(0,0,0,.6); font-size: 20px; border: 2px dashed rgba(255,255,255,.4); }
+  .drop.on { display: grid; }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; overflow: auto; }
+    main { padding: 16px; }
+    .panel { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage"><canvas id="gl"></canvas></div>
+  </div>
+  <div class="reel" id="reel"></div>
+</main>
+<video id="vid" muted loop playsinline autoplay preload="auto"></video>
+
+<aside class="panel" id="panel">
+  <h3>Frame</h3>
+  <div class="row"><label>format</label><div class="seg" data-key="format"><button data-v="16:9">16:9</button><button data-v="4:3">4:3</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button><button data-v="9:16">9:16</button></div></div>
+  <div class="row"><label>width</label><input type="range" data-key="width" min="240" max="1400" step="10"><output></output></div>
+  <div class="row"><label>flute size</label><div class="seg" data-key="scale"><button data-v="fixed">fixed px</button><button data-v="relative">per frame</button></div></div>
+  <div class="row"><label>radius</label><input type="range" data-key="radius" min="0" max="48" step="1"><output></output></div>
+
+  <h3>Presets</h3>
+  <div class="grid3" id="presets"></div>
+
+  <h3>Flutes</h3>
+  <div class="row"><label>shape</label><div class="seg" data-key="shape"><button data-v="bars">bars</button><button data-v="rounded">rounded</button><button data-v="waves">waves</button></div></div>
+  <div class="row"><label>angle</label><input type="range" data-key="angle" min="-90" max="90" step="1"><output></output></div>
+  <div class="row"><label>frequency</label><input type="range" data-key="frequency" min="2" max="60" step="0.5"><output></output></div>
+  <div class="row"><label>softness</label><input type="range" data-key="softness" min="0" max="1" step="0.01"><output></output></div>
+  <div class="row"><label>waveAmplitude</label><input type="range" data-key="waveAmplitude" min="0" max="0.3" step="0.005"><output></output></div>
+  <div class="row"><label>waveFrequency</label><input type="range" data-key="waveFrequency" min="0" max="6" step="0.05"><output></output></div>
+  <div class="row"><label>speed</label><input type="range" data-key="speed" min="-2" max="2" step="0.01"><output></output></div>
+
+  <h3>Optics</h3>
+  <div class="row"><label>refraction</label><input type="range" data-key="refraction" min="0" max="5" step="0.01"><output></output></div>
+  <div class="row"><label>aberration</label><input type="range" data-key="aberration" min="0" max="1" step="0.01"><output></output></div>
+  <div class="row"><label>edges</label><div class="seg" data-key="edges"><button data-v="stretch">stretch</button><button data-v="transparent">clear</button><button data-v="mirror">mirror</button><button data-v="wrap">wrap</button></div></div>
+
+  <h3>Light</h3>
+  <div class="row"><label>lightAngle</label><input type="range" data-key="lightAngle" min="-90" max="90" step="1"><output></output></div>
+  <div class="row"><label>highlight</label><input type="range" data-key="highlight" min="0" max="1.5" step="0.01"><output></output></div>
+  <div class="row"><label>highlightSoft</label><input type="range" data-key="highlightSoftness" min="0" max="1" step="0.01"><output></output></div>
+  <div class="row"><label>highlightColor</label><input type="color" data-key="highlightColor"></div>
+
+  <h3>Video</h3>
+  <div class="row"><label>dim</label><input type="range" data-key="dim" min="0" max="0.9" step="0.01"><output></output></div>
+  <div class="row"><label>playback</label><input type="range" data-key="playbackRate" min="0.1" max="2" step="0.05"><output></output></div>
+  <div class="grid2">
+    <button id="pause">Pause</button>
+    <button id="copy">Copy props</button>
+  </div>
+</aside>
+
+<div class="drop" id="drop">Drop video</div>
+
+<script>
+const VIDEOS = [
+  ['golden-parade', 'golden parade'],
+  ['snow-peaks-cloud-roll', 'snow peaks'],
+  ['cavalry-ridge-sunset', 'cavalry ridge'],
+  ['violet-lightfall-hiker', 'violet hiker'],
+  ['sailboat-amber-sunset', 'sailboat'],
+  ['samurai-hillside-clouds-bw', 'samurai bw'],
+  ['red-glow-ridge-watchers', 'red ridge'],
+  ['camera-operator-viewfinder', 'camera operator'],
+  ['hero-bg', 'studio hero bg'],
+  ['models-demo', 'models demo'],
+  ['flower', 'flower'],
+  ['coffee', 'coffee'],
+];
+
+const DEFAULTS = {
+  shape: 'bars', angle: 0, frequency: 10, softness: 0.5,
+  waveAmplitude: 0.06, waveFrequency: 1.5, speed: 0,
+  refraction: 1.5, aberration: 0.2, edges: 'mirror',
+  lightAngle: 30, highlight: 0.2, highlightSoftness: 0.3, highlightColor: '#ffffff',
+  dim: 0.28, playbackRate: 1,
+  format: '16:9', width: 880, radius: 20, scale: 'fixed',
+};
+const KEEP = ['dim', 'playbackRate', 'format', 'width', 'radius', 'scale'];
+// "fixed px": flutes keep the size they had full bleed on a 1440px screen, so a small frame reads as a crop of the big one
+const REF_SIZE = 1440;
+// the look Kilian dialed in on 2026-10-09; starting point of the lab
+const SIGNATURE = { shape: 'bars', angle: 0, frequency: 28, softness: 0, waveAmplitude: 0.155, waveFrequency: 1.5, speed: 0, refraction: 0.9, aberration: 0.1, edges: 'mirror', lightAngle: 84, highlight: 0.19, highlightSoftness: 1, highlightColor: '#ffffff' };
+const PRESETS = {
+  'Signature':    SIGNATURE,
+  'Sig. fine':    { ...SIGNATURE, frequency: 40, refraction: 0.75 },
+  'Sig. wide':    { ...SIGNATURE, frequency: 18, refraction: 1.1 },
+  'Sig. calm':    { ...SIGNATURE, refraction: 0.6, aberration: 0.05, highlight: 0.12 },
+  'Sig. lit':     { ...SIGNATURE, highlight: 0.3, lightAngle: 70 },
+  'shaders.com':  {},
+  'Reeded':       { frequency: 28, softness: 0.85, refraction: 0.9, aberration: 0.1, highlight: 0.35, highlightSoftness: 0.5 },
+  'Shower door':  { shape: 'rounded', frequency: 18, softness: 0.3, refraction: 2.6, aberration: 0.45, highlight: 0.5, highlightSoftness: 0.15 },
+  'Waves':        { shape: 'waves', frequency: 12, waveAmplitude: 0.09, waveFrequency: 1.2, speed: 0.25, refraction: 1.8, aberration: 0.3 },
+  'Diagonal':     { angle: 24, frequency: 14, softness: 0.6, refraction: 2.2, aberration: 0.35, lightAngle: 50, highlight: 0.45 },
+  'Wide panes':   { frequency: 5, softness: 0.1, refraction: 3.2, aberration: 0.55, highlight: 0.6, highlightSoftness: 0.08, lightAngle: 60 },
+};
+const SHAPES = { bars: 0, rounded: 1, waves: 2 };
+const EDGES = { stretch: 0, transparent: 1, mirror: 2, wrap: 3 };
+
+let P = { ...DEFAULTS, ...SIGNATURE };
+
+/* ---------------- WebGL ---------------- */
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl', { premultipliedAlpha: false, antialias: false });
+const video = document.getElementById('vid');
+
+const VS = `attribute vec2 a; varying vec2 vUv; void main(){ vUv = a*.5+.5; gl_Position = vec4(a,0.,1.); }`;
+const FS = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2  uRes, uTexRes;
+uniform float uTime, uShape, uAngle, uFreq, uSoft, uWaveAmp, uWaveFreq, uSpeed;
+uniform float uRefr, uAberr, uEdges, uLightAngle, uHi, uHiSoft, uDim;
+uniform vec3  uHiColor;
+
+#define PI 3.14159265
+
+// cover-fit screen uv -> video uv
+vec2 cover(vec2 uv){
+  float rs = uRes.x/uRes.y, rt = uTexRes.x/uTexRes.y;
+  vec2 s = rs > rt ? vec2(1., rt/rs) : vec2(rs/rt, 1.);
+  return (uv-.5)*s+.5;
+}
+
+vec4 sampleEdge(vec2 uv){
+  float inside = 1.;
+  if (uEdges < .5)       uv = clamp(uv, 0., 1.);
+  else if (uEdges < 1.5) { inside = step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.); uv = clamp(uv,0.,1.); }
+  else if (uEdges < 2.5) uv = 1. - abs(1. - mod(uv, 2.));
+  else                   uv = fract(uv);
+  return texture2D(uTex, cover(uv)) * inside;
+}
+
+void main(){
+  float L = max(uRes.x, uRes.y);
+  vec2 p = (vUv - .5) * uRes / L;               // longest axis spans 1
+
+  float a = radians(uAngle);
+  vec2 ax = vec2(cos(a), -sin(a));              // across the flutes
+  vec2 ay = vec2(sin(a),  cos(a));              // along the flutes
+  float x = dot(p, ax), y = dot(p, ay);
+
+  // waves: flutes sway as they travel
+  float ph = y * uWaveFreq * 2. * PI + uTime * uSpeed * 2.;
+  float w = uShape > 1.5 ? sin(ph) * uWaveAmp : 0.;
+  float u = (x + w) * uFreq + uTime * uSpeed * .5;
+  float n = (fract(u) - .5) * 2.;               // -1..1 across one flute
+
+  // cross-section profile -> surface slope
+  float slope;
+  if (uShape > .5 && uShape < 1.5) {
+    // rounded: half cylinder, softness rounds off the seams
+    float k = mix(.995, .75, uSoft);
+    slope = .5 * n * k / sqrt(max(1. - n*n*k*k, 1e-3));
+  } else {
+    // bars / waves: softness 0 = flat middle + sharp seams, 1 = gentle curve
+    slope = sign(n) * pow(abs(n), mix(5., 1., uSoft));
+  }
+  if (uShape > 1.5) slope += cos(ph) * uWaveAmp * uWaveFreq * 2.;
+
+  // refraction offset in p space, converted to uv
+  vec2 off = ax * (-slope * uRefr / uFreq * .5) * L / uRes;
+  vec2 ca = off * uAberr * .35 * abs(slope);
+
+  vec4 cR = sampleEdge(vUv + off + ca);
+  vec4 cG = sampleEdge(vUv + off);
+  vec4 cB = sampleEdge(vUv + off - ca);
+  vec3 col = vec3(cR.r, cG.g, cB.b) * (1. - uDim);
+
+  // specular
+  vec3 N = normalize(vec3(ax * -slope * .9, 1.));
+  float la = radians(uLightAngle);
+  vec3 Ldir = normalize(vec3(ax * sin(la), cos(la)));
+  float spec = pow(max(reflect(-Ldir, N).z, 0.), mix(400., 6., uHiSoft));
+  // soft seam shading so each flute reads as a body
+  float shade = 1. - .18 * pow(abs(n), 6.) * (1. - uSoft * .6);
+  gl_FragColor = vec4(col * shade + uHiColor * spec * uHi, cG.a);
+}`;
+
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const aLoc = gl.getAttribLocation(prog, 'a');
+gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+const U = {};
+['uTex','uRes','uTexRes','uTime','uShape','uAngle','uFreq','uSoft','uWaveAmp','uWaveFreq','uSpeed','uRefr','uAberr','uEdges','uLightAngle','uHi','uHiSoft','uDim','uHiColor']
+  .forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20,20,22,255]));
+let texRes = [1, 1];
+
+// thumbnail as stand-in until the video has data, so switching never flashes black
+function showPoster(src){
+  const img = new Image();
+  img.onload = () => {
+    if (video.readyState >= 2) return;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    texRes = [img.width, img.height];
+  };
+  img.src = src;
+}
+
+/* ---------------- stage sizing ---------------- */
+const stage = document.getElementById('stage');
+const stageWrap = document.getElementById('stageWrap');
+function layout(){
+  const [aw, ah] = P.format.split(':').map(Number);
+  const maxW = stageWrap.clientWidth, maxH = stageWrap.clientHeight;
+  let w = Math.min(P.width, maxW), h = w * ah / aw;
+  if (h > maxH) { h = maxH; w = h * aw / ah; }
+  stage.style.width = w + 'px'; stage.style.height = h + 'px';
+  stage.style.setProperty('--radius', P.radius + 'px');
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+new ResizeObserver(layout).observe(stageWrap);
+
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16) / 255);
+const t0 = performance.now();
+function frame(){
+  if (video.readyState >= 2) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    texRes = [video.videoWidth, video.videoHeight];
+  }
+  gl.uniform1i(U.uTex, 0);
+  gl.uniform2f(U.uRes, canvas.width, canvas.height);
+  gl.uniform2f(U.uTexRes, texRes[0], texRes[1]);
+  gl.uniform1f(U.uTime, (performance.now() - t0) / 1000);
+  gl.uniform1f(U.uShape, SHAPES[P.shape]);
+  gl.uniform1f(U.uAngle, P.angle);
+  const cssLong = Math.max(canvas.width, canvas.height) / Math.min(devicePixelRatio || 1, 2);
+  gl.uniform1f(U.uFreq, P.scale === 'fixed' ? P.frequency * cssLong / REF_SIZE : P.frequency);
+  gl.uniform1f(U.uSoft, P.softness);
+  gl.uniform1f(U.uWaveAmp, P.waveAmplitude);
+  gl.uniform1f(U.uWaveFreq, P.waveFrequency);
+  gl.uniform1f(U.uSpeed, P.speed);
+  gl.uniform1f(U.uRefr, P.refraction);
+  gl.uniform1f(U.uAberr, P.aberration);
+  gl.uniform1f(U.uEdges, EDGES[P.edges]);
+  gl.uniform1f(U.uLightAngle, P.lightAngle);
+  gl.uniform1f(U.uHi, P.highlight);
+  gl.uniform1f(U.uHiSoft, P.highlightSoftness);
+  gl.uniform1f(U.uDim, P.dim);
+  gl.uniform3fv(U.uHiColor, hex(P.highlightColor));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------------- video reel ---------------- */
+const reel = document.getElementById('reel');
+function setVideo(src, poster, btn){
+  reel.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  video.src = src;
+  video.playbackRate = P.playbackRate;
+  if (poster) showPoster(poster);
+  video.play().catch(() => addEventListener('pointerdown', () => video.play(), { once: true }));
+  document.getElementById('pause').textContent = 'Pause';
+}
+function addReelItem(src, poster, label, before){
+  const b = document.createElement('button');
+  if (poster) b.style.backgroundImage = `url(${poster})`;
+  b.innerHTML = `<span>${label}</span>`;
+  b.onclick = () => setVideo(src, poster, b);
+  reel.insertBefore(b, before || null);
+  return b;
+}
+const addBtn = document.createElement('label');
+addBtn.className = 'add'; addBtn.style.cssText = 'flex:0 0 auto;width:112px;aspect-ratio:16/10;border-radius:10px;border:1px dashed rgba(255,255,255,.2);cursor:pointer;display:grid;place-items:center;color:var(--fg-dim);font-size:12px';
+addBtn.innerHTML = '+ Video<input type="file" accept="video/*" style="display:none">';
+VIDEOS.forEach(([file, label]) => addReelItem(`videos/${file}.mp4`, `videos/${file}.jpg`, label));
+reel.appendChild(addBtn);
+setVideo(`videos/${VIDEOS[0][0]}.mp4`, `videos/${VIDEOS[0][0]}.jpg`, reel.querySelector('button'));
+
+function loadFile(f){
+  if (!f || !f.type.startsWith('video')) return;
+  const b = addReelItem(URL.createObjectURL(f), null, f.name, addBtn);
+  b.click();
+}
+addBtn.querySelector('input').onchange = e => loadFile(e.target.files[0]);
+const drop = document.getElementById('drop');
+addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+addEventListener('dragleave', e => { if (e.target === drop) drop.classList.remove('on'); });
+addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); loadFile(e.dataTransfer.files[0]); });
+
+/* ---------------- panel ---------------- */
+const panel = document.getElementById('panel');
+function syncUI(){
+  panel.querySelectorAll('input[type=range]').forEach(el => {
+    el.value = P[el.dataset.key];
+    el.nextElementSibling.textContent = (+P[el.dataset.key]).toFixed(el.step < 1 ? 2 : 0);
+  });
+  panel.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === P[seg.dataset.key])));
+  panel.querySelector('input[type=color]').value = P.highlightColor;
+  video.playbackRate = P.playbackRate;
+  layout();
+}
+panel.addEventListener('input', e => {
+  const k = e.target.dataset.key; if (!k) return;
+  P[k] = e.target.type === 'range' ? +e.target.value : e.target.value;
+  syncUI();
+});
+panel.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  if (e.target.dataset.v) { P[seg.dataset.key] = e.target.dataset.v; syncUI(); }
+}));
+const presetsEl = document.getElementById('presets');
+Object.entries(PRESETS).forEach(([name, vals]) => {
+  const b = document.createElement('button'); b.textContent = name;
+  b.onclick = () => { P = { ...DEFAULTS, ...Object.fromEntries(KEEP.map(k => [k, P[k]])), ...vals }; syncUI(); };
+  presetsEl.appendChild(b);
+});
+syncUI();
+
+document.getElementById('pause').onclick = e => {
+  video.paused ? video.play() : video.pause();
+  e.target.textContent = video.paused ? 'Play' : 'Pause';
+};
+document.getElementById('copy').onclick = e => {
+  const props = Object.entries(P).filter(([k]) => !KEEP.includes(k));
+  navigator.clipboard.writeText(`<FlutedGlass ${props.map(([k,v]) => typeof v === 'string' ? `${k}="${v}"` : `${k}={${v}}`).join(' ')} />`);
+  e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy props', 1200);
+};
+</script>
+</body>
+</html>

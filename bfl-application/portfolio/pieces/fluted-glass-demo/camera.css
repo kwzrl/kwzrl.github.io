@@ -1,0 +1,14 @@
+@font-face{font-family:InterTight;src:url(../../../../kwzrl/fern/assets/fonts/6936bc85618aec2cd1791e7c_InterTight-Regular.woff2)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505}
+#screen{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--fit,1));overflow:hidden;isolation:isolate;background:#000;pointer-events:none}
+#rig{position:absolute;top:0;left:0;width:1440px;height:1000px;transform-origin:0 0;will-change:transform}
+#rig::before{content:"";position:absolute;inset:-7000px;background:#000;z-index:-1}
+iframe{display:block;width:1440px;height:1000px;border:0;background:#000}
+.optics,.shade{position:absolute;inset:0;z-index:3;pointer-events:none}
+.optics::before,.optics::after{content:"";position:absolute;inset:-20px;backdrop-filter:blur(1.7px);mask-image:linear-gradient(173deg,#000,transparent 30%,transparent 68%,#000)}
+.optics::after{backdrop-filter:blur(5px);mask-image:linear-gradient(173deg,#000,transparent 20%,transparent 79%,#000)}
+.shade{background:radial-gradient(ellipse 75% 82% at 48% 49%,transparent 36%,#0003 76%,#000a 100%)}
+#end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#050505;color:#f5f3ef;visibility:hidden;font-family:InterTight,"Helvetica Neue",sans-serif}
+#end h1{font-size:72px;font-weight:400;line-height:1.15;letter-spacing:-.05em;margin:40px 0}
+#end p{font:400 12px Menlo,monospace;letter-spacing:.18em;color:#89898a;margin:0}
+.line{width:3px;height:76px;background:linear-gradient(transparent,#f4c18b 25%,#fff 50%,#b4a2ff 75%,transparent);box-shadow:0 0 23px #d1b3ff79}

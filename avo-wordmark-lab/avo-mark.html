@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avo mark · hand-drawn</title>
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #ddd; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 16px; align-items: center; padding: 12px 28px; background: #000; border-bottom: 1px solid #222; flex-wrap: wrap; }
+  .top b { font-weight: 600; letter-spacing: .08em; color: #fff; }
+  .top a { color: #777; text-decoration: none; } .top a:hover { color: #fff; }
+  .top .sp { flex: 1; }
+  .top button, .top label { font: inherit; border: 1px solid #444; background: transparent; color: #ccc; padding: 5px 12px; cursor: pointer; }
+  .top button.on { background: #eee; color: #111; }
+  .top label { display: flex; gap: 6px; align-items: center; }
+  main { padding: 28px; }
+  .lbl { font-size: 11px; color: #777; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 8px; }
+  .hero svg { display: block; width: 100%; height: auto; }
+  .vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .var { cursor: pointer; border: 1px solid #222; padding: 10px; }
+  .var.on { border-color: #eee; }
+  .var p { margin: 0 0 4px; color: #eee; }
+  .var small { color: #777; display: block; min-height: 34px; }
+  .var svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+  .ctx { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; gap: 18px; align-items: end; margin-top: 30px; }
+  .ctx svg { display: block; width: 100%; height: auto; }
+  .round svg { border-radius: 50%; border: 1px solid #222; } .sq svg { border-radius: 12%; border: 1px solid #222; } .icon svg { border-radius: 22.5%; border: 1px solid #222; }
+  .banner svg { border: 1px solid #222; }
+  .small { display: flex; gap: 22px; align-items: flex-end; margin-top: 24px; }
+  .dl { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .dl button { font: inherit; font-size: 12px; border: 1px solid #555; background: #eee; color: #111; padding: 5px 9px; cursor: pointer; }
+  .dl button:hover { background: #fff; }
+  h2.bh { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #fff; margin: 46px 0 4px; }
+  .bsub { color: #777; margin: 0 0 16px; }
+  .banners { display: grid; grid-template-columns: 1fr; gap: 34px; max-width: 1100px; }
+  .bcard p { margin: 0 0 4px; color: #eee; } .bcard small { color: #777; display: block; margin-bottom: 10px; }
+  .xmock { position: relative; padding-bottom: 130px; border: 1px solid #222; }
+  .xmock .bn svg { display: block; width: 100%; height: auto; }
+  .xmock .av { position: absolute; left: 3%; top: calc((100% - 130px) * 0.74); width: 15%; border-radius: 50%; overflow: hidden; border: 4px solid #000; }
+  .xmock .av.sq { border-radius: 12%; }
+  .xmock .av { box-shadow: 0 0 0 1px #2a2a2a; }
+  .xmock .av svg { display: block; width: 100%; height: auto; }
+  .xmock .nm { position: absolute; left: 3%; bottom: 10px; color: #fff; font: 600 15px -apple-system, system-ui, sans-serif; }
+  .xmock .nm span { color: #777; font-weight: 400; margin-left: 6px; }
+  .bctl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; align-items: center; margin-bottom: 16px; max-width: 760px; }
+  .bctl label { color: #888; }
+  .seg2 { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg2 button { font: inherit; border: 1px solid #444; background: transparent; color: #ccc; padding: 4px 10px; cursor: pointer; }
+  .seg2 button.on { background: #eee; color: #111; border-color: #eee; }
+  .bctl input[type=range] { width: 100%; accent-color: #eee; }
+  .imgs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .imgs img { width: 96px; height: 32px; object-fit: cover; cursor: pointer; outline: 2px solid transparent; outline-offset: 2px; opacity: .75; }
+  .imgs img.on { outline-color: #eee; opacity: 1; } .imgs img:hover { opacity: 1; }
+  .imgs button { font: inherit; border: 1px solid #444; background: transparent; color: #ccc; padding: 4px 10px; cursor: pointer; height: 32px; }
+  .imgs button.on { background: #eee; color: #111; }
+  .bpre { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bp { cursor: pointer; border: 1px solid #222; padding: 8px; } .bp:hover { border-color: #888; }
+  .bp svg { display: block; width: 100%; height: auto; }
+  .note { color: #777; max-width: 900px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <b>AVO · HAND-DRAWN MARK</b><a href="fusion.html">← fusion lab</a>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="guides"> Construction</label>
+  <button id="inv">Invert</button>
+  <button id="svg">SVG ↓</button>
+  <button id="png">PNG ↓</button>
+  <button id="iconTop">App icon ↓</button>
+</div>
+<main>
+  <div class="hero"><p class="lbl" id="heroLbl"></p><div id="hero"></div></div>
+  <div class="vars" id="vars"></div>
+  <div class="ctx">
+    <div class="banner"><p class="lbl">X banner</p><div id="cBanner"></div></div>
+    <div class="round"><p class="lbl">Avatar round</p><div id="cRound"></div></div>
+    <div class="sq"><p class="lbl">Avatar org</p><div id="cSq"></div></div>
+    <div class="icon"><p class="lbl">App icon</p><div id="cIcon"></div>
+      <div class="dl"><button data-icon="square">PNG 1024 ↓</button><button data-icon="round">Rounded ↓</button><button data-icon="svg">SVG ↓</button></div></div>
+  </div>
+  <div class="small" id="small"></div>
+  <h2 class="bh" id="banners">Banner</h2>
+  <p class="bsub"><a href="banner.html" style="color:#fff">Open the banner studio →</a></p>
+  <p class="note">Elsie Swash Caps Black (Alejandro Inler, SIL Open Font License) is the base; the pixel staircases are drawn on a grid locked to the baseline and only replace the heavy stems. Swash, hairlines and the v's ball stay smooth on purpose.</p>
+</main>
+
+<script>
+/* Pixel regions per glyph, in each glyph's own box (0..1, y down). Hand-placed after reading the outlines:
+   A: heavy diagonal stem on the right, incl. its foot serif. Boundary runs parallel to the stem's left edge,
+      so the hairline leg and the swash stay outside.
+   v: heavy left stem incl. its top serif; stops before the bowl turns into the hairline.
+   o: left heavy side only (variant 1), both sides (variant 3). */
+const REG = {
+  A: [[0.44, -0.05], [1.08, -0.05], [1.08, 1.05], [0.585, 1.05]],
+  v: [[-0.08, -0.05], [0.5, -0.05], [0.5, 1.05], [-0.08, 1.05]],
+  oL: [[-0.05, -0.05], [0.5, -0.05], [0.5, 1.05], [-0.05, 1.05]],
+  oAll: [[-0.05, -0.05], [1.05, -0.05], [1.05, 1.05], [-0.05, 1.05]],
+};
+const VARIANTS = [
+  { id: "smooth", name: "4 · Smooth inside", desc: "Picked 7 Dec 2026. Like 3, but the A's heavy stem keeps its true inner diagonal: only the outside steps. The counter stays a clean triangle, hairlines meet the stem without slivers.", cell: 19, smoothA: true, regions: { 1: ["v"], 2: ["oAll"] } },
+  { id: "band", name: "1 · Pixel band", desc: "A's stem, v's stem and the o's left side: one pixel band through the middle, smooth swash left, smooth ball and o right.", cell: 13, regions: { 0: ["A"], 1: ["v"], 2: ["oL"] } },
+  { id: "stems", name: "2 · Stems only", desc: "Only the two heavy diagonals become staircases; the o stays fully smooth. Calmest, most elegant.", cell: 13, regions: { 0: ["A"], 1: ["v"] } },
+  { id: "heavy", name: "3 · Heavy pixel", desc: "Coarser grid, and the whole o turns into blocks. Loudest, closest to Mist.", cell: 19, regions: { 0: ["A"], 1: ["v"], 2: ["oAll"] } },
+  { id: "heavyA", name: "3a · Chunky", desc: "Like 3, grid a third coarser: fewer, bigger steps. Reads as pixel from far away, swash stays the only curve on the left.", cell: 25, thr: 0.22, regions: { 0: ["A"], 1: ["v"], 2: ["oAll"] } },
+  { id: "heavyB", name: "3b · Fine", desc: "Like 3, grid a fifth finer: more, smaller steps. The o keeps more of its round outline; reads more refined, less loud.", cell: 15, regions: { 0: ["A"], 1: ["v"], 2: ["oAll"] } },
+  { id: "heavyC", name: "3c · Split o", desc: "Like 3, but the o is pixel only on its left half; its right side closes in a smooth curve. Word ends calm.", cell: 19, regions: { 0: ["A"], 1: ["v"], 2: ["oL"] } },
+];
+let cur = localStorage.getItem("avo-mark-2") || "smooth", inv = false, guides = false, FONT = null;
+
+/* ---------- geometry ---------- */
+const SIZE = 420, BASE = 520;
+function build(v) {
+  const paths = FONT.getPaths("Avo", 150, BASE, SIZE);
+  const glyphs = paths.map(p => ({ d: p.toPathData(2), b: p.getBoundingBox() }));
+  const c = document.createElement("canvas").getContext("2d");
+  // grid locked to the baseline
+  const cell = v.cell, gy = y => BASE - Math.ceil((BASE - y) / cell) * cell;
+  const regionPolys = [];
+  glyphs.forEach((g, i) => {
+    const cells = g.cells = new Map();
+    const names = v.regions[i]; if (!names) return;
+    const p2d = new Path2D(g.d), b = g.b, W = b.x2 - b.x1, H = b.y2 - b.y1;
+    for (const name of names) {
+      const poly = REG[name].map(([u, w]) => [b.x1 + u * W, b.y1 + w * H]);
+      regionPolys.push(poly);
+      const pp = new Path2D(); poly.forEach(([x, y], k) => k ? pp.lineTo(x, y) : pp.moveTo(x, y)); pp.closePath();
+      const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]);
+      for (let y = gy(Math.min(...ys)); y < Math.max(...ys); y += cell) for (let x = Math.floor(Math.min(...xs) / cell) * cell; x < Math.max(...xs); x += cell) {
+        if (!c.isPointInPath(pp, x + cell / 2, y + cell / 2)) continue;
+        // coverage from 5×5 samples against the real outline
+        let n = 0; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (c.isPointInPath(p2d, x + (k + .5) * cell / 5, y + (j + .5) * cell / 5)) n++;
+        const key = x + "," + y, prev = cells.get(key) || 0;
+        cells.set(key, Math.max(prev, n / 25));
+      }
+      // A only: the stem's smooth left edge must not run as a sharp wedge between the last step and the swash.
+      // Take in the cell left of each pixel cell when the letter covers at least a third of it.
+      if (name === "A") {
+        const cov = (x, y) => { let n = 0; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (c.isPointInPath(p2d, x + (k + .5) * cell / 5, y + (j + .5) * cell / 5)) n++; return n / 25; };
+        for (const key of [...cells.keys()]) {
+          const [x, y] = key.split(",").map(Number), lk = (x - cell) + "," + y;
+          if (cells.has(lk)) continue;
+          const v2 = cov(x - cell, y); if (v2 >= 0.33) cells.set(lk, v2);
+        }
+      }
+    }
+  });
+  if (v.smoothA) { const r = smoothA(glyphs[0], cell, v.thr || 0.44); glyphs[0].eraseD = r.eraseD; glyphs[0].fillD = r.fillD; glyphs[0].bands = r.bands; glyphs[0].cells = new Map(); }
+  // Per glyph: erase = every cell looked at (only cuts that glyph), fill = cells at least ~45% covered
+  const rectPath = list => list.map(([x, y]) => `M${x},${y}h${cell}v${cell}h${-cell}Z`).join("");
+  for (const g of glyphs) {
+    const region = [], filled = [];
+    for (const [key, cov] of g.cells) { const [x, y] = key.split(",").map(Number); region.push([x, y]); if (cov >= (v.thr || 0.44)) filled.push([x, y]); }
+    if (!g.cells.size) continue;
+    g.eraseD = rectPath(region); g.fillD = rectPath(filled);
+  }
+  const all = glyphs.map(g => g.b);
+  const box = { x1: Math.min(...all.map(b => b.x1)), x2: Math.max(...all.map(b => b.x2)), y1: Math.min(...all.map(b => b.y1)), y2: Math.max(...all.map(b => b.y2)) };
+  return { glyphs, box, cell, regionPolys };
+}
+
+/* Variant 4: the A's heavy stem, outside on the grid, inside on its true diagonal.
+   The stem is found on a raster (S px per unit) by a morphological opening: erode and dilate by r units.
+   Hairlines, crossbar and swash are thinner than 2r and drop out; what is left is the thick stroke.
+   Per grid band: fill = from the stem's inner edge to the right edge of the band's filled cells;
+   erase = from the inner edge to the far right over the whole band (removes the old stem, foot slivers, apex crumbs). */
+const SMOOTH_CACHE = {};
+function smoothA(gl, cell, thr, r = 14) {
+  const key = [gl.d.length, cell, thr, r].join("|"); if (SMOOTH_CACHE[key]) return SMOOTH_CACHE[key];
+  const S = 3, b = gl.b, OX = b.x1 - 20, OY = b.y1 - 20, CW = Math.ceil((b.x2 - b.x1 + 40) * S), CH = Math.ceil((b.y2 - b.y1 + 40) * S), N = CW * CH;
+  const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+  const g = cv.getContext("2d"); g.setTransform(S, 0, 0, S, -OX * S, -OY * S); g.fill(new Path2D(gl.d));
+  const a = g.getImageData(0, 0, CW, CH).data, G = new Uint8Array(N); for (let i = 0; i < N; i++) G[i] = a[i * 4 + 3] > 127 ? 1 : 0;
+  const dist = (m, val) => { const D = new Float32Array(N), R2 = Math.SQRT2;
+    for (let i = 0; i < N; i++) D[i] = m[i] === val ? 1e9 : 0;
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const i = y * CW + x; if (!D[i]) continue; let d = D[i];
+      if (x) d = Math.min(d, D[i - 1] + 1); if (y) { d = Math.min(d, D[i - CW] + 1); if (x) d = Math.min(d, D[i - CW - 1] + R2); if (x < CW - 1) d = Math.min(d, D[i - CW + 1] + R2); } D[i] = d; }
+    for (let y = CH - 1; y >= 0; y--) for (let x = CW - 1; x >= 0; x--) { const i = y * CW + x; if (!D[i]) continue; let d = D[i];
+      if (x < CW - 1) d = Math.min(d, D[i + 1] + 1); if (y < CH - 1) { d = Math.min(d, D[i + CW] + 1); if (x < CW - 1) d = Math.min(d, D[i + CW + 1] + R2); if (x) d = Math.min(d, D[i + CW - 1] + R2); } D[i] = d; }
+    return D; };
+  const D1 = dist(G, 1), E = new Uint8Array(N); for (let i = 0; i < N; i++) E[i] = D1[i] > r * S ? 1 : 0;
+  const D2 = dist(E, 0), T = new Uint8Array(N), xmin = Math.round((b.x1 + (b.x2 - b.x1) * 0.35 - OX) * S);
+  for (let y = 0; y < CH; y++) for (let x = xmin; x < CW; x++) { const i = y * CW + x; T[i] = G[i] && (E[i] || D2[i] <= r * S) ? 1 : 0; }
+  const W1 = CW + 1, sat = new Int32Array(W1 * (CH + 1));
+  for (let y = 0; y < CH; y++) { let row = 0; for (let x = 0; x < CW; x++) { row += T[y * CW + x]; sat[(y + 1) * W1 + x + 1] = sat[y * W1 + x + 1] + row; } }
+  const P = (u, o, n) => Math.max(0, Math.min(n, Math.round((u - o) * S)));
+  const cov = (x, y, c) => { const x0 = P(x, OX, CW), x1 = P(x + c, OX, CW), y0 = P(y, OY, CH), y1 = P(y + c, OY, CH), A = (x1 - x0) * (y1 - y0);
+    return A ? (sat[y1 * W1 + x1] - sat[y0 * W1 + x1] - sat[y1 * W1 + x0] + sat[y0 * W1 + x0]) / A : 0; };
+  const rowL = yy => { const o = yy * CW; for (let x = 0; x < CW; x++) if (T[o + x]) return OX + x / S; return null; };
+  const f = n => n.toFixed(2);
+  let fillD = "", eraseD = ""; const bands = [];
+  const y0 = BASE - Math.ceil((BASE - b.y1) / cell) * cell, x0 = Math.floor(b.x1 / cell) * cell;
+  for (let y = y0; y < b.y2; y += cell) {
+    const pts = []; for (let yy = P(y, OY, CH); yy < P(y + cell, OY, CH); yy++) { const L = rowL(yy); if (L !== null) pts.push([L, OY + (yy + 0.5) / S]); }
+    if (!pts.length) continue;
+    const top = pts[0], bot = pts[pts.length - 1];
+    // erase: whole band, right of the inner edge
+    const e = `M${f(top[0])},${f(y)}` + pts.map(p => `L${f(p[0])},${f(p[1])}`).join("") + `L${f(bot[0])},${f(y + cell)}L${f(b.x2 + 40)},${f(y + cell)}L${f(b.x2 + 40)},${f(y)}Z`;
+    eraseD += e; const band = { x: Math.min(...pts.map(q => q[0])), erase: e, fill: "" }; bands.push(band);
+    const xs = []; for (let x = x0; x < b.x2 + cell; x += cell) if (cov(x, y, cell) >= thr) xs.push(x);
+    if (!xs.length) continue;
+    const R = Math.max(...xs) + cell, ins = pts.filter(p => p[0] < R); if (!ins.length) continue;
+    const t0 = OY + (P(ins[0][1], OY, CH) - 0.5) / S, b0 = OY + (P(ins[ins.length - 1][1], OY, CH) + 0.5) / S;
+    band.fill = `M${f(ins[0][0])},${f(t0)}` + ins.map(p => `L${f(p[0])},${f(p[1])}`).join("") + `L${f(ins[ins.length - 1][0])},${f(b0)}L${R},${f(b0)}L${R},${f(t0)}Z`; fillD += band.fill;
+  }
+  return SMOOTH_CACHE[key] = { eraseD, fillD, bands };
+}
+
+let MASK_ID = 0;
+function svgFor(v, W, H, fit, opts = {}) {
+  const g = build(v), dark = opts.inv !== undefined ? opts.inv : inv;
+  const fg = dark ? "#000" : "#f2f2ee", bg = dark ? "#f2f2ee" : "#000";
+  const bw = g.box.x2 - g.box.x1, bh = g.box.y2 - g.box.y1;
+  const k = opts.place ? opts.place.h / bh : Math.min(W * fit[0] / bw, H * fit[1] / bh);
+  const cx = opts.place ? opts.place.cx : W / 2, cy = opts.place ? opts.place.cy : H / 2;
+  const tx = cx - (g.box.x1 + bw / 2) * k, ty = cy - (g.box.y1 + bh / 2) * k;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">` + (opts.transparent ? "" : `<rect width="${W}" height="${H}" fill="${bg}"/>`) + (opts.extra ? opts.extra(fg, bg) : "");
+  s += `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${k.toFixed(5)})">`;
+  // Each glyph loses only its own pixel area (mask), then its blocks are laid in. Neighbours stay untouched.
+  g.glyphs.forEach(gl => {
+    if (!gl.eraseD) { s += `<path d="${gl.d}" fill="${fg}"/>`; return; }
+    const id = "m" + (++MASK_ID);
+    s += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/><path d="${gl.eraseD}" fill="#000" shape-rendering="crispEdges"/></mask>`;
+    s += `<path d="${gl.d}" fill="${fg}" mask="url(#${id})"/>`;
+    // The blocks overlap the smooth glyph by ~1 screen pixel, so the cut edge of the mask never shows as a dark hairline.
+    s += `<path d="${gl.fillD}" fill="${fg}" stroke="${fg}" stroke-width="${(1.4 / k).toFixed(3)}" stroke-linejoin="miter"/>`;
+  });
+  if (opts.guides) {
+    s += g.regionPolys.map(p => `<polygon points="${p.map(q => q.join(",")).join(" ")}" fill="none" stroke="#e33" stroke-width="${1.2 / k}" stroke-dasharray="${6 / k} ${4 / k}"/>`).join("");
+    s += `<line x1="${g.box.x1 - 40}" y1="${BASE}" x2="${g.box.x2 + 40}" y2="${BASE}" stroke="#3af" stroke-width="${1 / k}"/>`;
+  }
+  return s + `</g></svg>`;
+}
+
+/* ---------- page ---------- */
+const $ = id => document.getElementById(id);
+const V = () => VARIANTS.find(v => v.id === cur) || VARIANTS[0];
+function render() {
+  const v = V();
+  $("heroLbl").textContent = v.name;
+  $("hero").innerHTML = svgFor(v, 1600, 640, [0.66, 0.62], { guides });
+  $("vars").innerHTML = VARIANTS.map(x => `<div class="var ${x.id === cur ? "on" : ""}" data-id="${x.id}"><p>${x.name}</p><small>${x.desc}</small>${svgFor(x, 800, 380, [0.74, 0.66])}</div>`).join("");
+  $("cBanner").innerHTML = svgFor(v, 1500, 500, [0.46, 0.44]);
+  $("cRound").innerHTML = svgFor(v, 400, 400, [0.68, 0.5]);
+  $("cSq").innerHTML = svgFor(v, 400, 400, [0.72, 0.52], { inv: !inv });
+  $("cIcon").innerHTML = svgFor(v, 512, 512, [0.72, 0.56]);
+  localStorage.setItem("avo-icon-svg", svgFor(v, 400, 400, [0.72, 0.56]));
+  $("small").innerHTML = [128, 64, 32, 16].map(px => `<div><p class="lbl">${px}px</p><div style="width:${px}px">${svgFor(v, 256, 256, [0.8, 0.6])}</div></div>`).join("");
+}
+$("vars").onclick = e => { const el = e.target.closest(".var"); if (!el) return; cur = el.dataset.id; localStorage.setItem("avo-mark-2", cur); render(); };
+$("inv").onclick = () => { inv = !inv; $("inv").classList.toggle("on", inv); render(); };
+$("guides").onchange = e => { guides = e.target.checked; render(); };
+const dl = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+$("svg").onclick = () => dl(new Blob([svgFor(V(), 1600, 640, [0.8, 0.7])], { type: "image/svg+xml" }), `avo-mark-${cur}${inv ? "-light" : ""}.svg`);
+$("png").onclick = () => {
+  const img = new Image(), c = document.createElement("canvas"); c.width = 3200; c.height = 1280;
+  img.onload = () => { c.getContext("2d").drawImage(img, 0, 0, 3200, 1280); c.toBlob(b => dl(b, `avo-mark-${cur}${inv ? "-light" : ""}.png`)); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFor(V(), 1600, 640, [0.8, 0.7]));
+};
+
+const iconSvg = () => svgFor(V(), 1024, 1024, [0.72, 0.56]);
+function iconPng(rounded) {
+  const img = new Image(), c = document.createElement("canvas"); c.width = c.height = 1024;
+  img.onload = () => {
+    const g = c.getContext("2d");
+    if (rounded) { g.beginPath(); g.roundRect(0, 0, 1024, 1024, 1024 * 0.225); g.clip(); }
+    g.drawImage(img, 0, 0, 1024, 1024);
+    c.toBlob(b => dl(b, `avo-app-icon-${cur}${inv ? "-light" : ""}${rounded ? "-rounded" : ""}-1024.png`));
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg());
+}
+document.querySelector(".icon .dl").onclick = e => {
+  const k = e.target.dataset.icon; if (!k) return;
+  if (k === "svg") dl(new Blob([iconSvg()], { type: "image/svg+xml" }), `avo-app-icon-${cur}${inv ? "-light" : ""}.svg`);
+  else iconPng(k === "round");
+};
+$("iconTop").onclick = () => iconPng(false);
+
+opentype.load("fonts/ElsieSwashCaps-Black.ttf", (err, font) => {
+  if (err) { $("hero").textContent = "Font failed to load: " + err; return; }
+  FONT = font; render(); window.READY = true;
+});
+</script>
+</body>
+</html>

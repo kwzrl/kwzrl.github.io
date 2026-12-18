@@ -1,0 +1,535 @@
+/* ------------------------------------------------------------------------
+   BEAUTIFUL UI — the shared floor
+
+   One sheet, fetched once, adopted into every component's shadow root. What
+   lives here is only what all of them agree on: the tokens, the reset, the
+   focus ring, and the two marks that carry state now that there is no colour
+   to carry it. Everything a single component needs and nobody else does
+   stays in that component's module, where it costs no second request.
+
+   The palette is theirs, ported. Their neutrals were already all but grey —
+   every ink and line they use sits under .01 chroma — so this is not a
+   recolouring, it is a substitution: their structure over the page's own
+   greys. Their accent said something — running, added, confident — and it is
+   still saying it, except that which colour it is, is now the reader's: the
+   set inherits one property from the page and everything drawn in it follows
+   the picker in the corner. What does not move is the form underneath. The
+   filled disc still means done and the strikethrough still means gone, so a
+   reader who turns the accent to the same green as --good loses a shortcut
+   and not a meaning.
+   --------------------------------------------------------------------- */
+
+:host {
+    /* The component's own ground. The board underneath is the page's panel
+       grey; this is the product standing on it, and a product is white. */
+    --ground: #ffffff;
+
+    --ink: #1c1c1c;        /* a label you are meant to read */
+    --ink-2: #56555a;      /* a label you are meant to skim */
+    --ink-3: #8a8990;      /* a count, a timestamp, a section head */
+
+    --line: #edece9;       /* a divider inside the component */
+    --line-strong: #dedcd8; /* an edge that has to hold a shape */
+
+    --hover: #1c1c1c0a;
+    --active: #1c1c1c12;
+
+    /* Two grounds that are not the component's own: the track a segmented
+       control runs in, and the fill behind a count or a tag. Both are the ink
+       at a few percent rather than a grey of their own, so they hold whatever
+       the ground under them turns out to be. */
+    --field: #1c1c1c0a;
+    --inset: #1c1c1c0d;
+
+    /* ---------- the palette, theirs, converted ----------
+
+       These are beautifului.dev's own tokens read out of their stylesheet and
+       converted from oklch, so the set is lit the way the originals are lit
+       rather than the way I guessed.
+
+       What does NOT change is the form underneath. Every place a colour lands
+       here, it lands on top of a shape that was already saying the same thing
+       — the filled disc still means done, the strikethrough still means gone,
+       the keyword is still the heaviest thing on its line. Colour is now the
+       fast channel and form is the one that survives a printout, a photocopy,
+       and the reader who cannot tell the red from the green. Belt and braces,
+       which is the only honest way to use a status colour. */
+    /* ---------- the accent is not here ----------
+
+       Four properties — --accent, --accent-ink, --accent-tint, --accent-on —
+       are the page's, and they arrive by inheritance across the shadow
+       boundary from :root. None of them may be restated on :host: a
+       declaration always beats an inherited value, so a copy here would cut
+       the set off from the picker in the page's corner and repaint nothing
+       but the chrome.
+
+       They used to be stated here, on the reasoning that a shadow root cannot
+       read a property from outside it. That was wrong. A *selector* cannot
+       cross the boundary — which is why the skin still travels as a class on
+       the host — but a custom property crosses it exactly like any other
+       inherited value. See the block in lab-fey.html where the ink, the tint
+       and the on-colour are derived from the one chosen hue. */
+
+    --good: #199a4d;         /* done, added, under budget */
+    --good-tint: #e8f5ed;
+    --warm: #ef720d;         /* a literal in code, a figure to watch */
+    --warm-tint: #fdf1e5;
+    --bad: #e3474c;          /* removed, failed, over budget */
+    --bad-tint: #fcecec;
+
+    --radius: 8px;
+    --radius-lg: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Three durations for the whole set, and one curve. There were ten before
+       — .12 through .4, picked a component at a time — and the cost of that is
+       not that any one of them is wrong. It is that two things which happen
+       for the same reason happen at different speeds, and the page reads as
+       assembled rather than made.
+
+       State is a thing changing colour under the pointer and should be over
+       before you notice it. Move is something travelling from one place to
+       another, and it is the only one you are meant to watch. Reveal is a
+       block arriving or leaving, which is a bigger event and takes longer. */
+    --t-state: .12s;
+    --t-move: .24s;
+    --t-reveal: .4s;
+
+    /* Their window shadow, which is the one piece of lift these components
+       draw themselves rather than taking from the board. */
+    --lift: 0 1px 2px #0000000a, 0 1px 1px #0000000f;
+
+    /* Two heights, and neither is a drop shadow. The panel under these is
+       paper now, so a card on it is white on white and the thing doing the
+       separating is a hairline — ten percent ink, one pixel, with the
+       faintest lift under it so the edge is not the only cue. A card that
+       needs a twenty-pixel shadow to be seen on white is a card drawn at the
+       wrong elevation. */
+    --card-lift: 0 0 0 1px #1c1c1c1a, 0 1px 2px #0000000a;
+    --btn-lift: 0 0 0 1px #1c1c1c14, 0 1px 1px #0000000f;
+
+    /* The floor states the ground but does not paint it. Most of this set
+       are cards and tables that stand ON the panel rather than filling it —
+       the panel is their canvas, the way it is in the original — so what
+       gets painted, and how much of the panel it covers, is each
+       component's own business. */
+    display: block;
+    position: relative;
+    color: var(--ink);
+    font: 400 13px/1.5 var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    color-scheme: light;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* The page tells each component its skin: a variable cannot reach through a
+   shadow boundary to a rule that was written inside it, so the class comes
+   over the boundary instead and the values are stated twice. */
+/* The ground goes lighter than the panel here, not darker. In the original
+   the dark canvas sits under a lighter surface, and it has to: a component
+   painted darker than the board it stands on reads as a hole in the board. */
+:host(.dark) {
+    --ground: #1c1c1c;
+
+    --ink: #ededed;
+    --ink-2: #a3a2a8;
+    --ink-3: #75747a;
+
+    --line: #ffffff12;
+    --line-strong: #ffffff21;
+
+    --hover: #ffffff0d;
+    --active: #ffffff17;
+
+    --field: #ffffff0f;
+    --inset: #ffffff14;
+
+    /* No accent block here either, for the reason given above. */
+
+    --good: #3cbb72;
+    --good-tint: #3cbb7224;
+    --warm: #f68f3c;
+    --warm-tint: #f68f3c24;
+    --bad: #ee5c61;
+    --bad-tint: #ee5c6124;
+
+    --lift: none;
+    --card-lift: 0 0 0 1px #ffffff1f;
+    --btn-lift: 0 0 0 1px #ffffff24;
+
+    color-scheme: dark;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+button {
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+svg { display: block; flex: none; }
+
+/* Outside the control and one pixel off it. A ring drawn inside the shape
+   reads as a border the control has grown, which is the wrong signal: focus
+   is something happening *to* the control, not a change in what it is.
+
+   One pixel of offset rather than the usual two, because most of these sit
+   inside a card with overflow hidden on it, and three pixels of clearance is
+   what the tightest of them has. Modern browsers follow the border radius, so
+   the ring is the shape of the thing it is around. */
+/* The ring is the accent, and it is the cheapest honest way to get the
+   colour into all twenty-one of these: nothing is tinted at rest, and the
+   moment anybody drives the set from the keyboard the page's colour is what
+   follows them around. It was the ink before, which was correct and said
+   nothing. */
+:where(button, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* Selected text, everywhere in the set. The one component that set this for
+   itself (selection-actions, where selecting IS the demo) now inherits it
+   like the rest and its own rule is gone. */
+::selection { background: var(--accent-tint); }
+
+/* Fields hand their focus to the box around them — the composer, the search
+   field, the inspector cells all light their own edge — so the input itself
+   stays bare rather than carrying a second ring inside the first. */
+.input:focus-visible { outline: none; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- state, without colour ----------
+
+   Their set says running / done / failed in blue, green and red. Monochrome
+   has to say it in form, and form turns out to be the more literal reading
+   of the three: filled is finished, half is under way, open is not started.
+   The ring is drawn with a border rather than a background so that all three
+   keep exactly the same outer diameter and the column of them stays a column. */
+.dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-3);
+}
+
+.dot[data-state="done"] { background: var(--good); border-color: var(--good); }
+.dot[data-state="open"] { background: none; }
+.dot[data-state="failed"] { background: var(--bad); border-color: var(--bad); }
+
+/* Half: the fill is a hard-edged gradient rather than a second element, so
+   the thing that is half full is one box and lines up with the others. */
+.dot[data-state="running"] {
+    border-color: var(--accent);
+    background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+}
+
+/* ---------- the gliding hover ----------
+
+   Several of these put a single rectangle behind the rows and move it to
+   whichever row the cursor is on, instead of giving every row its own
+   background to turn on and off. The difference is that the highlight
+   travels: it is one object with a position, and it says the rows are one
+   list rather than twelve separate targets.
+
+   It is placed by the component that owns it — only the look is shared. */
+.glide {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--radius);
+    background: var(--hover);
+    opacity: 0;
+    transition: top var(--t-move) cubic-bezier(.32, .72, .28, 1),
+                left var(--t-move) cubic-bezier(.32, .72, .28, 1),
+                width var(--t-move) cubic-bezier(.32, .72, .28, 1),
+                height var(--t-move) cubic-bezier(.32, .72, .28, 1),
+                opacity var(--t-state) ease;
+}
+
+/* ---------- the segmented control ----------
+
+   Three of the five in this first batch carry one, and most of the rest do
+   too: a little track of pills at the foot of the panel that swaps the demo
+   between two or four readings of the same component. It is the one piece of
+   chrome in the set that belongs to the presentation rather than to the
+   component, which is exactly why it is here and not in any one of them. */
+/* Pinned to the foot of the panel. A component that carries one reserves the
+   room for it with a margin on its own content — and the margin has to be on
+   something INSIDE the root, not on :host.
+
+   That is not a style preference. The page these stand on opens with
+   `* { margin: 0; padding: 0 }`, that rule matches the host element from the
+   outer tree, and for normal declarations an outer tree beats an inner one
+   however specific the inner rule is. So `:host { padding-bottom: 26px }`
+   reads like it works, computes to 0, and the pills end up sitting on top of
+   whatever the component was showing. Anything a component reserves for
+   itself goes on an element the page cannot reach. */
+.pills {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--field);
+}
+
+.pills button {
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--ink-3);
+    font-size: 11px;
+    font-weight: 500;
+    transition: background var(--t-state) var(--ease), color var(--t-state) var(--ease), box-shadow var(--t-state) var(--ease);
+}
+
+.pills button:hover { color: var(--ink-2); }
+
+.pills button[aria-pressed="true"] {
+    background: var(--ground);
+    color: var(--ink);
+    box-shadow: var(--btn-lift);
+}
+
+/* ---------- a card ----------
+
+   The shape almost everything in the set is delivered in: a bar with a name
+   and a number in it, and a body under the bar. Stated once because the set
+   is only legible as a set if the corner radius and the weight of the rule
+   under the bar are the same object every time. */
+.card {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--ground);
+    box-shadow: var(--card-lift);
+}
+
+.card__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.card__bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__bar .count { flex: none; color: var(--ink-3); font-size: 12px; font-weight: 400; }
+
+/* A state, said three ways at once: the word, the shape of the dot beside
+   it, and the tint behind both. */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--inset);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+}
+.pill[data-state="done"]    { background: var(--good-tint); color: var(--good); }
+.pill[data-state="running"] { background: var(--accent-tint); color: var(--accent-ink); }
+.pill[data-state="failed"]  { background: var(--bad-tint); color: var(--bad); }
+
+/* A count or an extension. */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--inset);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Their entrance, kept: the cards in a panel arrive a hundred milliseconds
+   apart, which is the difference between a list that appears and a list that
+   is being written. */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+/* ---------- a button that does something ----------
+
+   Two weights, because every card in the set that asks a question ends in
+   the same pair: the thing you meant to do, and the way out. Solid for the
+   first, quiet for the second. Their green and their grey did the same job;
+   fill against no fill does it without a hue. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background var(--t-state) var(--ease), color var(--t-state) var(--ease), box-shadow var(--t-state) var(--ease);
+}
+
+/* The affirmative one. It was the ink, which is the safe choice and also the
+   one that makes a set of twenty-one components look like a set of twenty-one
+   forms: every act of agreeing to something was drawn in the same black as
+   the text explaining it. The accent is what an affirmative button is for.
+
+   The distinction being drawn here, because it decides every other black fill
+   in this sheet: a fill goes to the accent when the black was saying THIS ONE
+   — chosen, primary, current — and stays black when it was saying what
+   something IS. The badge on a flowchart node sits on every node and names a
+   kind; it is a label and it stays. A pressed chip is a choice and it goes. */
+.btn--go { background: var(--accent); color: var(--accent-on); }
+.btn--go:hover { background: var(--accent-ink); color: var(--accent-on-ink); }
+.btn--quiet { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn--quiet:hover { background: var(--hover); color: var(--ink); }
+.btn--bare { color: var(--ink-3); }
+.btn--bare:hover { background: var(--hover); color: var(--ink); }
+
+/* ---------- a small round control ---------- */
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    color: var(--ink-3);
+    transition: background var(--t-state) var(--ease), color var(--t-state) var(--ease);
+}
+.icon-btn:hover { background: var(--hover); color: var(--ink); }
+.icon-btn:disabled { opacity: .4; cursor: default; }
+.icon-btn:disabled:hover { background: none; color: var(--ink-3); }
+
+/* ---------- how sure it is ----------
+
+   Their confidence reading is a word and a colour. The word survives; the
+   colour becomes length, which is the one encoding of a quantity that needs
+   no key at all. */
+.meter { display: flex; gap: 2px; }
+.meter i { width: 14px; height: 4px; border-radius: 2px; background: var(--inset); }
+.meter i[data-on] { background: var(--ink); }
+.meter[data-tone="good"] i[data-on] { background: var(--good); }
+.meter[data-tone="bad"] i[data-on] { background: var(--bad); }
+
+/* ---------- light through the letters ----------
+   The loader and the thinking state both say a word while they wait, and
+   both say it the same way: the text is transparent and what you read is a
+   gradient clipped to the glyphs. It survived the loss of colour untouched
+   because it was already made of two greys. */
+.shimmer {
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .shimmer { color: var(--ink-2); background: none; }
+}
+
+/* ---------- the spine ----------
+   A rule down the left of a trace, with the steps hanging off it. One rule
+   for the whole height, which is what makes it cheap and also what limits
+   it: it can be told where the trace ends but not where the last marker is,
+   so it is only right where every step is the same height. Thinking draws
+   its rail per step instead, because a row there wraps. */
+.spine { position: absolute; top: 2px; bottom: 2px; width: 1px; background: var(--line); }
+
+/* ---------- a field ---------- */
+.input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+.input::placeholder { color: var(--ink-3); }
+
+/* ---------- a name standing inside a sentence ----------
+   An entity — a shot, a sequence, a person — mentioned in running text and
+   drawn as an object rather than as words, so the sentence says plainly
+   which parts of it are data. */
+.entity {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 1px;
+    padding: 1px 6px 1px 3px;
+    border-radius: 999px;
+    background: var(--ground);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    vertical-align: baseline;
+}
+.entity .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ground);
+    font-size: 8px;
+    font-weight: 700;
+}
+
+/* ---------- tables ----------
+   Stated once for the three of them. Fixed layout and a truncating cell:
+   a table inside a 400px panel that decides its own column widths will give
+   one column everything and leave the rest as columns of ellipses. */
+.table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.table th, .table td {
+    padding: 0 10px;
+    height: 32px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+}
+.table th { height: 28px; color: var(--ink-3); font-size: 11px; font-weight: 500; }
+.table thead tr { border-bottom: 1px solid var(--line); }
+.table tbody tr + tr { border-top: 1px solid var(--line); }
+.table td { color: var(--ink-2); }
+.table td:first-child { color: var(--ink); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
