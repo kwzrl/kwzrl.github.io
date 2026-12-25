@@ -1,5 +1,12 @@
 (() => {
   const film = document.querySelector('.silt-film')
+  document.querySelector('.silt-meta').insertAdjacentHTML('beforeend', `
+    <button class="silt-sound" type="button" aria-controls="intercut" aria-label="Sound" aria-pressed="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+        <path d="M2 6h2.5L8 3v10l-3.5-3H2z"/><path class="waves" d="M10.5 5.5a4 4 0 0 1 0 5M12.5 3.5a7 7 0 0 1 0 9"/><path class="silent" d="m11 6 4 4m0-4-4 4"/>
+      </svg>
+      <span>Sound on</span>
+    </button>`)
   const sound = document.querySelector('.silt-sound')
   const source = film.querySelector('source')
   source.addEventListener('error', () => {
@@ -11,7 +18,6 @@
     sound.setAttribute('aria-pressed', String(audible()))
     sound.querySelector('span').textContent = audible() ? 'Sound on' : 'Sound off'
   }
-  sound.hidden = false
   sound.addEventListener('click', () => {
     film.muted = audible()
     if (!film.muted && !film.volume) film.volume = 1
@@ -36,11 +42,13 @@
   }
 
   const shots = [...strip.querySelectorAll('button')]
+  strip.style.setProperty('--shots', shots.length)
+  shots.forEach((button, i) => button.style.setProperty('--position', 100 * i / (shots.length - 1) + '%'))
   const counter = document.querySelector('.silt-counter')
   const fps = 24
   let current
-  function showShot() {
-    const frame = Math.floor(film.currentTime * fps + 0.0001) + 1
+  function showShot(time) {
+    const frame = Math.floor(time * fps + 0.0001) + 1
     const shot = shots.filter(button => Number(button.dataset.frame) <= frame).pop()
     if (!shot || shot === current) return
     current?.removeAttribute('aria-current')
@@ -59,10 +67,18 @@
       film.play().catch(() => {}) // The native controls remain available.
     })
   }
-  film.addEventListener('timeupdate', showShot)
-  film.addEventListener('seeked', showShot)
+  const syncTime = () => showShot(film.currentTime)
+  // The bank shot only lasts ten frames. Follow the picture when the browser supports it.
+  if ('requestVideoFrameCallback' in film) {
+    function onFrame(now, frame) {
+      showShot(frame.mediaTime)
+      film.requestVideoFrameCallback(onFrame)
+    }
+    film.requestVideoFrameCallback(onFrame)
+  } else film.addEventListener('timeupdate', syncTime)
+  film.addEventListener('seeked', syncTime)
   strip.hidden = counter.hidden = false
-  showShot()
+  syncTime()
 
   const links = [...document.querySelectorAll('.silt-story nav a')]
   const sections = links.map(a => document.querySelector(a.hash))
