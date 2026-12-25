@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SILT · Kilian Weinzierl</title>
+    <meta name="description" content="A ten-second rally film and how I made it in Blender, from four tyres on a wet forest road to the sound of the last gear change.">
+    <link rel="canonical" href="https://kwzrl.com/silt">
+    <meta property="og:url" content="https://kwzrl.com/silt">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="SILT · Kilian Weinzierl">
+    <meta property="og:description" content="Eight shots of one drive. Watch the film and see how I made it in Blender.">
+    <meta property="og:image" content="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-18.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.png">
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+      let theme, accent
+      try {
+        theme = localStorage.getItem('kwzrl:theme')
+        accent = localStorage.getItem('kwzrl:accent')
+      } catch {}
+      if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      document.documentElement.dataset.theme = theme
+      if (/^#[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty('--accent', accent)
+    </script>
+    <link rel="stylesheet" href="/assets/silt.css">
+    <script defer src="/assets/silt.js"></script>
+</head>
+<body class="silt-story">
+  <aside>
+    <a href="/work#silt">← Work</a>
+    <nav aria-label="In this film">
+      <a href="#film">SILT Intercut</a>
+      <a href="#road">The road</a>
+      <a href="#delta">The car</a>
+      <a href="#drive">The drive</a>
+      <a href="#driver">The driver</a>
+      <a href="#cameras">The cameras</a>
+      <a href="#edit">The edit</a>
+      <a href="#sound">The sound</a>
+    </nav>
+  </aside>
+  <main>
+    <header id="film">
+      <h1>SILT <span>Intercut</span></h1>
+      <video class="silt-film" id="intercut" aria-label="SILT Intercut, a ten-second rally film with engine and road sounds" controls playsinline preload="none" width="1280" height="720"
+        poster="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-18.webp">
+        <source type="video/mp4" src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/silt-intercut.mp4">
+        <a href="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/silt-intercut.mp4">Download SILT Intercut</a>
+      </video>
+      <div class="silt-meta">
+        <p>10 seconds · 24 fps · Stereo</p>
+        <button class="silt-sound" type="button" aria-controls="intercut" aria-label="Sound" aria-pressed="true" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+            <path d="M2 6h2.5L8 3v10l-3.5-3H2z"/><path class="waves" d="M10.5 5.5a4 4 0 0 1 0 5M12.5 3.5a7 7 0 0 1 0 9"/><path class="silent" d="m11 6 4 4m0-4-4 4"/>
+          </svg>
+          <span>Sound on</span>
+        </button>
+      </div>
+      <div class="silt-shots" role="group" aria-label="Play from a shot" hidden>
+        <button type="button" data-frame="1" style="--shot:0" aria-label="Play from over the rise">Over the rise · 39 mm · Frames 1–41</button>
+        <button type="button" data-frame="42" style="--shot:1" aria-label="Play from front wheel">Front wheel · 27.5 mm · Frames 42–63</button>
+        <button type="button" data-frame="64" style="--shot:2" aria-label="Play from down to third">Down to third · 21.6 mm · Frames 64–94</button>
+        <button type="button" data-frame="95" style="--shot:3" aria-label="Play from into the bend">Into the bend · 36 mm · Frames 95–116</button>
+        <button type="button" data-frame="117" style="--shot:4" aria-label="Play from at the water">At the water · 26 mm · Frames 117–126</button>
+        <button type="button" data-frame="127" style="--shot:5" aria-label="Play from through the spray">Through the spray · 36.5 mm · Frames 127–148</button>
+        <button type="button" data-frame="149" style="--shot:6" aria-label="Play from up to fifth">Up to fifth · 21.6 mm · Frames 149–194</button>
+        <button type="button" data-frame="195" style="--shot:7" aria-label="Play from brake lights">Brake lights · 46 mm · Frames 195–240</button>
+      </div>
+      <p class="silt-counter" hidden><span>Play from a shot</span> <output aria-live="off"></output></p>
+    </header>
+    <article aria-labelledby="making">
+      <h2 id="making">Making of SILT</h2>
+      <p class="silt-lead">I kept coming back to five frames. The car went over a rise and the driver floated out of the seat.</p>
+      <p>I wanted to be able to follow a bump all the way through the film. From a patch of tarmac to a wheel, through the seat to the driver’s helmet, and finally to the little knock you hear inside the car. I built the drive in Python and Blender.</p>
+
+      <h2 id="road">A road I could drive twice</h2>
+      <p>I started with a line through the forest. At any distance along it I could ask for two things. Which way am I facing? How high is the ground under each tyre?</p>
+      <p>I widened the line into strips of asphalt, raised the middle a little and tilted the surface through the bends. I put six short bumps and dips along it. One rise, 44 metres in, gave me a place to put the camera right beside a wheel.</p>
+      <figure>
+        <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/bend.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A view straight down on the yellow Delta and the two wet tracks around the bend">
+        <figcaption>I put a camera above the bend for this view of the Blender scene. The film stays down near the road.</figcaption>
+      </figure>
+      <p>I scattered firs, ferns and loose stones along the banks. I kept a low, warm sun fixed against a cool sky. As the road turns, the light slides across the bonnet, catches the water and comes through the windscreen. The haze in the distance comes from the materials, which fade with distance and the direction you look.</p>
+
+      <h2 id="delta">Getting the front of the car right</h2>
+      <p>In SILT 04 I built a three-door car around the cockpit. It held up in a close shot. As soon as I pulled the camera back, the arches and the corners of the body gave it away. For the exterior I switched to <a href="#credits">TARANTULA’s Lancia Delta HF Integrale Evo 2 model</a> and rebuilt the materials, wheels, lights and rig.</p>
+      <figure>
+        <div class="silt-pair">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/clay.webp" width="1440" height="810" loading="lazy" decoding="async" alt="The Delta and forest in plain grey, showing the geometry of the front lamps">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/delta-106.webp" width="1440" height="810" loading="lazy" decoding="async" alt="The same front view with yellow paint, dark glass and reflections on wet asphalt">
+          <input type="range" min="0" max="100" value="48" aria-label="Reveal the untextured scene" hidden>
+        </div>
+        <figcaption>Frame 106. Drag across the plain geometry and the finished render. I turned off motion blur and hid the spray for the grey view.</figcaption>
+      </figure>
+      <p>The four extra lamps looked like white circles. I left them off and built a bowl behind each face, with a bulb, rim, clips and curved cover. Now you can see the trees in them. Only the two outer headlights are on.</p>
+      <p>I cast little marks onto the panels, mostly low down, and stretched the dirt backwards along the doors. The paint loses some of its shine there. I kept the pattern fixed so a spot of mud would survive a cut.</p>
+
+      <h2 id="drive">Keeping four tyres on the ground</h2>
+      <p>I drew the speed changes and picked five moments to shift gear. That gave me about 240 metres of road in ten seconds. I sampled the surface under each wheel and ran a spring and damper at each corner 480 times a second. That’s twenty steps between frames for the body to rise, pitch and roll.</p>
+      <p>In the first pass, the right front tyre was 8.59 mm in the air at frame 45. I’d fitted it to a smooth curve. The road in Blender was made of flat triangles. I measured down from the deformed tread to those triangles and adjusted each wheel. I reopened the file and checked all four tyres on all 240 frames. Each one sat between 0.08 and 0.20 mm into the road.</p>
+      <figure>
+        <div class="silt-pair">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/wheel-giallo.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The earlier front wheel blurring into a pale disc">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/wheel-works.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The rebuilt wheel with gaps between the spokes and mud flecks on the door">
+          <input type="range" min="0" max="100" value="48" aria-label="Reveal the earlier wheel" hidden>
+        </div>
+        <figcaption>Frame 55. SILT 05 (Giallo) on the left, SILT 06 (Works) on the right. Same speed, lens and camera path. I shortened the shutter from 11.83 to 6.75 milliseconds.</figcaption>
+      </figure>
+      <p>The flat part of the tyre has to stay at the bottom as the rubber turns. I gave it a separate deformation there. I opened up the spokes, let the brake disc spin with the hub and fixed the caliper to the upright. Watch for it through the gaps.</p>
+
+      <h2 id="driver">Why the driver floated</h2>
+      <p>Inside, I shaped the dash around the instrument cluster, recessed the switches and wired the trip counter to distance along the road. I mounted a 21.6 mm camera on the roll cage, a little towards the passenger. From the middle, the helmet hid the left glove.</p>
+      <figure>
+        <div class="silt-pair">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/driver.webp" width="1440" height="810" loading="lazy" decoding="async" alt="A grey render showing the helmet, gloves, wheel, cage and moulded dash">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-184.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same cockpit looking through a wet windscreen in fifth gear">
+          <input type="range" min="0" max="100" value="48" aria-label="Reveal the cockpit geometry" hidden>
+        </div>
+        <figcaption>Frame 184. The mount moves with the cage. The driver can look into the bend independently.</figcaption>
+      </figure>
+      <p>My first rig tried to catch up with the car’s height. Even on a perfectly smooth climb at a steady speed, the seat kept moving away from the driver. I was feeding the same delay into the neck a second time.</p>
+      <p>In SILT 04 I made the seat the reference and used the acceleration there to move the body. The hips have very little room. The chest can give a little more and the head can nod. I kept both hands on the rim and worked out where the elbows had to go on each frame.</p>
+      <figure class="silt-helmets">
+        <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/helmets.webp" width="1240" height="1260" loading="lazy" decoding="async" alt="Two pairs of frames. In the top row the helmet rises past the wheel. Below, the visor hinge stays almost level with the top of the wheel.">
+        <figcaption>Read each row from frame 179 to 184. Above, the early rig in After Rain. Below, the revised seat in SILT 04. Watch the silver hinge on the visor.</figcaption>
+      </figure>
+      <p>I measured the helmet relative to the seat in the Blender files. Over those five frames it used to rise 74.82 mm. Now it drops 2.22 mm. The bigger movement comes a little later, as the car descends. I kept that rebound.</p>
+      <h2 id="cameras">Ten frames at the water</h2>
+      <p>I start low on a 39 mm lens and cut to a 27.5 mm lens beside the tyre. After the downshift inside, a 36 mm camera runs ahead on its own line. That way the bonnet can still move against the horizon.</p>
+      <figure>
+        <div class="silt-twins">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-122.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The Delta side-on as it passes the camera on the bank">
+          <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-139.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Spray trailing the rear wheels as the chase camera picks up the car">
+        </div>
+        <figcaption>Frames 122 and 139. The 26 mm camera pivots from the bank. The 36.5 mm chase camera picks up the spray.</figcaption>
+      </figure>
+      <p>The bank shot lasts less than half a second. At 113.5 metres I smoothed the wet wheel tracks and added a burst of water. Thin transparent sheets follow the wheels. Larger drops leave the car behind and fall under gravity and drag. I thinned out the sheets until I could see the tyre touch the road again.</p>
+
+      <h2 id="edit">Two cars, one drive</h2>
+      <p>I rendered the two views separately in Blender 5.1.2 with Cycles on a Mac mini. Six samples per pixel inside, eight outside, then denoising. The film is 1280 × 720. I rendered three exterior frames separately at 4K to check the wheel, the lamp bowls and the brake lights.</p>
+      <figure>
+        <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/delta-205.webp" width="1440" height="810" loading="lazy" decoding="async" alt="Close rear view of the yellow Delta with the red brake chambers lit above the amber lenses">
+        <figcaption>Frame 205. I split the tail lights into chambers and drove the brake lights from the car’s deceleration.</figcaption>
+      </figure>
+      <p>Look closely and you’ll find an 04 on the steering hub and an 05 on the door. I kept the cockpit from SILT 04. The yellow Delta in SILT 06 has a shorter wheelbase, 2.48 metres against 2.63. The front tyres of the two cars reach the water about five milliseconds apart. I stayed outside for the whole crossing.</p>
+      <p>Both runs share the same route, speed, engine revs and gears. I used six exterior cameras and cut twice to the same camera inside, for frames 64–94 and 149–194. That gave me the shift into third and the climb into fifth. The second cut took the place of a long lens shot of the crest. All 77 frames inside and 163 outside keep their original place in time. I used FFmpeg to give the shots one grade, a little glow around the highlights and fine grain.</p>
+
+      <h2 id="sound">What changes when the camera stops</h2>
+      <p>I made the engine sound from pulses timed to the revs of a four-cylinder. I layered in intake, transmission whine, wind and rolling noise. Beside the wheel you hear grit and suspension knocks. At the bank I delayed the sound by the distance to the car divided by 343 metres per second. You hear it pass the microphone.</p>
+      <p>I kept both stereo mixes running at 48 kHz and brought the cabin down 1.1 dB. The sound takes you inside just before the picture cuts, then stays a little longer on the way out. The fades last 100 milliseconds going in and about 93 coming out. Listen for the gear change across the cut.</p>
+      <figure>
+        <img src="https://github.com/kwzrl/kwzrl.github.io/releases/download/silt-intercut-2026/frame-236.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The car receding down the road between trees in warm evening light">
+        <figcaption>Frame 236. The last camera, a 46 mm, slows down. The car gets smaller and the exhaust falls away.</figcaption>
+      </figure>
+      <p><a href="#film">Back to the film ↑</a></p>
+    </article>
+    <footer id="credits">
+      <p>Film and sound by <a href="/">Kilian Weinzierl</a> · December 2026</p>
+      <p>I adapted <a href="https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7">FREE Lancia Delta HF Integrale evo 2</a> by TARANTULA (@begemot.988888), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I changed the geometry, wheel rig, decals, shaders, lights and animation. Environment assets from <a href="https://polyhaven.com/license">Poly Haven</a>, CC0.</p>
+      <a href="/work#silt">← Work</a>
+    </footer>
+  </main>
+</body>
+</html>
