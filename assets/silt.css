@@ -1,3 +1,7 @@
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s; }
+}
 /* Shared player on Work and the film page. */
 .silt-film { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #101113; border-radius: 10px; }
 .silt-latest { --outset: clamp(0px, 34vw - 368px, 12vw); width: calc(100% + var(--outset)); margin: 0 0 2.5rem calc(-1 * var(--outset)); min-width: 0; grid-template-columns: minmax(0, 1fr); }
@@ -87,7 +91,7 @@
   .silt-story .silt-lead { font-size: 23px; }
   .silt-story h2 { margin-top: 54px; }
   .silt-twins { grid-template-columns: 1fr; }
-  .silt-shots button { min-height: 40px; }
+  .silt-shots button { width: 100%; min-width: 0; min-height: 40px; }
   .silt-counter span { display: none; }
   .silt-counter { font-size: 13px; }
 }
